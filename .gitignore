@@ -1,0 +1,17 @@
+# OS files
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.py.bak
+
+# Node
+node_modules/
+
+# 3D Model raw backups (uncompressed/unoptimized duplicates)
+models/*_orig.glb
+
+# Test and temporary logs
+test_*.mjs
+*.log
