@@ -766,54 +766,50 @@ export class SurgicalScalpelEngine {
     hud.innerHTML = `
       <div class="scalpel-header">
         <div class="scalpel-title-box">
-          <span class="scalpel-icon">🩺</span>
+          <span class="scalpel-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m14.5 6.5 3 3"/><path d="M4 20l4.5-1 10-10a2.12 2.12 0 1 0-3-3l-10 10L4 20z"/>
+            </svg>
+          </span>
           <div>
-            <div class="scalpel-title">SURGICAL SCALPEL & DISSECTION</div>
-            <div class="scalpel-sub">No. 10 Blade • 45° Tissue Parting</div>
+            <div class="scalpel-title">Surgical Scalpel</div>
+            <div class="scalpel-sub">No. 10 Blade • 45° Dissection</div>
           </div>
         </div>
-        <button class="scalpel-close-btn" id="scalpel-btn-close" title="Exit Scalpel Mode">✕</button>
+        <button class="scalpel-close-btn" id="scalpel-btn-close" title="Exit Scalpel Mode" aria-label="Exit scalpel mode">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="scalpel-body">
-        <!-- Target Tissue Inspector -->
         <div class="scalpel-target-box">
-          <div class="scalpel-target-label">TARGET ANATOMY:</div>
-          <div class="scalpel-target-name" id="scalpel-target-name">Hovering Over Tissue...</div>
+          <div class="scalpel-target-label">TARGET TISSUE</div>
+          <div class="scalpel-target-name" id="scalpel-target-name">Move pointer over muscle</div>
           <div class="scalpel-badge-row">
-            <span class="scalpel-badge" id="scalpel-layer-badge">Layer 3: Superficial</span>
-            <span class="scalpel-badge depth" id="scalpel-depth-badge">12 mm Incision</span>
+            <span class="scalpel-badge" id="scalpel-layer-badge">Ready</span>
+            <span class="scalpel-badge depth" id="scalpel-depth-badge">12 mm</span>
           </div>
         </div>
 
-        <!-- Incision Stats -->
         <div class="scalpel-stats-grid">
           <div class="scalpel-stat">
             <div class="scalpel-stat-val" id="scalpel-stat-cuts">0</div>
-            <div class="scalpel-stat-lbl">TISSUES EXCISED</div>
+            <div class="scalpel-stat-lbl">EXCISED</div>
           </div>
           <div class="scalpel-stat">
             <div class="scalpel-stat-val" id="scalpel-stat-length">0.0 cm</div>
-            <div class="scalpel-stat-lbl">CURRENT CUT</div>
+            <div class="scalpel-stat-lbl">STROKE</div>
           </div>
         </div>
 
-        <!-- Surgical Action Buttons -->
         <div class="scalpel-btn-row">
-          <button class="scalpel-action-btn undo" id="scalpel-btn-undo" title="Undo Last Incision (Restitch Tissue)">
-            ↶ Undo Cut
-          </button>
-          <button class="scalpel-action-btn restitch" id="scalpel-btn-restitch" title="Restitch All Incised Layers">
-            🩹 Restitch All
-          </button>
+          <button class="scalpel-action-btn undo" id="scalpel-btn-undo" title="Undo Last Incision">Undo Cut</button>
+          <button class="scalpel-action-btn restitch" id="scalpel-btn-restitch" title="Restitch All Incised Layers">Restitch All</button>
         </div>
 
-        <!-- Toggles -->
         <div class="scalpel-toggle-row">
-          <button class="scalpel-tog-btn active" id="scalpel-tog-sound">
-            🔊 Sound: ON
-          </button>
-          <span class="scalpel-hint">Drag scalpel across muscle to excise layer</span>
+          <button class="scalpel-tog-btn active" id="scalpel-tog-sound">Audio: ON</button>
+          <span class="scalpel-hint">Drag across muscle to excise</span>
         </div>
       </div>
     `;
@@ -852,7 +848,7 @@ export class SurgicalScalpelEngine {
       this.soundEnabled = !this.soundEnabled;
       if (el.togSound) {
         el.togSound.classList.toggle('active', this.soundEnabled);
-        el.togSound.textContent = this.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        el.togSound.textContent = this.soundEnabled ? 'Audio: ON' : 'Audio: OFF';
       }
     });
   }
@@ -890,19 +886,20 @@ export class SurgicalScalpelEngine {
     style.id = 'scalpel-engine-styles';
     style.textContent = `
       .scalpel-hud {
-        position: absolute;
-        bottom: 110px;
-        left: 20px;
-        width: 320px;
-        background: rgba(15, 23, 42, 0.90);
-        backdrop-filter: blur(24px) saturate(190%);
-        -webkit-backdrop-filter: blur(24px) saturate(190%);
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        border-radius: 14px;
-        box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), 0 0 20px rgba(239, 68, 68, 0.15);
-        color: #f8fafc;
-        font-family: 'Inter', -apple-system, sans-serif;
-        z-index: 99;
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 72px;
+        width: 288px;
+        background: rgba(12, 15, 22, 0.90);
+        backdrop-filter: blur(26px) saturate(175%);
+        -webkit-backdrop-filter: blur(26px) saturate(175%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        color: #f1f5f9;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        z-index: 55;
         overflow: hidden;
         user-select: none;
       }
@@ -910,44 +907,52 @@ export class SurgicalScalpelEngine {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 14px;
-        background: rgba(239, 68, 68, 0.08);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.075);
       }
       .scalpel-title-box {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
       }
       .scalpel-icon {
-        font-size: 1.15rem;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(244, 63, 94, 0.14);
+        border: 1px solid rgba(244, 63, 94, 0.3);
+        color: #fb7185;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
       .scalpel-title {
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: #fca5a5;
-        letter-spacing: 0.04em;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #f1f5f9;
+        letter-spacing: -0.01em;
       }
       .scalpel-sub {
-        font-size: 0.64rem;
-        color: #94a3b8;
+        font-size: 10.5px;
+        color: #6e7b8f;
       }
       .scalpel-close-btn {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 6px;
-        color: #cbd5e1;
-        width: 24px;
-        height: 24px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid transparent;
+        border-radius: 999px;
+        color: #9aa6b8;
+        width: 28px;
+        height: 28px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.72rem;
+        transition: background 0.14s, color 0.14s;
       }
       .scalpel-close-btn:hover {
-        background: rgba(239, 68, 68, 0.35);
-        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        color: #f1f5f9;
       }
       .scalpel-body {
         padding: 12px 14px;
@@ -956,63 +961,67 @@ export class SurgicalScalpelEngine {
         gap: 10px;
       }
       .scalpel-target-box {
-        background: rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 8px;
-        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: 10px;
+        padding: 10px 12px;
       }
       .scalpel-target-label {
-        font-size: 0.60rem;
-        font-weight: 700;
-        color: #64748b;
-        letter-spacing: 0.05em;
+        font-size: 9.5px;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 500;
+        color: #6e7b8f;
+        letter-spacing: 0.08em;
       }
       .scalpel-target-name {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #f8fafc;
-        margin: 2px 0 6px 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin: 3px 0 7px;
       }
       .scalpel-badge-row {
         display: flex;
         gap: 6px;
+        flex-wrap: wrap;
       }
       .scalpel-badge {
-        background: rgba(56, 189, 248, 0.15);
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        border-radius: 4px;
+        background: rgba(56, 189, 248, 0.1);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 5px;
         padding: 2px 6px;
-        font-size: 0.62rem;
-        color: #38bdf8;
-        font-weight: 600;
+        font-size: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        color: #bae6fd;
       }
       .scalpel-badge.depth {
-        background: rgba(239, 68, 68, 0.15);
-        border-color: rgba(239, 68, 68, 0.3);
-        color: #fca5a5;
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #9aa6b8;
       }
       .scalpel-stats-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 6px;
+        gap: 8px;
       }
       .scalpel-stat {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 6px;
-        padding: 6px 8px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: 9px;
+        padding: 8px 10px;
         text-align: center;
       }
       .scalpel-stat-val {
-        font-size: 0.85rem;
-        font-weight: 700;
+        font-size: 15px;
         font-family: 'JetBrains Mono', monospace;
-        color: #f8fafc;
+        font-weight: 600;
+        color: #f1f5f9;
       }
       .scalpel-stat-lbl {
-        font-size: 0.58rem;
-        font-weight: 700;
-        color: #64748b;
+        font-size: 9px;
+        font-family: 'JetBrains Mono', monospace;
+        color: #6e7b8f;
+        letter-spacing: 0.08em;
+        margin-top: 2px;
       }
       .scalpel-btn-row {
         display: grid;
@@ -1020,26 +1029,23 @@ export class SurgicalScalpelEngine {
         gap: 6px;
       }
       .scalpel-action-btn {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        padding: 7px 8px;
-        font-size: 0.70rem;
-        font-weight: 600;
-        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        height: 34px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: #f1f5f9;
         cursor: pointer;
-        transition: all 0.15s;
+        font-family: inherit;
+        transition: background 0.14s, border-color 0.14s;
       }
-      .scalpel-action-btn:hover {
+      .scalpel-action-btn:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.12);
-        border-color: #38bdf8;
-      }
-      .scalpel-action-btn.undo:hover {
-        border-color: #f59e0b;
-        color: #fcd34d;
+        border-color: rgba(255, 255, 255, 0.18);
       }
       .scalpel-action-btn.restitch:hover {
-        border-color: #10b981;
+        border-color: rgba(16, 185, 129, 0.4);
         color: #6ee7b7;
       }
       .scalpel-toggle-row {
@@ -1047,56 +1053,40 @@ export class SurgicalScalpelEngine {
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        padding-top: 2px;
       }
       .scalpel-tog-btn {
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 4px;
-        padding: 4px 8px;
-        font-size: 0.62rem;
-        color: #94a3b8;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 10.5px;
+        font-family: 'JetBrains Mono', monospace;
+        color: #9aa6b8;
         cursor: pointer;
       }
       .scalpel-tog-btn.active {
         color: #38bdf8;
-        border-color: rgba(56, 189, 248, 0.4);
+        border-color: rgba(56, 189, 248, 0.35);
+        background: rgba(56, 189, 248, 0.1);
       }
       .scalpel-hint {
-        font-size: 0.60rem;
-        color: #64748b;
-        font-style: italic;
+        font-size: 10.5px;
+        color: #6e7b8f;
       }
       @media (max-width: 768px) {
         .scalpel-hud {
-          position: fixed;
-          left: max(8px, env(safe-area-inset-left));
-          right: max(8px, env(safe-area-inset-right));
-          bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+          top: auto;
+          transform: none;
+          left: max(10px, env(safe-area-inset-left));
+          right: max(10px, env(safe-area-inset-right));
+          bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
           width: auto;
-          border-radius: 16px;
           z-index: 65;
         }
-        .scalpel-header {
-          padding: 9px 12px;
-        }
-        .scalpel-body {
-          padding: 10px 12px;
-          gap: 8px;
-        }
-        .scalpel-action-btn {
-          min-height: 40px;
-          font-size: 0.76rem;
-        }
-        .scalpel-close-btn {
-          width: 34px;
-          height: 34px;
-          font-size: 0.85rem;
-        }
-        .scalpel-tog-btn {
-          min-height: 34px;
-          padding: 6px 10px;
-          font-size: 0.68rem;
-        }
+        .scalpel-action-btn { height: 40px; font-size: 12px; }
+        .scalpel-close-btn { width: 34px; height: 34px; }
+        .scalpel-tog-btn { min-height: 34px; padding: 6px 10px; }
       }
     `;
     document.head.appendChild(style);

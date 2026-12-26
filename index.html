@@ -3,48 +3,130 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0a0d14" />
+<meta name="theme-color" content="#080a0f" />
+<meta name="color-scheme" content="dark" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>Anatomy 3D Atlas • Photorealistic 3D Human Anatomy</title>
+<title>Anatomy Atlas — Interactive 3D Human Dissection Studio</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 
 <style>
+/* ══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — CLINICAL OBSIDIAN STUDIO
+   Restrained monochrome surfaces, hairline borders, single accent,
+   crisp SVG iconography, high-contrast medical typography.
+   ══════════════════════════════════════════════════════════════ */
 :root {
-  --bg-dark: #0a0d14;
-  --panel-bg: rgba(15, 20, 30, 0.82);
-  --panel-border: rgba(255, 255, 255, 0.09);
-  --panel-hover: rgba(255, 255, 255, 0.15);
-  --accent-cyan: #38bdf8;
-  --accent-blue: #2563eb;
-  --accent-crimson: #ef4444;
-  --accent-amber: #f59e0b;
-  --accent-emerald: #10b981;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  --radius-lg: 16px;
-  --radius-md: 10px;
-  --radius-sm: 6px;
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #080a0f;
+  --surface-1: rgba(13, 16, 23, 0.78);
+  --surface-2: rgba(19, 24, 34, 0.86);
+  --surface-3: rgba(255, 255, 255, 0.06);
+  --surface-hover: rgba(255, 255, 255, 0.09);
+  --surface-active: rgba(255, 255, 255, 0.13);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa6b8;
+  --text-tertiary: #6e7b8f;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --shadow-hud: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-serif: 'Newsreader', Georgia, "Times New Roman", serif;
+
+  /* Restrained Surgical Accents */
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.36);
+  --accent-ink: #04131c;
+
+  /* Semantic Indicators (used sparingly as small dots or callout rules) */
+  --sem-bone: #e7dfc8;
+  --sem-muscle: #e05252;
+  --sem-organ: #d98254;
+  --sem-vessel: #38bdf8;
+  --sem-nerve: #d9b84e;
+  --sem-live: #10b981;
+  --sem-danger: #f43f5e;
+  --sem-amber: #f59e0b;
+
+  /* Consistent Geometry & Depth */
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  --radius-full: 999px;
+
+  --shadow-float:
+    0 18px 42px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-popover:
+    0 24px 60px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  --blur: blur(22px) saturate(160%);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-std: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout metrics */
+  --edge: 16px;
+  --target-size: 32px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 40px;
+  }
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle darkroom vignette behind the 3D WebGL scene */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse 75% 80% at 50% 50%, transparent 45%, rgba(4, 6, 10, 0.52) 100%);
 }
 
 input, textarea {
@@ -53,32 +135,52 @@ input, textarea {
 }
 
 button, .sys-tab, .angle-btn, .search-item, .brand-badge {
+  font-family: inherit;
   touch-action: manipulation;
 }
 
-body, html {
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  overflow-x: clip;
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  overscroll-behavior: none;
+button:focus-visible,
+.sys-tab:focus-visible,
+.angle-btn:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
+/* Clean custom scrollbar inside panels */
+.scroll-y {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.scroll-y::-webkit-scrollbar { width: 5px; }
+.scroll-y::-webkit-scrollbar-track { background: transparent; }
+.scroll-y::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+.scroll-y::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+.svg-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+.svg-icon-sm {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ── WebGL Viewport ── */
 #canvas-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
   z-index: 1;
   touch-action: none;
 }
-
 #canvas-container canvas {
   display: block;
   width: 100%;
@@ -86,435 +188,668 @@ body, html {
   touch-action: none;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   TOP NAVIGATION BAR
-   ────────────────────────────────────────────────────────────── */
+/* ── Shared Floating Surface ── */
+.hud-pill {
+  pointer-events: auto;
+  background: var(--surface-1);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   1. TOP NAVIGATION BAR (Compact single-row header)
+   ══════════════════════════════════════════════════════════════ */
 #top-bar {
-  position: absolute;
-  top: 14px;
-  left: 18px;
-  right: 18px;
-  display: flex;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  z-index: 20;
+  gap: 12px;
+  z-index: 30;
   pointer-events: none;
 }
 
-.hud-pill {
-  pointer-events: auto;
-  background: var(--panel-bg);
-  backdrop-filter: blur(26px) saturate(190%);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-hud);
-}
-
+/* Brand Mark */
 .brand-badge {
-  display: flex;
+  justify-self: start;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 18px;
+  gap: 10px;
+  padding: 6px 14px 6px 7px;
+  border-radius: var(--radius-full);
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.2s var(--ease-std), background 0.2s var(--ease-std);
 }
 .brand-badge:hover {
-  border-color: rgba(56, 189, 248, 0.45);
-  transform: translateY(-1px);
+  border-color: var(--border-default);
+  background: var(--surface-2);
 }
 .brand-icon {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+  border-radius: var(--radius-full);
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.06));
+  border: 1px solid rgba(56, 189, 248, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 14px;
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+  color: var(--accent);
 }
 .brand-text-col {
   display: flex;
   flex-direction: column;
+  line-height: 1.15;
 }
 .brand-title {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  white-space: nowrap;
 }
 .brand-tag {
   font-size: 9px;
   font-family: var(--font-mono);
-  background: rgba(56, 189, 248, 0.2);
-  color: var(--accent-cyan);
-  padding: 1px 6px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 5px;
   border-radius: 4px;
-  text-transform: uppercase;
-  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .brand-subtitle {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
 }
 
-/* System Tabs in Center */
+/* Segmented System Switcher */
 #system-tabs {
-  display: flex;
+  justify-self: center;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-full);
 }
 .sys-tab {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  height: 30px;
+  padding: 0 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-muted);
-  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: transparent;
+  border-radius: var(--radius-full);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.16s var(--ease-std), background 0.16s var(--ease-std), border-color 0.16s var(--ease-std);
 }
 .sys-tab:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  background: var(--surface-3);
 }
 .sys-tab.active {
-  color: #fff;
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.4);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font-weight: 600;
 }
-.sys-tab span.icon {
-  font-size: 14px;
+.sys-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: opacity 0.16s var(--ease-std), transform 0.16s var(--ease-std);
+}
+.sys-tab.active .sys-dot {
+  opacity: 1;
+  transform: scale(1.15);
 }
 
-/* Quick Tools on Top-Right */
-#top-tools {
+/* Right Header Group: Search + Minimal Utility Icons */
+#top-right {
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-}
-.tool-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-muted);
-  padding: 7px 11px;
-  border-radius: var(--radius-md);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-.tool-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-}
-.tool-btn.active {
-  color: var(--accent-cyan);
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.35);
-}
-.sel-btn.active {
-  color: #fff !important;
-  background: rgba(239, 68, 68, 0.55) !important;
-  border-color: rgba(239, 68, 68, 0.9) !important;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
-}
-.sel-btn.oi-btn.active {
-  color: #fff !important;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.7), rgba(59, 130, 246, 0.7)) !important;
-  border-color: rgba(147, 197, 253, 0.95) !important;
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+  gap: 8px;
+  pointer-events: auto;
 }
 
-/* Search Box Container */
 #search-container {
   position: relative;
-}
-#search-input {
-  width: 175px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-md);
-  padding: 6px 10px 6px 30px;
-  font-size: 12px;
-  color: #fff;
-  outline: none;
-  font-family: var(--font-sans);
-  transition: width 0.3s ease, border-color 0.2s ease;
-}
-#search-input:focus {
-  width: 260px;
-  border-color: var(--accent-cyan);
-  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
 }
 #search-icon {
   position: absolute;
-  left: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-dim);
+  left: 11px;
+  color: var(--text-tertiary);
   pointer-events: none;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+#search-input {
+  width: 196px;
+  height: 36px;
+  background: var(--surface-1);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0 42px 0 34px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  outline: none;
+  box-shadow: var(--shadow-float);
+  transition: width 0.25s var(--ease-out), border-color 0.2s var(--ease-std), background 0.2s var(--ease-std);
+}
+#search-input::placeholder {
+  color: var(--text-tertiary);
+}
+#search-input:focus {
+  width: 264px;
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+}
+.search-kbd {
+  position: absolute;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 5px;
+  border-radius: 5px;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+#search-input:focus + .search-kbd,
+#search-input:not(:placeholder-shown) + .search-kbd {
+  opacity: 0;
+}
+
 #search-results {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
   width: 320px;
   max-height: 380px;
   overflow-y: auto;
-  background: rgba(15, 20, 30, 0.96);
-  backdrop-filter: blur(28px);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-hud);
+  background: rgba(13, 16, 23, 0.96);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
   display: none;
   flex-direction: column;
-  z-index: 50;
+  padding: 4px;
+  z-index: 80;
 }
 #search-results.visible { display: flex; }
 .search-item {
-  padding: 9px 14px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  transition: background 0.15s ease;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  transition: background 0.12s ease;
 }
 .search-item:hover {
-  background: rgba(56, 189, 248, 0.15);
+  background: var(--surface-hover);
 }
 .search-item-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 .search-item-sub {
-  font-size: 10px;
-  color: var(--text-dim);
-  text-transform: capitalize;
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   BOTTOM CONTROL BAR & DUAL SLIDERS (Dissection & Floating Layers)
-   ────────────────────────────────────────────────────────────── */
-#bottom-dock {
+.utility-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+}
+.icon-util-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.icon-util-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2. LEFT SURGICAL TOOL RAIL (Minimal floating dock)
+   ══════════════════════════════════════════════════════════════ */
+#top-tools {
+  position: fixed;
+  left: max(var(--edge), env(safe-area-inset-left));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.tool-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.16s var(--ease-std), background 0.16s var(--ease-std), border-color 0.16s var(--ease-std);
+}
+.tool-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+.tool-btn.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+}
+#scalpel-btn.active {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.38);
+}
+#pulse-btn.active {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.tool-label {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.tool-live-dot {
   position: absolute;
-  bottom: 18px;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sem-live);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#pulse-btn.active .tool-live-dot {
+  opacity: 1;
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+/* Tool hover label tooltip on desktop rail */
+@media (hover: hover) and (min-width: 769px) {
+  .tool-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background: rgba(13, 16, 23, 0.96);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: var(--shadow-popover);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .tool-btn:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.rail-divider {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--border-subtle);
+}
+
+#unhide-all-btn {
+  display: none;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+#unhide-all-btn:hover {
+  background: rgba(245, 158, 11, 0.22);
+}
+.unhide-count {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--sem-amber);
+  color: #1c1100;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. BOTTOM STUDIO CONSOLE (Views + Sliders + Layer Dots)
+   ══════════════════════════════════════════════════════════════ */
+#bottom-dock {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  z-index: 20;
+  gap: 8px;
+  z-index: 25;
   pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+.angle-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+#angle-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  pointer-events: auto;
+  background: rgba(13, 16, 23, 0.72);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+.angle-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-tertiary);
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.angle-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-3);
+}
+.angle-btn.active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
 }
 
 .dock-card {
   pointer-events: auto;
-  background: var(--panel-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--panel-border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-hud);
-  padding: 9px 20px;
+  background: var(--surface-1);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  padding: 9px 16px;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
-/* Slider Controls */
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* Precision Hairline Sliders */
 .slider-box {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 .slider-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
   white-space: nowrap;
 }
 .hud-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 140px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.14);
+  width: 118px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
   outline: none;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 .hud-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--accent-cyan);
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-  border: 2px solid #fff;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.hud-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: var(--accent);
 }
 .hud-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--accent-cyan);
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-  border: 2px solid #fff;
 }
 .hud-badge {
-  font-size: 10px;
+  font-size: 10.5px;
   font-family: var(--font-mono);
-  background: rgba(56, 189, 248, 0.16);
-  color: var(--accent-cyan);
-  padding: 3px 8px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 7px;
   border-radius: 6px;
-  font-weight: 600;
-  min-width: 110px;
+  min-width: 98px;
   text-align: center;
   white-space: nowrap;
 }
 .hud-badge.explode {
-  background: rgba(245, 158, 11, 0.18);
-  color: var(--accent-amber);
+  color: #fbbf24;
+  min-width: 92px;
 }
 
-.dock-divider {
-  width: 1px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* System Visibility Icons */
+/* Monochrome Layer Toggles with Restrained 6px Semantic Dots */
 .system-toggles {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .sys-toggle-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-dim);
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  transition: all 0.18s ease;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.sys-toggle-btn:hover {
+  color: var(--text-secondary);
+  background: var(--surface-3);
 }
 .sys-toggle-btn.active {
-  background: rgba(255, 255, 255, 0.09);
-  color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--border-subtle);
 }
-.sys-toggle-btn.active.bone-tog { border-color: #fef08a; color: #fef08a; background: rgba(254, 240, 138, 0.12); }
-.sys-toggle-btn.active.muscle-tog { border-color: #f87171; color: #f87171; background: rgba(248, 113, 113, 0.12); }
-.sys-toggle-btn.active.organ-tog { border-color: #fb923c; color: #fb923c; background: rgba(251, 146, 60, 0.12); }
-.sys-toggle-btn.active.vessel-tog { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
-.sys-toggle-btn.active.nerve-tog { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.12); }
+.layer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  opacity: 0.4;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease, background 0.14s ease;
+}
+.sys-toggle-btn.active .layer-dot { opacity: 1; }
+.sys-toggle-btn.active.bone-tog .layer-dot { background: var(--sem-bone); }
+.sys-toggle-btn.active.muscle-tog .layer-dot { background: var(--sem-muscle); }
+.sys-toggle-btn.active.organ-tog .layer-dot { background: var(--sem-organ); }
+.sys-toggle-btn.active.vessel-tog .layer-dot { background: var(--sem-vessel); }
+.sys-toggle-btn.active.nerve-tog .layer-dot { background: var(--sem-nerve); }
 
-/* Camera Angle Quick Pills */
-#angle-dock {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* Mobile controls toggle (hidden on desktop) */
+#mobile-dock-toggle {
+  display: none;
   pointer-events: auto;
-  background: rgba(12, 16, 24, 0.7);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 30px;
-  padding: 4px 10px;
-}
-.angle-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-dim);
-  padding: 4px 10px;
-  font-size: 11px;
-  border-radius: 20px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.15s ease;
-}
-.angle-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-}
-.angle-btn.active {
-  color: #fff;
-  background: rgba(56, 189, 248, 0.25);
+  background: var(--surface-2);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-full);
+  padding: 0 14px;
+  height: 36px;
+  font-size: 11.5px;
   font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
 }
 
-/* ──────────────────────────────────────────────────────────────
-   FLOATING SELECTION HUD & ACTIONS
-   ────────────────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   4. CONTEXTUAL SELECTION BAR
+   ══════════════════════════════════════════════════════════════ */
 #selection-hud {
-  position: absolute;
-  bottom: 165px;
+  position: fixed;
+  bottom: 122px;
   left: 50%;
-  transform: translateX(-50%) translateY(20px);
+  transform: translateX(-50%) translateY(12px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  border-radius: 18px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
-  padding: 8px 16px;
+  background: rgba(14, 18, 26, 0.92);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  padding: 7px 10px 7px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
-  z-index: 50;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 40;
+  max-width: calc(100vw - 32px);
+  transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s ease;
 }
 #selection-hud.visible {
   opacity: 1;
+  visibility: visible;
   transform: translateX(-50%) translateY(0);
   pointer-events: auto;
 }
-
 .sel-title-group {
   display: flex;
   flex-direction: column;
   padding-right: 12px;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  max-width: 240px;
+  border-right: 1px solid var(--border-subtle);
+  max-width: 220px;
+  min-width: 0;
 }
 .sel-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -522,75 +857,89 @@ body, html {
 .sel-meta {
   font-size: 10px;
   font-family: var(--font-mono);
-  color: var(--accent-cyan);
+  color: var(--accent);
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .sel-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .sel-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  transition: all 0.15s ease;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 .sel-btn:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(56, 189, 248, 0.45);
-}
-.sel-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.25);
-  border-color: rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
+  background: var(--surface-active);
+  border-color: var(--border-default);
 }
 .sel-btn.accent {
-  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-  border: none;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: #7dd3fc;
+}
+.sel-btn.accent:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+.sel-btn.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 600;
+}
+.sel-btn.oi-btn.active {
+  background: rgba(56, 189, 248, 0.25) !important;
+  border-color: var(--accent) !important;
+  color: #e0f2fe !important;
 }
 .sel-btn.float-btn {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #fde68a;
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
 }
 .sel-btn.float-btn:hover {
-  background: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.22);
 }
 
-/* ──────────────────────────────────────────────────────────────
-   RIGHT MEDICAL INSPECTOR DRAWER
-   ────────────────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   5. EDITORIAL MEDICAL INSPECTOR (Right Drawer / Mobile Sheet)
+   ══════════════════════════════════════════════════════════════ */
 #medical-inspector {
   position: fixed;
-  top: 76px;
-  right: 18px;
-  width: 380px;
-  max-height: calc(100vh - 170px);
-  background: var(--panel-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-hud);
+  top: 68px;
+  right: max(var(--edge), env(safe-area-inset-right));
+  width: 368px;
+  max-height: calc(100dvh - 208px);
+  background: rgba(12, 15, 22, 0.90);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popover);
   display: flex;
   flex-direction: column;
-  z-index: 25;
-  transform: translateX(420px);
+  z-index: 35;
+  transform: translateX(400px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.35s ease;
+  transition: transform 0.3s var(--ease-out), opacity 0.22s ease, visibility 0.3s ease;
   overflow: hidden;
 }
 #medical-inspector.visible {
@@ -600,227 +949,276 @@ body, html {
   pointer-events: auto;
 }
 
+.insp-drag-handle {
+  display: none;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 8px auto 2px;
+  flex-shrink: 0;
+}
+
 .insp-header {
-  padding: 16px 20px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  position: relative;
-}
-.insp-close {
-  background: rgba(255, 255, 255, 0.06);
-  border: none;
-  color: var(--text-muted);
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.insp-close:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  gap: 12px;
 }
 .insp-title-box {
   flex: 1;
-  padding-right: 12px;
+  min-width: 0;
 }
 .insp-latin {
-  font-family: Georgia, serif;
+  font-family: var(--font-serif);
   font-style: italic;
-  font-size: 13px;
-  color: var(--accent-cyan);
-  margin-bottom: 2px;
+  font-size: 13.5px;
+  color: var(--accent);
+  margin-bottom: 3px;
 }
 .insp-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.25;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .insp-badge-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 9px;
 }
 .insp-badge {
-  font-size: 9px;
+  font-size: 10px;
   font-family: var(--font-mono);
+  font-weight: 500;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 5px;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
 }
-.insp-badge.system { background: rgba(56, 189, 248, 0.16); color: var(--accent-cyan); }
-.insp-badge.region { background: rgba(245, 158, 11, 0.16); color: var(--accent-amber); }
+.insp-badge.system {
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.1);
+}
+.insp-close {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.insp-close:hover {
+  background: var(--surface-active);
+  color: var(--text-primary);
+}
 
 .insp-body {
-  padding: 16px 20px;
+  padding: 16px 18px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: #cbd5e1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
+.insp-body::-webkit-scrollbar { width: 5px; }
+.insp-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 
 .insp-section-title {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-dim);
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin-bottom: 7px;
 }
 
 .oiia-grid {
   display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 6px 12px;
-  background: rgba(0, 0, 0, 0.28);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-.oiia-k {
-  font-weight: 600;
-  color: var(--accent-cyan);
-  font-size: 11px;
-}
-.oiia-v {
-  color: #e2e8f0;
-}
-
-.clinical-card {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.04) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.28);
+  grid-template-columns: 84px 1fr;
+  gap: 8px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 12px;
 }
+.oiia-k {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 1px;
+}
+.oiia-v {
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+
+.clinical-card {
+  background: rgba(244, 63, 94, 0.06);
+  border: 1px solid rgba(244, 63, 94, 0.18);
+  border-left: 3px solid var(--sem-danger);
+  border-radius: 4px var(--radius-md) var(--radius-md) 4px;
+  padding: 11px 13px;
+}
 .clinical-card-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: #fca5a5;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fda4af;
   text-transform: uppercase;
   margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+}
+.clinical-card p {
+  font-size: 12.5px;
+  color: #e2e8f0;
+  line-height: 1.55;
 }
 
 .insp-wiki-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--accent-cyan);
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-3);
+  color: var(--text-primary);
   text-decoration: none;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
-  margin-top: 4px;
-  transition: color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .insp-wiki-link:hover {
-  text-decoration: underline;
-  color: #7dd3fc;
+  background: var(--surface-hover);
+  border-color: var(--border-default);
 }
 
-/* ──────────────────────────────────────────────────────────────
-   HOVER TOOLTIP & LOADING OVERLAY
-   ────────────────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   6. TOOLTIP, CLEAN MODE, LOADER & RECOVERY
+   ══════════════════════════════════════════════════════════════ */
 #hover-tooltip {
-  position: absolute;
+  position: fixed;
   pointer-events: none;
-  background: rgba(12, 16, 24, 0.92);
+  background: rgba(12, 15, 22, 0.94);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  z-index: 40;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-  transform: translate(-50%, -130%);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  z-index: 60;
+  box-shadow: var(--shadow-popover);
+  transform: translate(12px, -110%);
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.12s ease;
   white-space: nowrap;
 }
 #hover-tooltip.visible { opacity: 1; }
 #hover-tooltip .sys-sub {
-  font-size: 9px;
+  font-size: 9.5px;
   font-family: var(--font-mono);
-  color: var(--accent-cyan);
+  color: var(--text-tertiary);
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 1px;
 }
 
 #loader-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: var(--bg-dark);
+  background: var(--bg-canvas);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  transition: opacity 0.6s ease;
+  z-index: 120;
+  transition: opacity 0.55s var(--ease-out);
 }
 #loader-overlay.hidden {
   opacity: 0;
   pointer-events: none;
 }
-.loader-spinner {
-  width: 52px;
-  height: 52px;
-  border: 3px solid rgba(56, 189, 248, 0.15);
-  border-top-color: var(--accent-cyan);
-  border-radius: 50%;
-  animation: spin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  margin-bottom: 24px;
+.loader-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(14, 165, 233, 0.04));
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-bottom: 20px;
+  animation: gentlePulse 2s ease-in-out infinite;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes gentlePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.18); }
+  50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+}
 .loader-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.5px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 .loader-subtitle {
-  font-size: 13px;
-  color: var(--text-dim);
-  margin-top: 6px;
-  margin-bottom: 20px;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  margin-bottom: 22px;
 }
 .loader-progress-track {
-  width: 260px;
-  height: 4px;
+  width: 220px;
+  height: 2px;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
 }
 .loader-progress-bar {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, #0284c7, #38bdf8);
-  transition: width 0.2s ease;
+  background: var(--accent);
+  transition: width 0.25s var(--ease-out);
 }
 .loader-status-text {
-  font-size: 11px;
+  font-size: 10.5px;
   font-family: var(--font-mono);
-  color: var(--accent-cyan);
-  margin-top: 10px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  letter-spacing: 0.02em;
 }
 
 body.clean-mode #top-bar,
+body.clean-mode #top-tools,
 body.clean-mode #bottom-dock,
 body.clean-mode #selection-hud,
 body.clean-mode #medical-inspector {
@@ -828,231 +1226,255 @@ body.clean-mode #medical-inspector {
   pointer-events: none !important;
 }
 #exit-clean-btn {
-  position: absolute;
-  top: 14px;
-  right: 18px;
-  z-index: 50;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(var(--edge), env(safe-area-inset-right));
+  z-index: 90;
   display: none;
   pointer-events: auto;
-}
-body.clean-mode #exit-clean-btn { display: flex; }
-
-/* Mobile controls toggle (hidden on desktop) */
-#mobile-dock-toggle {
-  display: none;
-  pointer-events: auto;
-  background: var(--panel-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: var(--accent-cyan);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 11px;
-  font-weight: 700;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  letter-spacing: 0.3px;
-  box-shadow: var(--shadow-hud);
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-float);
 }
-
-.insp-drag-handle {
-  display: none;
-  width: 38px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.25);
-  margin: 8px auto 2px;
-  flex-shrink: 0;
-}
+body.clean-mode #exit-clean-btn { display: inline-flex; }
 
 #webgl-lost-banner {
   position: fixed;
   inset: 0;
-  background: rgba(10, 13, 20, 0.94);
+  background: rgba(8, 10, 15, 0.96);
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   z-index: 200;
   padding: 24px;
   text-align: center;
 }
 #webgl-lost-banner.visible { display: flex; }
+.restore-btn {
+  margin-top: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-/* Hide hover tooltip completely on touch-only devices */
 @media (hover: none) {
   #hover-tooltip { display: none !important; }
 }
 
-/* Tablet / Compact Laptop */
-@media (max-width: 1520px) {
+/* ══════════════════════════════════════════════════════════════
+   7. RESPONSIVE BREAKPOINTS (Tablet & Mobile Studio)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 1180px) {
   #top-bar {
-    flex-wrap: wrap;
+    grid-template-columns: auto 1fr;
     gap: 8px;
-    left: 12px;
-    right: 12px;
   }
+  #system-tabs {
+    grid-column: 1 / -1;
+    order: 3;
+    justify-self: center;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #system-tabs::-webkit-scrollbar { display: none; }
   .brand-subtitle { display: none; }
-  .sys-tab { padding: 6px 10px; font-size: 11px; }
-  .tool-btn { padding: 6px 9px; font-size: 11px; }
-  #search-input { width: 145px; }
-  #search-input:focus { width: 200px; }
   .dock-card {
-    padding: 8px 14px;
+    padding: 8px 12px;
     gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
-    max-width: calc(100vw - 24px);
   }
   .dock-divider { display: none; }
 }
 
-/* Mobile & Small Tablet */
 @media (max-width: 768px) {
   #top-bar {
     top: max(8px, env(safe-area-inset-top));
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    flex-direction: column;
-    align-items: stretch;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
   }
   .brand-badge {
-    padding: 6px 12px;
-    gap: 8px;
-    border-radius: 12px;
-    align-self: flex-start;
+    padding: 4px 10px 4px 5px;
+    gap: 7px;
   }
-  .brand-icon { width: 24px; height: 24px; font-size: 12px; border-radius: 6px; }
+  .brand-icon { width: 24px; height: 24px; }
   .brand-title { font-size: 12px; }
-  .brand-tag { font-size: 8px; padding: 1px 5px; }
-  .brand-subtitle { display: none; }
+  .brand-tag, .brand-subtitle { display: none; }
+
+  #top-right {
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 6px;
+  }
+  #search-container {
+    flex: 1;
+    max-width: 210px;
+    min-width: 120px;
+  }
+  #search-input {
+    width: 100%;
+    height: 36px;
+    font-size: 16px; /* prevents iOS auto-zoom */
+    padding: 0 12px 0 32px;
+  }
+  #search-input:focus {
+    width: 100%;
+  }
+  .search-kbd { display: none; }
+  #search-results {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    width: auto;
+    max-height: 48dvh;
+  }
+  .search-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .utility-cluster {
+    padding: 2px;
+  }
+  .icon-util-btn {
+    width: 32px;
+    height: 32px;
+  }
 
   #system-tabs {
     width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 3px;
+    border-radius: var(--radius-md);
+  }
+  .sys-tab {
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+
+  /* Left tool rail becomes a compact top horizontal chip bar on mobile */
+  #top-tools {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 88px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    transform: none;
+    flex-direction: row;
+    align-items: center;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 4px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     gap: 4px;
-    flex-wrap: nowrap;
-  }
-  #system-tabs::-webkit-scrollbar { display: none; }
-  .sys-tab {
-    flex-shrink: 0;
-    padding: 8px 12px;
-    font-size: 11.5px;
-    min-height: 36px;
-    white-space: nowrap;
-  }
-
-  #top-tools {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 4px 6px;
-    border-radius: 12px;
-    gap: 4px;
-    flex-wrap: nowrap;
   }
   #top-tools::-webkit-scrollbar { display: none; }
-  #top-tools > * { flex-shrink: 0; }
+  #system-tabs, #top-tools, #angle-dock {
+    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+  }
+  @media (max-width: 480px) {
+    .brand-text-col { display: none; }
+    .brand-badge { padding: 4px; }
+    #search-container { max-width: none; }
+  }
   .tool-btn {
-    padding: 8px 11px;
-    font-size: 11.5px;
-    min-height: 36px;
-    white-space: nowrap;
-  }
-
-  #search-container {
-    position: static;
-  }
-  #search-input {
-    width: 150px;
-    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-    padding: 6px 10px 6px 28px;
-    min-height: 36px;
-  }
-  #search-input:focus {
-    width: 195px;
-  }
-  #search-icon {
-    position: relative;
-    left: 22px;
-    top: auto;
-    transform: none;
-    margin-left: -14px;
-    z-index: 2;
-  }
-  #search-container {
-    display: flex;
-    align-items: center;
-  }
-  #search-results {
-    position: fixed;
-    top: calc(max(8px, env(safe-area-inset-top)) + 140px);
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
     width: auto;
-    max-height: 50dvh;
-    z-index: 80;
+    height: 34px;
+    padding: 0 10px;
+    gap: 6px;
+    flex-shrink: 0;
+    border-radius: 7px;
   }
-  .search-item {
-    padding: 12px 14px;
-    min-height: 44px;
+  .tool-label { display: inline; }
+  .tool-live-dot {
+    position: static;
+    width: 5px;
+    height: 5px;
+    order: -1;
+    display: none;
+  }
+  #pulse-btn.active .tool-live-dot { display: inline-block; }
+  .rail-divider {
+    width: 1px;
+    height: 18px;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .unhide-count {
+    position: static;
+    margin-left: 2px;
   }
 
-  /* Bottom Dock */
+  /* Bottom console collapses cleanly on mobile */
   #bottom-dock {
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
     transform: none;
-    gap: 6px;
+    max-width: none;
     align-items: stretch;
+    gap: 6px;
   }
   .angle-row-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
     width: 100%;
-    pointer-events: none;
-  }
-  #mobile-dock-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    flex-shrink: 0;
-    min-height: 36px;
-    padding: 6px 12px;
+    gap: 6px;
   }
   #angle-dock {
     flex: 1;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 4px 6px;
-    flex-wrap: nowrap;
   }
   #angle-dock::-webkit-scrollbar { display: none; }
   .angle-btn {
     flex-shrink: 0;
-    padding: 7px 11px;
+    padding: 6px 10px;
     font-size: 11px;
-    min-height: 32px;
-    white-space: nowrap;
+    min-height: 30px;
+  }
+  #mobile-dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
   .dock-card {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
     padding: 12px 14px;
-    border-radius: 16px;
-    max-width: none;
     width: 100%;
   }
   #bottom-dock.mobile-collapsed .dock-card {
@@ -1066,54 +1488,42 @@ body.clean-mode #exit-clean-btn { display: flex; }
   }
   .hud-slider {
     width: 100%;
-    height: 8px;
+    height: 6px;
     grid-column: 1 / -1;
     order: 3;
   }
   .hud-slider::-webkit-slider-thumb { width: 22px; height: 22px; }
   .hud-slider::-moz-range-thumb { width: 22px; height: 22px; }
-  .hud-badge {
-    justify-self: end;
-    min-width: 96px;
-    font-size: 10px;
-  }
+  .hud-badge { justify-self: end; }
   .system-toggles {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 6px;
-    padding-bottom: 2px;
   }
   .system-toggles::-webkit-scrollbar { display: none; }
   .sys-toggle-btn {
     flex-shrink: 0;
-    min-height: 38px;
-    padding: 7px 11px;
-    font-size: 11.5px;
-    white-space: nowrap;
+    height: 36px;
+    padding: 0 11px;
   }
 
-  /* Floating Selection HUD on mobile */
+  /* Contextual Selection Bar */
   #selection-hud {
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 52px);
-    transform: translateY(16px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 48px);
+    transform: translateY(14px);
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
     padding: 10px 12px;
-    border-radius: 16px;
     max-width: none;
-    z-index: 45;
   }
-  #selection-hud.visible {
-    transform: translateY(0);
-  }
+  #selection-hud.visible { transform: translateY(0); }
   .sel-title-group {
     border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--border-subtle);
     padding-right: 0;
     padding-bottom: 6px;
     max-width: none;
@@ -1122,55 +1532,42 @@ body.clean-mode #exit-clean-btn { display: flex; }
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 6px;
-    flex-wrap: nowrap;
   }
   .sel-actions::-webkit-scrollbar { display: none; }
   .sel-btn {
     flex-shrink: 0;
-    min-height: 38px;
-    padding: 7px 12px;
-    font-size: 11.5px;
-    white-space: nowrap;
+    height: 36px;
+    padding: 0 12px;
   }
 
-  /* Right Medical Inspector becomes a Slide-Up Bottom Sheet on mobile */
+  /* Mobile Inspector Bottom Sheet */
   #medical-inspector {
     top: auto;
-    right: 0;
     left: 0;
+    right: 0;
     bottom: 0;
     width: 100%;
     max-height: 58dvh;
     border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
     border-bottom: none;
     padding-bottom: env(safe-area-inset-bottom);
     transform: translateY(105%);
     z-index: 70;
   }
-  #medical-inspector.visible {
-    transform: translateY(0);
-  }
+  #medical-inspector.visible { transform: translateY(0); }
   .insp-drag-handle { display: block; }
-  .insp-header { padding: 8px 16px 10px; }
-  .insp-name { font-size: 16px; }
-  .insp-close { width: 36px; height: 36px; font-size: 16px; }
+  .insp-header { padding: 8px 16px 12px; }
+  .insp-name { font-size: 17px; }
+  .insp-close { width: 36px; height: 36px; }
   .insp-body {
     padding: 12px 16px 20px;
     -webkit-overflow-scrolling: touch;
-    gap: 12px;
   }
   .oiia-grid {
-    grid-template-columns: 72px 1fr;
-    gap: 5px 10px;
+    grid-template-columns: 74px 1fr;
   }
-
-  #exit-clean-btn {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    min-height: 40px;
-  }
-  body.clean-mode #exit-clean-btn { display: flex; }
 }
 </style>
 
@@ -1190,150 +1587,188 @@ body.clean-mode #exit-clean-btn { display: flex; }
 
 <!-- Initial Loading Splash -->
 <div id="loader-overlay">
-  <div class="loader-spinner"></div>
-  <div class="loader-title">ANATOMY 3D ATLAS</div>
-  <div class="loader-subtitle">Photorealistic 3D Human Anatomy Suite</div>
+  <div class="loader-emblem" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2L4 20h3.5l1.6-4h5.8l1.6 4H20L12 2z"/>
+      <path d="M10.1 13l1.9-5 1.9 5"/>
+    </svg>
+  </div>
+  <div class="loader-title">Anatomy Atlas</div>
+  <div class="loader-subtitle">Preparing 3D dissection studio</div>
   <div class="loader-progress-track">
     <div class="loader-progress-bar" id="load-bar"></div>
   </div>
-  <div class="loader-status-text" id="load-msg">Synthesizing Photorealistic Medical Shaders...</div>
+  <div class="loader-status-text" id="load-msg">Initializing shaders...</div>
 </div>
 
-<!-- TOP HUD BAR -->
-<div id="top-bar">
-  <div class="hud-pill brand-badge" id="brand-btn" title="Reset View & Recenter">
-    <div class="brand-icon">A</div>
+<!-- TOP NAVIGATION BAR -->
+<header id="top-bar">
+  <div class="hud-pill brand-badge" id="brand-btn" role="button" tabindex="0" title="Reset camera & selection">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 18-3.4-1.6L12 10l-3.6 9.4L5 21l7-18z"/>
+      </svg>
+    </div>
     <div class="brand-text-col">
-      <div class="brand-title">Anatomy 3D Atlas <span class="brand-tag">v5.0 HD</span></div>
-      <div class="brand-subtitle">Photorealistic Medical & Dissection Suite</div>
+      <div class="brand-title">Anatomy Atlas <span class="brand-tag">PRO</span></div>
+      <div class="brand-subtitle">3D Dissection Studio</div>
     </div>
   </div>
 
-  <div class="hud-pill" id="system-tabs">
-    <div class="sys-tab" data-system="skeleton" title="Skeletal System"><span class="icon">🦴</span> Skeleton</div>
-    <div class="sys-tab" data-system="muscles" title="Muscular System"><span class="icon">💪</span> Muscles</div>
-    <div class="sys-tab" data-system="visceral" title="Visceral Organs"><span class="icon">🫀</span> Organs</div>
-    <div class="sys-tab" data-system="vascular" title="Cardiovascular Circulation"><span class="icon">🩸</span> Vascular</div>
-    <div class="sys-tab" data-system="nervous" title="Nervous System"><span class="icon">⚡</span> Nervous</div>
-    <div class="sys-tab active" data-system="composite" title="Full Composite Anatomy"><span class="icon">🌐</span> All Systems</div>
-  </div>
+  <nav class="hud-pill" id="system-tabs" aria-label="Anatomical systems">
+    <button type="button" class="sys-tab active" data-system="composite" title="All Anatomical Systems">All</button>
+    <button type="button" class="sys-tab" data-system="skeleton" title="Skeletal System"><span class="sys-dot" style="background:var(--sem-bone)"></span>Skeleton</button>
+    <button type="button" class="sys-tab" data-system="muscles" title="Muscular System"><span class="sys-dot" style="background:var(--sem-muscle)"></span>Muscles</button>
+    <button type="button" class="sys-tab" data-system="visceral" title="Visceral Organs"><span class="sys-dot" style="background:var(--sem-organ)"></span>Organs</button>
+    <button type="button" class="sys-tab" data-system="vascular" title="Cardiovascular System"><span class="sys-dot" style="background:var(--sem-vessel)"></span>Vascular</button>
+    <button type="button" class="sys-tab" data-system="nervous" title="Nervous System"><span class="sys-dot" style="background:var(--sem-nerve)"></span>Nervous</button>
+  </nav>
 
-  <div class="hud-pill" id="top-tools">
+  <div id="top-right">
     <div id="search-container">
-      <span id="search-icon">🔍</span>
-      <input type="text" id="search-input" placeholder="Search 850+ structures..." autocomplete="off" />
-      <div id="search-results"></div>
+      <span id="search-icon" aria-hidden="true">
+        <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </span>
+      <input type="text" id="search-input" placeholder="Search anatomy..." autocomplete="off" aria-label="Search anatomical structures" />
+      <span class="search-kbd" aria-hidden="true">⌘K</span>
+      <div id="search-results" role="listbox"></div>
     </div>
-    <button class="tool-btn" id="autorotate-btn" title="Toggle 360° Auto-Rotation (Turntable)">
-      <span class="btn-icon">▶</span> Rotate
-    </button>
-    <button class="tool-btn" id="mpr-btn" title="Toggle 3D CT/MRI Multi-Planar Cross-Section Slicing">
-      <span class="btn-icon">✂️</span> Slices (CT/MRI)
-    </button>
-    <button class="tool-btn" id="ghost-toggle-btn" title="Toggle Ghost Mode (Translucent Surrounding Anatomy)">
-      <span class="btn-icon">👻</span> Ghost
-    </button>
-    <button class="tool-btn" id="scalpel-btn" title="Toggle Interactive Surgical Scalpel (Virtual Dissection)">
-      <span class="btn-icon">🩺</span> Scalpel
-    </button>
-    <button class="tool-btn active" id="pulse-btn" title="Toggle Physiological Arterial Blood Flow Pulse (75 BPM)">
-      <span class="btn-icon">💓</span> Pulse
-    </button>
-    <button class="tool-btn unhide-btn" id="unhide-all-btn" style="display:none; background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.6); color: #fbbf24; font-weight: 600;" title="Restore all hidden anatomical structures">
-      <span class="btn-icon">👁️</span> Unhide (<span id="hidden-count-badge">0</span>)
-    </button>
-    <button class="tool-btn" id="clean-view-btn" title="Clean View (Hide UI for Unobstructed Study)">
-      <span class="btn-icon">🖼</span>
-    </button>
-    <button class="tool-btn" id="reload-btn" title="Force Hard Reload">
-      <span class="btn-icon">⚡</span>
-    </button>
-  </div>
-</div>
 
-<button class="hud-pill tool-btn active" id="exit-clean-btn" style="padding: 8px 16px;">
-  ✕ Exit Clean Mode
+    <div class="hud-pill utility-cluster">
+      <button type="button" class="icon-util-btn" id="clean-view-btn" title="Focus Mode (Hide UI)" aria-label="Hide interface for unobstructed view">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-util-btn" id="reload-btn" title="Reload Atlas" aria-label="Reload atlas">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- LEFT SURGICAL TOOL RAIL -->
+<aside class="hud-pill" id="top-tools" aria-label="Dissection tools">
+  <button type="button" class="tool-btn active" id="pulse-btn" data-tooltip="Arterial Pulse (75 BPM)" aria-label="Toggle Arterial Blood Flow Pulse">
+    <span class="tool-live-dot" aria-hidden="true"></span>
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    </svg>
+    <span class="tool-label">Pulse</span>
+  </button>
+
+  <button type="button" class="tool-btn" id="scalpel-btn" data-tooltip="Surgical Scalpel" aria-label="Toggle Surgical Scalpel Dissection">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m14.5 6.5 3 3"/><path d="M4 20l4.5-1 10-10a2.12 2.12 0 1 0-3-3l-10 10L4 20z"/>
+    </svg>
+    <span class="tool-label">Scalpel</span>
+  </button>
+
+  <button type="button" class="tool-btn" id="mpr-btn" data-tooltip="CT / MRI Slices" aria-label="Toggle CT/MRI Multi-Planar Slices">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+    </svg>
+    <span class="tool-label">Slices</span>
+  </button>
+
+  <div class="rail-divider" aria-hidden="true"></div>
+
+  <button type="button" class="tool-btn" id="ghost-toggle-btn" data-tooltip="Ghost Mode" aria-label="Toggle Ghost Mode">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" stroke-dasharray="2 2"/>
+    </svg>
+    <span class="tool-label">Ghost</span>
+  </button>
+
+  <button type="button" class="tool-btn" id="autorotate-btn" data-tooltip="Auto-Orbit" aria-label="Toggle 360 degree auto rotation">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+    </svg>
+    <span class="tool-label">Orbit</span>
+  </button>
+
+  <button type="button" class="tool-btn unhide-btn" id="unhide-all-btn" data-tooltip="Restore Hidden" aria-label="Restore all hidden anatomical structures">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span class="tool-label">Restore</span>
+    <span class="unhide-count" id="hidden-count-badge">0</span>
+  </button>
+</aside>
+
+<button type="button" id="exit-clean-btn" aria-label="Exit focus mode">
+  <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </svg>
+  Exit Focus Mode
 </button>
 
-<!-- BOTTOM DOCK & DUAL DISSECTION & FLOAT SLIDERS -->
+<!-- BOTTOM STUDIO CONSOLE -->
 <div id="bottom-dock" class="mobile-collapsed">
   <div class="angle-row-wrap">
-    <div id="angle-dock">
-      <button class="angle-btn active" data-cam="anterior">Anterior</button>
-      <button class="angle-btn" data-cam="posterior">Posterior</button>
-      <button class="angle-btn" data-cam="left">Left Lat</button>
-      <button class="angle-btn" data-cam="right">Right Lat</button>
-      <button class="angle-btn" data-cam="thorax">Thorax</button>
-      <button class="angle-btn" data-cam="abdomen">Abdomen</button>
-      <button class="angle-btn" data-cam="pelvis">Pelvis</button>
-      <button class="angle-btn" data-cam="head">Head & Neck</button>
+    <div id="angle-dock" role="group" aria-label="Camera views">
+      <button type="button" class="angle-btn active" data-cam="anterior">Anterior</button>
+      <button type="button" class="angle-btn" data-cam="posterior">Posterior</button>
+      <button type="button" class="angle-btn" data-cam="left">Left</button>
+      <button type="button" class="angle-btn" data-cam="right">Right</button>
+      <button type="button" class="angle-btn" data-cam="thorax">Thorax</button>
+      <button type="button" class="angle-btn" data-cam="abdomen">Abdomen</button>
+      <button type="button" class="angle-btn" data-cam="pelvis">Pelvis</button>
+      <button type="button" class="angle-btn" data-cam="head">Head</button>
     </div>
-    <button id="mobile-dock-toggle" type="button" aria-expanded="false">Controls ▲</button>
+    <button type="button" id="mobile-dock-toggle" aria-expanded="false">Controls ▲</button>
   </div>
 
   <div class="dock-card">
-    <!-- Dissection Depth Slider -->
     <div class="slider-box">
-      <div class="slider-label">✂ Dissect Layer</div>
+      <label class="slider-label" for="dissect-slider">Dissect</label>
       <input type="range" id="dissect-slider" class="hud-slider" min="0" max="3" step="1" value="3" />
       <div class="hud-badge" id="dissect-badge">Full Musculature</div>
     </div>
 
-    <div class="dock-divider"></div>
+    <div class="dock-divider" aria-hidden="true"></div>
 
-    <!-- Floating / Exploded Layer Separation Slider -->
     <div class="slider-box">
-      <div class="slider-label" style="color: var(--accent-amber);">🚀 Float Layers</div>
+      <label class="slider-label" for="explode-slider">Explode</label>
       <input type="range" id="explode-slider" class="hud-slider" min="0" max="100" step="1" value="0" />
       <div class="hud-badge explode" id="explode-badge">Resting (0cm)</div>
     </div>
 
-    <div class="dock-divider"></div>
+    <div class="dock-divider" aria-hidden="true"></div>
 
-    <!-- Macro System Toggles -->
-    <div class="system-toggles">
-      <button class="sys-toggle-btn active bone-tog" data-layer="bones">🦴 Skeleton</button>
-      <button class="sys-toggle-btn active muscle-tog" data-layer="muscles">💪 Muscles</button>
-      <button class="sys-toggle-btn active organ-tog" data-layer="organs">🫀 Organs</button>
-      <button class="sys-toggle-btn active vessel-tog" data-layer="vessels">🩸 Vessels</button>
-      <button class="sys-toggle-btn active nerve-tog" data-layer="nerves">⚡ Nerves</button>
+    <div class="system-toggles" role="group" aria-label="Layer visibility toggles">
+      <button type="button" class="sys-toggle-btn active bone-tog" data-layer="bones"><span class="layer-dot"></span>Bone</button>
+      <button type="button" class="sys-toggle-btn active muscle-tog" data-layer="muscles"><span class="layer-dot"></span>Muscle</button>
+      <button type="button" class="sys-toggle-btn active organ-tog" data-layer="organs"><span class="layer-dot"></span>Organs</button>
+      <button type="button" class="sys-toggle-btn active vessel-tog" data-layer="vessels"><span class="layer-dot"></span>Vessels</button>
+      <button type="button" class="sys-toggle-btn active nerve-tog" data-layer="nerves"><span class="layer-dot"></span>Nerves</button>
     </div>
   </div>
 </div>
 
-<!-- FLOATING SELECTION HUD -->
-<div id="selection-hud">
+<!-- CONTEXTUAL SELECTION BAR -->
+<div id="selection-hud" role="region" aria-label="Selected structure actions">
   <div class="sel-title-group">
-    <div class="sel-name" id="hud-sel-name">Pectoralis Major</div>
-    <div class="sel-meta" id="hud-sel-meta">Muscular System • Thorax</div>
+    <div class="sel-name" id="hud-sel-name">Structure</div>
+    <div class="sel-meta" id="hud-sel-meta">Anatomical System</div>
   </div>
   <div class="sel-actions">
-    <button class="sel-btn float-btn" id="action-float-single" title="Float this individual muscle outward in mid-air">
-      🚀 Float Out
-    </button>
-    <button class="sel-btn accent" id="action-isolate" title="Isolate this structure in 3D space">
-      🎯 Isolate
-    </button>
-    <button class="sel-btn oi-btn" id="action-isolate-oi" style="display:none; background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(59, 130, 246, 0.28)); border: 1px solid rgba(147, 197, 253, 0.45); color: #fff;" title="Isolate muscle along with its skeletal Origin & Insertion attachment bones">
-      🦴 Isolate with Bones
-    </button>
-    <button class="sel-btn" id="action-hide" title="Hide this structure (Virtual Dissection)">
-      🙈 Hide
-    </button>
-    <button class="sel-btn" id="action-ghost" title="Fade other structures to silhouette">
-      👻 Ghost Others
-    </button>
-    <button class="sel-btn" id="action-showall" title="Show all structures & return resting">
-      🔄 Show All
-    </button>
-    <button class="sel-btn" id="action-info" title="View Full Clinical & USMLE Details">
-      📋 Info
-    </button>
+    <button type="button" class="sel-btn float-btn" id="action-float-single" title="Float this muscle outward">Float Out</button>
+    <button type="button" class="sel-btn accent" id="action-isolate" title="Isolate this structure">Isolate</button>
+    <button type="button" class="sel-btn oi-btn" id="action-isolate-oi" style="display:none;" title="Isolate muscle with its Origin &amp; Insertion bones">O&amp;I Bones</button>
+    <button type="button" class="sel-btn" id="action-hide" title="Hide this structure">Hide</button>
+    <button type="button" class="sel-btn" id="action-ghost" title="Fade surrounding anatomy">Ghost</button>
+    <button type="button" class="sel-btn" id="action-showall" title="Restore all structures">Reset</button>
+    <button type="button" class="sel-btn" id="action-info" title="Open clinical inspector">Inspector</button>
   </div>
 </div>
 
-<!-- RIGHT MEDICAL INSPECTOR DRAWER -->
-<div id="medical-inspector">
+<!-- RIGHT EDITORIAL MEDICAL INSPECTOR -->
+<aside id="medical-inspector" aria-label="Medical inspector">
   <div class="insp-drag-handle" aria-hidden="true"></div>
   <div class="insp-header">
     <div class="insp-title-box">
@@ -1344,16 +1779,19 @@ body.clean-mode #exit-clean-btn { display: flex; }
         <span class="insp-badge region" id="insp-reg-badge">Thorax</span>
       </div>
     </div>
-    <button class="insp-close" id="insp-close-btn">✕</button>
+    <button type="button" class="insp-close" id="insp-close-btn" aria-label="Close inspector">
+      <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
   </div>
-
   <div class="insp-body" id="insp-body-content"></div>
-</div>
+</aside>
 
 <div id="webgl-lost-banner">
   <div class="loader-title">3D View Paused</div>
-  <div class="loader-subtitle">Your device reclaimed WebGL graphics memory while in the background.</div>
-  <button class="tool-btn active" type="button" onclick="window.location.reload()">Tap to Restore 3D Atlas</button>
+  <div class="loader-subtitle">Graphics memory was reclaimed while this tab was inactive.</div>
+  <button class="restore-btn" type="button" onclick="window.location.reload()">Restore 3D Atlas</button>
 </div>
 
 <div id="hover-tooltip">
@@ -1367,17 +1805,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.5';
-import { CrossSectionEngine } from './cross_section_engine.js?v=2.5';
-import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.5';
-import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.5';
+import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.7';
+import { CrossSectionEngine } from './cross_section_engine.js?v=2.7';
+import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.7';
+import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.7';
 import { 
   resolveMedicalStructure, 
   BONE_ATLAS_DB, 
   VASCULAR_NEURAL_DB, 
   EXPANDED_MUSCLE_DB, 
   CARTILAGE_TENDON_DB 
-} from './comprehensive_medical_atlas_db.js?v=2.5';
+} from './comprehensive_medical_atlas_db.js?v=2.7';
 
 // Adaptive mobile & touch detection for optimal VRAM, FPS, and UX
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -1666,7 +2104,7 @@ function hideOiVisuals() {
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
 const initialAspect = window.innerWidth / Math.max(window.innerHeight, 1);
 const initialDistScale = initialAspect < 0.8 ? Math.min(1.6, 0.85 / initialAspect) : 1.0;
-camera.position.set(0, 1.12, 2.85 * initialDistScale);
+camera.position.set(0, initialAspect < 0.8 ? 1.12 : 1.04, (initialAspect < 0.8 ? 2.85 : 3.22) * initialDistScale);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: !isMobileDevice,
@@ -1694,7 +2132,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = isMobileDevice ? 0.08 : 0.06;
-controls.target.set(0, 0.95, 0);
+controls.target.set(0, initialAspect < 0.8 ? 0.95 : 0.86, 0);
 controls.minDistance = 0.35;
 controls.maxDistance = 6.0;
 controls.maxPolarAngle = Math.PI * 0.95;
@@ -4100,10 +4538,10 @@ function selectStructure(mesh) {
   const isoBtn = document.getElementById('action-isolate');
   if (isoBtn) {
     if (isolatedMesh === mesh) {
-      isoBtn.innerHTML = '↩️ Exit Isolate';
+      isoBtn.textContent = 'Exit Isolate';
       isoBtn.classList.add('active');
     } else {
-      isoBtn.innerHTML = '🎯 Isolate';
+      isoBtn.textContent = 'Isolate';
       isoBtn.classList.remove('active');
     }
   }
@@ -4113,7 +4551,7 @@ function selectStructure(mesh) {
 
   if (data.type === 'muscle') {
     floatBtn.style.display = 'inline-flex';
-    floatBtn.textContent = data.isFloatingIndividually ? '📌 Return' : '🚀 Float Out';
+    floatBtn.textContent = data.isFloatingIndividually ? 'Return' : 'Float Out';
 
     // Dynamic 3D Origin & Insertion Anchors
     const isLeft = (mesh.position && mesh.position.x > 0.01) || (mesh.name && (mesh.name.includes('.001') || mesh.name.toLowerCase().includes('.l')));
@@ -4132,25 +4570,25 @@ function selectStructure(mesh) {
           isolateOiBtn.style.display = 'inline-flex';
           if (isolatedMuscleWithBones && isolatedMuscleWithBones.muscle === mesh) {
             isolateOiBtn.classList.add('active');
-            isolateOiBtn.innerHTML = '↩️ Exit Bone Isolation';
+            isolateOiBtn.textContent = 'Exit O&I';
           } else {
             isolateOiBtn.classList.remove('active');
-            isolateOiBtn.innerHTML = '🦴 Isolate with Bones';
+            isolateOiBtn.textContent = 'O&I Bones';
           }
           isolateOiBtn.onclick = () => {
             if (isolatedMuscleWithBones && isolatedMuscleWithBones.muscle === mesh) {
               isolatedMuscleWithBones = null;
               isolateOiBtn.classList.remove('active');
-              isolateOiBtn.innerHTML = '🦴 Isolate with Bones';
+              isolateOiBtn.textContent = 'O&I Bones';
             } else {
               isolatedMuscleWithBones = { muscle: mesh, oi: muscleOI };
               isolatedMesh = null;
               if (isoBtn) {
-                isoBtn.innerHTML = '🎯 Isolate';
+                isoBtn.textContent = 'Isolate';
                 isoBtn.classList.remove('active');
               }
               isolateOiBtn.classList.add('active');
-              isolateOiBtn.innerHTML = '↩️ Exit Bone Isolation';
+              isolateOiBtn.textContent = 'Exit O&I';
               zoomToMesh(mesh);
             }
             applyVisibility();
@@ -4188,7 +4626,7 @@ function deselectStructure() {
     isolatedMesh = null;
     const isoBtn = document.getElementById('action-isolate');
     if (isoBtn) {
-      isoBtn.innerHTML = '🎯 Isolate';
+      isoBtn.textContent = 'Isolate';
       isoBtn.classList.remove('active');
     }
   }
@@ -4197,7 +4635,7 @@ function deselectStructure() {
     const isolateOiBtn = document.getElementById('action-isolate-oi');
     if (isolateOiBtn) {
       isolateOiBtn.classList.remove('active');
-      isolateOiBtn.innerHTML = '🦴 Isolate with Bones';
+      isolateOiBtn.textContent = 'O&I Bones';
     }
   }
   hideOiVisuals();
@@ -4238,13 +4676,13 @@ function showAllStructures() {
 
   const isoBtn = document.getElementById('action-isolate');
   if (isoBtn) {
-    isoBtn.innerHTML = '🎯 Isolate';
+    isoBtn.textContent = 'Isolate';
     isoBtn.classList.remove('active');
   }
   const isolateOiBtn = document.getElementById('action-isolate-oi');
   if (isolateOiBtn) {
     isolateOiBtn.classList.remove('active');
-    isolateOiBtn.innerHTML = '🦴 Isolate with Bones';
+    isolateOiBtn.textContent = 'O&I Bones';
   }
 
   updateHiddenIndicator();
@@ -4258,7 +4696,7 @@ function showAllStructures() {
 document.getElementById('action-float-single').addEventListener('click', () => {
   if (!selectedMesh || selectedMesh.userData.type !== 'muscle') return;
   selectedMesh.userData.isFloatingIndividually = !selectedMesh.userData.isFloatingIndividually;
-  document.getElementById('action-float-single').textContent = selectedMesh.userData.isFloatingIndividually ? '📌 Return' : '🚀 Float Out';
+  document.getElementById('action-float-single').textContent = selectedMesh.userData.isFloatingIndividually ? 'Return' : 'Float Out';
   applyVisibility();
 });
 
@@ -4271,7 +4709,7 @@ document.getElementById('action-isolate').addEventListener('click', () => {
     isolatedMesh = null;
     isolatedMuscleWithBones = null;
     if (isoBtn) {
-      isoBtn.innerHTML = '🎯 Isolate';
+      isoBtn.textContent = 'Isolate';
       isoBtn.classList.remove('active');
     }
   } else {
@@ -4279,7 +4717,7 @@ document.getElementById('action-isolate').addEventListener('click', () => {
     isolatedMesh = selectedMesh;
     isolatedMuscleWithBones = null;
     if (isoBtn) {
-      isoBtn.innerHTML = '↩️ Exit Isolate';
+      isoBtn.textContent = 'Exit Isolate';
       isoBtn.classList.add('active');
     }
     zoomToMesh(selectedMesh);
@@ -4350,7 +4788,7 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">📖 Anatomical Overview</div>
+        <div class="insp-section-title">Anatomical Overview</div>
         <p>${atlasEntry.desc}</p>
       </div>
 
@@ -4364,7 +4802,7 @@ function showMedicalInspector(data) {
       </div>
 
       <div class="clinical-card">
-        <div class="clinical-card-title">🚨 USMLE High-Yield Pearl</div>
+        <div class="clinical-card-title">USMLE High-Yield Pearl</div>
         <p>${atlasEntry.clinical}</p>
       </div>
 
@@ -4380,17 +4818,17 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">📍 Origin & Insertion (O&I)</div>
+        <div class="insp-section-title">Origin &amp; Insertion</div>
         <div class="oiia-grid">
-          <div class="oiia-k" style="color: #ef4444; font-weight: 700;">🔴 Origin</div>
+          <div class="oiia-k" style="color: #fb7185;">Origin</div>
           <div class="oiia-v">${resolved.origin} <br><small style="color: #94a3b8;">Bones: ${(resolved.originBones || []).join(', ')}</small></div>
-          <div class="oiia-k" style="color: #38bdf8; font-weight: 700;">🔵 Insertion</div>
+          <div class="oiia-k" style="color: #38bdf8;">Insertion</div>
           <div class="oiia-v">${resolved.insertion} <br><small style="color: #94a3b8;">Bones: ${(resolved.insertionBones || []).join(', ')}</small></div>
         </div>
       </div>
 
       <div>
-        <div class="insp-section-title">⚡ Biomechanics & Innervation (A&I)</div>
+        <div class="insp-section-title">Biomechanics &amp; Innervation</div>
         <div class="oiia-grid">
           <div class="oiia-k">Action</div>
           <div class="oiia-v">${resolved.action}</div>
@@ -4405,13 +4843,13 @@ function showMedicalInspector(data) {
 
       ${resolved.clinical ? `
       <div class="clinical-card">
-        <div class="clinical-card-title">🚨 Biomechanical & Clinical Pearl</div>
+        <div class="clinical-card-title">Biomechanical &amp; Clinical Pearl</div>
         <p>${resolved.clinical}</p>
       </div>` : ''}
 
       ${data.description ? `
       <div>
-        <div class="insp-section-title">📖 Structural Overview</div>
+        <div class="insp-section-title">Structural Overview</div>
         <p>${data.description.replace(/\n\n/g, '<br><br>')}</p>
       </div>` : ''}
 
@@ -4428,7 +4866,7 @@ function showMedicalInspector(data) {
     if (attachedMuscles.length > 0) {
       attachmentsHtml = `
         <div style="margin-top: 14px;">
-          <div class="insp-section-title">💪 Muscular Attachments (${attachedMuscles.length})</div>
+          <div class="insp-section-title">Muscular Attachments (${attachedMuscles.length})</div>
           <div style="font-size: 11px; color: #cbd5e1; line-height: 1.6; max-height: 140px; overflow-y: auto; background: rgba(0,0,0,0.25); padding: 8px; border-radius: 6px;">
             ${attachedMuscles.slice(0, 15).map(m => `• <strong>${m.name}</strong> (${(m.originBones || []).some(b => b.toLowerCase().includes(resolved.name.toLowerCase())) ? 'Origin' : 'Insertion'})`).join('<br>')}
             ${attachedMuscles.length > 15 ? `<br><em>+ ${attachedMuscles.length - 15} more muscular attachments...</em>` : ''}
@@ -4439,7 +4877,7 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">📖 Anatomical Overview</div>
+        <div class="insp-section-title">Anatomical Overview</div>
         <p>${resolved.desc || data.description || 'Articulated skeletal bone framework.'}</p>
       </div>
 
@@ -4454,7 +4892,7 @@ function showMedicalInspector(data) {
 
       ${resolved.clinical ? `
       <div class="clinical-card">
-        <div class="clinical-card-title">🚨 USMLE High-Yield Clinical Pearl</div>
+        <div class="clinical-card-title">USMLE High-Yield Clinical Pearl</div>
         <p>${resolved.clinical}</p>
       </div>` : ''}
 
@@ -4470,7 +4908,7 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">📖 Structural Overview</div>
+        <div class="insp-section-title">Structural Overview</div>
         <p>${resolved.desc || data.description || 'Systemic anatomical conduit.'}</p>
       </div>
 
@@ -4484,7 +4922,7 @@ function showMedicalInspector(data) {
 
       ${resolved.clinical ? `
       <div class="clinical-card">
-        <div class="clinical-card-title">🚨 USMLE High-Yield Clinical Pearl</div>
+        <div class="clinical-card-title">USMLE High-Yield Clinical Pearl</div>
         <p>${resolved.clinical}</p>
       </div>` : ''}
 
@@ -4498,13 +4936,13 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">📖 Anatomical Overview</div>
+        <div class="insp-section-title">Anatomical Overview</div>
         <p>${resolved.desc}</p>
       </div>
 
       ${resolved.clinical ? `
       <div class="clinical-card">
-        <div class="clinical-card-title">🚨 Clinical High-Yield Pearl</div>
+        <div class="clinical-card-title">Clinical High-Yield Pearl</div>
         <p>${resolved.clinical}</p>
       </div>` : ''}
 
@@ -4521,7 +4959,7 @@ function showMedicalInspector(data) {
 
     inspBody.innerHTML = `
       <div>
-        <div class="insp-section-title">🔍 Description</div>
+        <div class="insp-section-title">Description</div>
         ${descHtml}
       </div>
       ${data.wikiLink ? `<a href="${data.wikiLink}" target="_blank" rel="noopener" class="insp-wiki-link">Open Wikipedia Reference →</a>` : ''}
@@ -4579,8 +5017,8 @@ function zoomToMesh(mesh) {
 }
 
 const viewports = {
-  anterior: { pos: new THREE.Vector3(0, 1.15, 2.7), target: new THREE.Vector3(0, 0.95, 0) },
-  posterior: { pos: new THREE.Vector3(0, 1.15, -2.7), target: new THREE.Vector3(0, 0.95, 0) },
+  anterior: { pos: new THREE.Vector3(0, 1.04, 3.22), target: new THREE.Vector3(0, 0.86, 0) },
+  posterior: { pos: new THREE.Vector3(0, 1.04, -3.22), target: new THREE.Vector3(0, 0.86, 0) },
   left: { pos: new THREE.Vector3(2.6, 1.15, 0), target: new THREE.Vector3(0, 0.95, 0) },
   right: { pos: new THREE.Vector3(-2.6, 1.15, 0), target: new THREE.Vector3(0, 0.95, 0) },
   thorax: { pos: new THREE.Vector3(0.1, 1.30, 0.85), target: new THREE.Vector3(0, 1.28, 0.02) },
@@ -4755,6 +5193,25 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+});
+
+// Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses search, Escape dismisses overlays
+window.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+  } else if (e.key === '/' && document.activeElement !== searchInput) {
+    e.preventDefault();
+    searchInput.focus();
+  } else if (e.key === 'Escape') {
+    searchResults.classList.remove('visible');
+    searchInput.blur();
+    document.getElementById('medical-inspector').classList.remove('visible');
+    if (document.body.classList.contains('clean-mode')) {
+      document.body.classList.remove('clean-mode');
+    }
+  }
 });
 
 const clock = new THREE.Clock();

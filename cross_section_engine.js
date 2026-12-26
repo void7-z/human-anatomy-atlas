@@ -1130,15 +1130,21 @@ export class CrossSectionEngine {
     hud.innerHTML = `
       <div class="mpr-header">
         <div class="mpr-title-group">
-          <span class="mpr-badge-icon">🔬</span>
+          <span class="mpr-badge-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+            </svg>
+          </span>
           <div class="mpr-title-col">
-            <div class="mpr-title">3D MPR CROSS-SECTION ENGINE</div>
-            <div class="mpr-subtitle">Real-Time CT / MRI Multi-Planar Slicing</div>
+            <div class="mpr-title">MPR Cross-Section</div>
+            <div class="mpr-subtitle">CT / MRI Multi-Planar Slicing</div>
           </div>
         </div>
         <div class="mpr-actions">
-          <button class="mpr-icon-btn" id="mpr-btn-minimize" title="Minimize Panel">_</button>
-          <button class="mpr-icon-btn close" id="mpr-btn-close" title="Close / Turn Off MPR">✕</button>
+          <button class="mpr-icon-btn" id="mpr-btn-minimize" title="Minimize Panel" aria-label="Minimize panel">–</button>
+          <button class="mpr-icon-btn close" id="mpr-btn-close" title="Close MPR" aria-label="Close MPR slicing panel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
 
@@ -1178,12 +1184,8 @@ export class CrossSectionEngine {
 
         <!-- 4. Control Toggles (Invert & Visualizer) -->
         <div class="mpr-toggles-row">
-          <button class="mpr-toggle-btn ${this.inverted ? 'active' : ''}" id="mpr-btn-invert" title="Flip clipping normal vector">
-            <span class="toggle-icon">🔄</span> Invert Half
-          </button>
-          <button class="mpr-toggle-btn ${this.visualPlaneVisible ? 'active' : ''}" id="mpr-btn-visual" title="Show / Hide Holographic Cutting Grid">
-            <span class="toggle-icon">👁</span> Hologram Grid
-          </button>
+          <button class="mpr-toggle-btn ${this.inverted ? 'active' : ''}" id="mpr-btn-invert" title="Flip clipping normal vector">Invert Half</button>
+          <button class="mpr-toggle-btn ${this.visualPlaneVisible ? 'active' : ''}" id="mpr-btn-visual" title="Show or hide cutting plane grid">Plane Grid</button>
         </div>
 
         <!-- 5. Hologram Theme Switcher -->
@@ -1406,20 +1408,20 @@ export class CrossSectionEngine {
     style.id = 'mpr-engine-styles';
     style.textContent = `
       .mpr-hud {
-        position: absolute;
-        top: 80px;
-        right: 20px;
-        width: 380px;
-        max-width: calc(100vw - 40px);
-        background: rgba(13, 17, 26, 0.88);
-        backdrop-filter: blur(28px) saturate(190%);
-        -webkit-backdrop-filter: blur(28px) saturate(190%);
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        position: fixed;
+        top: 68px;
+        right: 16px;
+        width: 344px;
+        max-width: calc(100vw - 32px);
+        background: rgba(12, 15, 22, 0.90);
+        backdrop-filter: blur(28px) saturate(175%);
+        -webkit-backdrop-filter: blur(28px) saturate(175%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 16px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(56, 189, 248, 0.15);
-        color: #f8fafc;
-        font-family: 'Inter', -apple-system, sans-serif;
-        z-index: 99;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        color: #f1f5f9;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        z-index: 55;
         overflow: hidden;
         transition: transform 0.25s ease, opacity 0.25s ease;
         user-select: none;
@@ -1428,9 +1430,8 @@ export class CrossSectionEngine {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.03);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.075);
       }
       .mpr-title-group {
         display: flex;
@@ -1438,19 +1439,26 @@ export class CrossSectionEngine {
         gap: 10px;
       }
       .mpr-badge-icon {
-        font-size: 1.25rem;
-        filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        color: #38bdf8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
       .mpr-title {
-        font-size: 0.82rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        color: #38bdf8;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #f1f5f9;
       }
       .mpr-subtitle {
-        font-size: 0.68rem;
-        color: #94a3b8;
-        letter-spacing: 0.02em;
+        font-size: 10.5px;
+        color: #6e7b8f;
       }
       .mpr-actions {
         display: flex;
@@ -1485,7 +1493,7 @@ export class CrossSectionEngine {
         display: flex;
         flex-direction: column;
         gap: 12px;
-        max-height: calc(100vh - 160px);
+        max-height: calc(100dvh - 216px);
         overflow-y: auto;
       }
       .mpr-body.minimized {
