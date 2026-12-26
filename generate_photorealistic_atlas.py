@@ -4,7 +4,11 @@ html_code = '''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0d14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -42,16 +46,29 @@ html_code = '''<!DOCTYPE html>
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button, .sys-tab, .angle-btn, .search-item, .brand-badge {
+  touch-action: manipulation;
 }
 
 body, html {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overflow-x: clip;
   background-color: var(--bg-dark);
   color: var(--text-main);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
 }
 
 #canvas-container {
@@ -61,6 +78,14 @@ body, html {
   width: 100%;
   height: 100%;
   z-index: 1;
+  touch-action: none;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -74,7 +99,8 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   z-index: 20;
   pointer-events: none;
 }
@@ -357,6 +383,15 @@ body, html {
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
   border: 2px solid #fff;
 }
+.hud-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  border: 2px solid #fff;
+}
 .hud-badge {
   font-size: 10px;
   font-family: var(--font-mono);
@@ -539,13 +574,14 @@ body, html {
    RIGHT MEDICAL INSPECTOR DRAWER
    ────────────────────────────────────────────────────────────── */
 #medical-inspector {
-  position: absolute;
+  position: fixed;
   top: 76px;
   right: 18px;
   width: 380px;
   max-height: calc(100vh - 170px);
   background: var(--panel-bg);
   backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hud);
@@ -554,12 +590,16 @@ body, html {
   z-index: 25;
   transform: translateX(420px);
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.35s ease;
   overflow: hidden;
 }
 #medical-inspector.visible {
   transform: translateX(0);
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .insp-header {
@@ -798,6 +838,342 @@ body.clean-mode #medical-inspector {
   pointer-events: auto;
 }
 body.clean-mode #exit-clean-btn { display: flex; }
+
+/* Mobile controls toggle (hidden on desktop) */
+#mobile-dock-toggle {
+  display: none;
+  pointer-events: auto;
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  box-shadow: var(--shadow-hud);
+}
+
+.insp-drag-handle {
+  display: none;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 8px auto 2px;
+  flex-shrink: 0;
+}
+
+#webgl-lost-banner {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 13, 20, 0.94);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 200;
+  padding: 24px;
+  text-align: center;
+}
+#webgl-lost-banner.visible { display: flex; }
+
+/* Hide hover tooltip completely on touch-only devices */
+@media (hover: none) {
+  #hover-tooltip { display: none !important; }
+}
+
+/* Tablet / Compact Laptop */
+@media (max-width: 1520px) {
+  #top-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    left: 12px;
+    right: 12px;
+  }
+  .brand-subtitle { display: none; }
+  .sys-tab { padding: 6px 10px; font-size: 11px; }
+  .tool-btn { padding: 6px 9px; font-size: 11px; }
+  #search-input { width: 145px; }
+  #search-input:focus { width: 200px; }
+  .dock-card {
+    padding: 8px 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 24px);
+  }
+  .dock-divider { display: none; }
+}
+
+/* Mobile & Small Tablet */
+@media (max-width: 768px) {
+  #top-bar {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .brand-badge {
+    padding: 6px 12px;
+    gap: 8px;
+    border-radius: 12px;
+    align-self: flex-start;
+  }
+  .brand-icon { width: 24px; height: 24px; font-size: 12px; border-radius: 6px; }
+  .brand-title { font-size: 12px; }
+  .brand-tag { font-size: 8px; padding: 1px 5px; }
+  .brand-subtitle { display: none; }
+
+  #system-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  #system-tabs::-webkit-scrollbar { display: none; }
+  .sys-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  #top-tools {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 6px;
+    border-radius: 12px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  #top-tools::-webkit-scrollbar { display: none; }
+  #top-tools > * { flex-shrink: 0; }
+  .tool-btn {
+    padding: 8px 11px;
+    font-size: 11.5px;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  #search-container {
+    position: static;
+  }
+  #search-input {
+    width: 150px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    padding: 6px 10px 6px 28px;
+    min-height: 36px;
+  }
+  #search-input:focus {
+    width: 195px;
+  }
+  #search-icon {
+    position: relative;
+    left: 22px;
+    top: auto;
+    transform: none;
+    margin-left: -14px;
+    z-index: 2;
+  }
+  #search-container {
+    display: flex;
+    align-items: center;
+  }
+  #search-results {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 140px);
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    max-height: 50dvh;
+    z-index: 80;
+  }
+  .search-item {
+    padding: 12px 14px;
+    min-height: 44px;
+  }
+
+  /* Bottom Dock */
+  #bottom-dock {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    transform: none;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .angle-row-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    pointer-events: none;
+  }
+  #mobile-dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+  #angle-dock {
+    flex: 1;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 6px;
+    flex-wrap: nowrap;
+  }
+  #angle-dock::-webkit-scrollbar { display: none; }
+  .angle-btn {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    font-size: 11px;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .dock-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    max-width: none;
+    width: 100%;
+  }
+  #bottom-dock.mobile-collapsed .dock-card {
+    display: none;
+  }
+  .slider-box {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    align-items: center;
+  }
+  .hud-slider {
+    width: 100%;
+    height: 8px;
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .hud-slider::-webkit-slider-thumb { width: 22px; height: 22px; }
+  .hud-slider::-moz-range-thumb { width: 22px; height: 22px; }
+  .hud-badge {
+    justify-self: end;
+    min-width: 96px;
+    font-size: 10px;
+  }
+  .system-toggles {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .system-toggles::-webkit-scrollbar { display: none; }
+  .sys-toggle-btn {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  /* Floating Selection HUD on mobile */
+  #selection-hud {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 52px);
+    transform: translateY(16px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    max-width: none;
+    z-index: 45;
+  }
+  #selection-hud.visible {
+    transform: translateY(0);
+  }
+  .sel-title-group {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-right: 0;
+    padding-bottom: 6px;
+    max-width: none;
+  }
+  .sel-actions {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .sel-actions::-webkit-scrollbar { display: none; }
+  .sel-btn {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  /* Right Medical Inspector becomes a Slide-Up Bottom Sheet on mobile */
+  #medical-inspector {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 58dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(105%);
+    z-index: 70;
+  }
+  #medical-inspector.visible {
+    transform: translateY(0);
+  }
+  .insp-drag-handle { display: block; }
+  .insp-header { padding: 8px 16px 10px; }
+  .insp-name { font-size: 16px; }
+  .insp-close { width: 36px; height: 36px; font-size: 16px; }
+  .insp-body {
+    padding: 12px 16px 20px;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+  }
+  .oiia-grid {
+    grid-template-columns: 72px 1fr;
+    gap: 5px 10px;
+  }
+
+  #exit-clean-btn {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    min-height: 40px;
+  }
+  body.clean-mode #exit-clean-btn { display: flex; }
+}
 </style>
 
 <script async src="https://ga.jspm.io/npm:es-module-shims@1.8.0/dist/es-module-shims.js"></script>
@@ -882,16 +1258,19 @@ body.clean-mode #exit-clean-btn { display: flex; }
 </button>
 
 <!-- BOTTOM DOCK & DUAL DISSECTION & FLOAT SLIDERS -->
-<div id="bottom-dock">
-  <div id="angle-dock">
-    <button class="angle-btn active" data-cam="anterior">Anterior</button>
-    <button class="angle-btn" data-cam="posterior">Posterior</button>
-    <button class="angle-btn" data-cam="left">Left Lat</button>
-    <button class="angle-btn" data-cam="right">Right Lat</button>
-    <button class="angle-btn" data-cam="thorax">Thorax</button>
-    <button class="angle-btn" data-cam="abdomen">Abdomen</button>
-    <button class="angle-btn" data-cam="pelvis">Pelvis</button>
-    <button class="angle-btn" data-cam="head">Head & Neck</button>
+<div id="bottom-dock" class="mobile-collapsed">
+  <div class="angle-row-wrap">
+    <div id="angle-dock">
+      <button class="angle-btn active" data-cam="anterior">Anterior</button>
+      <button class="angle-btn" data-cam="posterior">Posterior</button>
+      <button class="angle-btn" data-cam="left">Left Lat</button>
+      <button class="angle-btn" data-cam="right">Right Lat</button>
+      <button class="angle-btn" data-cam="thorax">Thorax</button>
+      <button class="angle-btn" data-cam="abdomen">Abdomen</button>
+      <button class="angle-btn" data-cam="pelvis">Pelvis</button>
+      <button class="angle-btn" data-cam="head">Head & Neck</button>
+    </div>
+    <button id="mobile-dock-toggle" type="button" aria-expanded="false">Controls ▲</button>
   </div>
 
   <div class="dock-card">
@@ -957,6 +1336,7 @@ body.clean-mode #exit-clean-btn { display: flex; }
 
 <!-- RIGHT MEDICAL INSPECTOR DRAWER -->
 <div id="medical-inspector">
+  <div class="insp-drag-handle" aria-hidden="true"></div>
   <div class="insp-header">
     <div class="insp-title-box">
       <div class="insp-latin" id="insp-latin">Terminologia Anatomica</div>
@@ -972,6 +1352,12 @@ body.clean-mode #exit-clean-btn { display: flex; }
   <div class="insp-body" id="insp-body-content"></div>
 </div>
 
+<div id="webgl-lost-banner">
+  <div class="loader-title">3D View Paused</div>
+  <div class="loader-subtitle">Your device reclaimed WebGL graphics memory while in the background.</div>
+  <button class="tool-btn active" type="button" onclick="window.location.reload()">Tap to Restore 3D Atlas</button>
+</div>
+
 <div id="hover-tooltip">
   <div id="tt-name">Structure</div>
   <div class="sys-sub" id="tt-sub">System</div>
@@ -983,17 +1369,44 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.4';
-import { CrossSectionEngine } from './cross_section_engine.js?v=2.4';
-import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.4';
-import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.4';
+import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.5';
+import { CrossSectionEngine } from './cross_section_engine.js?v=2.5';
+import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.5';
+import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.5';
 import { 
   resolveMedicalStructure, 
   BONE_ATLAS_DB, 
   VASCULAR_NEURAL_DB, 
   EXPANDED_MUSCLE_DB, 
   CARTILAGE_TENDON_DB 
-} from './comprehensive_medical_atlas_db.js?v=2.4';
+} from './comprehensive_medical_atlas_db.js?v=2.5';
+
+// Adaptive mobile & touch detection for optimal VRAM, FPS, and UX
+const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const isMobileViewport = () => window.innerWidth <= 768;
+const isMobileDevice = isTouchDevice && Math.min(window.screen.width, window.screen.height) <= 900;
+const TEX_SIZE = isMobileDevice ? 512 : 1024;
+const MAX_PIXEL_RATIO = isMobileDevice ? 1.5 : 2.0;
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function makeTexCanvas() {
+  const c = document.createElement('canvas');
+  c.width = TEX_SIZE;
+  c.height = TEX_SIZE;
+  const ctx = c.getContext('2d');
+  if (TEX_SIZE !== 1024) {
+    ctx.scale(TEX_SIZE / 1024, TEX_SIZE / 1024);
+  }
+  return { c, ctx };
+}
 
 /* ──────────────────────────────────────────────────────────────
    1. CLINICAL & USMLE ANATOMICAL DATABASE
@@ -1253,24 +1666,54 @@ function hideOiVisuals() {
 }
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
-camera.position.set(0, 1.15, 2.85);
+const initialAspect = window.innerWidth / Math.max(window.innerHeight, 1);
+const initialDistScale = initialAspect < 0.8 ? Math.min(1.6, 0.85 / initialAspect) : 1.0;
+camera.position.set(0, 1.12, 2.85 * initialDistScale);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: !isMobileDevice,
+  alpha: false,
+  powerPreference: isMobileDevice ? 'default' : 'high-performance'
+});
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+renderer.shadowMap.enabled = !isMobileDevice;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
 
+// Handle mobile background GPU context reclamation gracefully
+const webglLostBanner = document.getElementById('webgl-lost-banner');
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  if (webglLostBanner) webglLostBanner.classList.add('visible');
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  if (webglLostBanner) webglLostBanner.classList.remove('visible');
+});
+
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.06;
+controls.dampingFactor = isMobileDevice ? 0.08 : 0.06;
 controls.target.set(0, 0.95, 0);
 controls.minDistance = 0.35;
 controls.maxDistance = 6.0;
 controls.maxPolarAngle = Math.PI * 0.95;
+controls.touches = {
+  ONE: THREE.TOUCH.ROTATE,
+  TWO: THREE.TOUCH.DOLLY_PAN
+};
+
+// Cancel camera transition immediately if the user drags or pinches
+let activeCamTweenId = null;
+function cancelCameraTween() {
+  if (activeCamTweenId !== null) {
+    cancelAnimationFrame(activeCamTweenId);
+    activeCamTweenId = null;
+  }
+}
+controls.addEventListener('start', cancelCameraTween);
 
 // Enable WebGL clipping planes for 3D CT/MRI Multi-Planar Reconstruction
 renderer.localClippingEnabled = true;
@@ -1278,6 +1721,50 @@ renderer.localClippingEnabled = true;
 const crossSectionEngine = new CrossSectionEngine({ scene, renderer, camera });
 const mprHud = crossSectionEngine.createUIElements(document.body);
 if (mprHud) mprHud.style.display = 'none';
+
+const bottomDockEl = document.getElementById('bottom-dock');
+const mobileDockToggle = document.getElementById('mobile-dock-toggle');
+function collapseMobileDock() {
+  if (bottomDockEl && isMobileViewport()) {
+    bottomDockEl.classList.add('mobile-collapsed');
+    if (mobileDockToggle) {
+      mobileDockToggle.textContent = 'Controls ▲';
+      mobileDockToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+}
+if (mobileDockToggle && bottomDockEl) {
+  mobileDockToggle.addEventListener('click', () => {
+    const collapsed = bottomDockEl.classList.toggle('mobile-collapsed');
+    mobileDockToggle.textContent = collapsed ? 'Controls ▲' : 'Controls ▼';
+    mobileDockToggle.setAttribute('aria-expanded', String(!collapsed));
+    if (!collapsed && isMobileViewport()) {
+      const insp = document.getElementById('medical-inspector');
+      if (insp) insp.classList.remove('visible');
+    }
+  });
+}
+
+// Helper to keep mobile overlays mutually exclusive so they don't overlap
+function closeCompetingMobilePanels(keep) {
+  if (!isMobileViewport()) return;
+  if (keep !== 'dock') collapseMobileDock();
+  if (keep !== 'inspector') {
+    const insp = document.getElementById('medical-inspector');
+    if (insp) insp.classList.remove('visible');
+  }
+  if (keep !== 'mpr' && crossSectionEngine.enabled) {
+    crossSectionEngine.disable();
+    const mb = document.getElementById('mpr-btn');
+    if (mb) mb.classList.remove('active');
+    if (mprHud) mprHud.style.display = 'none';
+  }
+  if (keep !== 'scalpel' && surgicalScalpelEngine && surgicalScalpelEngine.active) {
+    surgicalScalpelEngine.disable();
+    const sb = document.getElementById('scalpel-btn');
+    if (sb) sb.classList.remove('active');
+  }
+}
 
 const mprBtn = document.getElementById('mpr-btn');
 if (mprBtn) {
@@ -1287,18 +1774,17 @@ if (mprBtn) {
       mprBtn.classList.remove('active');
       if (mprHud) mprHud.style.display = 'none';
     } else {
+      closeCompetingMobilePanels('mpr');
       crossSectionEngine.enable('axial', 0.65);
       mprBtn.classList.add('active');
       if (mprHud) mprHud.style.display = 'block';
     }
   });
 
-  const mprCloseBtn = document.getElementById('mpr-btn-close');
-  if (mprCloseBtn) {
-    mprCloseBtn.addEventListener('click', () => {
-      mprBtn.classList.remove('active');
-    });
-  }
+  crossSectionEngine.on('disable', () => {
+    mprBtn.classList.remove('active');
+    if (mprHud) mprHud.style.display = 'none';
+  });
 }
 
 // ── Arterial Pulse & Surgical Scalpel Engine State ──
@@ -1309,6 +1795,9 @@ const scalpelBtn = document.getElementById('scalpel-btn');
 if (scalpelBtn) {
   scalpelBtn.addEventListener('click', () => {
     if (!surgicalScalpelEngine) return;
+    if (!surgicalScalpelEngine.active) {
+      closeCompetingMobilePanels('scalpel');
+    }
     const isActive = surgicalScalpelEngine.toggle().active;
     scalpelBtn.classList.toggle('active', isActive);
     const hud = document.getElementById('scalpel-hud-panel');
@@ -1363,9 +1852,9 @@ scene.add(hemiLight);
 
 const keyLight = new THREE.DirectionalLight(0xfff5eb, 1.8);
 keyLight.position.set(2.5, 4.0, 3.5);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.width = 1024;
-keyLight.shadow.mapSize.height = 1024;
+keyLight.castShadow = !isMobileDevice;
+keyLight.shadow.mapSize.width = isMobileDevice ? 512 : 1024;
+keyLight.shadow.mapSize.height = isMobileDevice ? 512 : 1024;
 keyLight.shadow.bias = -0.0003;
 scene.add(keyLight);
 
@@ -1380,7 +1869,8 @@ scene.add(rimLight);
 /* ──────────────────────────────────────────────────────────────
    3. PROCEDURAL ULTRA-HIGH-DEFINITION ANATOMICAL TEXTURE MAPS (1024x1024)
    ────────────────────────────────────────────────────────────── */
-const maxAnisotropy = renderer.capabilities.getMaxAnisotropy() || 8;
+const rawAnisotropy = renderer.capabilities.getMaxAnisotropy() || 8;
+const maxAnisotropy = isMobileDevice ? Math.min(rawAnisotropy, 4) : Math.min(rawAnisotropy, 8);
 
 function sharpenTexture(tex, repeatX, repeatY) {
   if (!tex) return tex;
@@ -1398,9 +1888,7 @@ function sharpenTexture(tex, repeatX, repeatY) {
 
 // 1. Striated Muscle Fiber Fascicle Texture (Superficial Carmine Crimson)
 function createMuscleTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   
   // Base muscle myoglobin gradient
   const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
@@ -1447,9 +1935,7 @@ function createMuscleTexture() {
 
 // 2. Striated Muscle Normal Bump Map (Tangent-space cylindrical myofibrils)
 function createMuscleNormalMap() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = 'rgb(128, 128, 255)';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1465,9 +1951,7 @@ function createMuscleNormalMap() {
 
 // 3. Cortical Bone Osteon Micro-Grain Texture (Haversian Systems & Canaliculi)
 function createBoneTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#eee6d8';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1515,9 +1999,7 @@ function createBoneTexture() {
 
 // 4. Spongy Alveolar Lung Texture (Micro-pore networks & capillary arbor)
 function createLungTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#b8424a';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1550,9 +2032,7 @@ function createLungTexture() {
 
 // 5. Hepatic Glisson Capsule Texture (Classical hexagonal lobules)
 function createLiverTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#78231c';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1577,9 +2057,7 @@ function createLiverTexture() {
 
 // 6. High-Definition Cerebral Cortex Procedural Texture
 function createBrainTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   const grad = ctx.createRadialGradient(512, 512, 100, 512, 512, 512);
   grad.addColorStop(0, '#ebc8c2');
   grad.addColorStop(0.7, '#dfb4ad');
@@ -1652,9 +2130,7 @@ function createBrainTexture() {
 }
 
 function createBrainNormalMap() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = 'rgb(128, 128, 255)';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1683,9 +2159,7 @@ function createBrainNormalMap() {
 
 // 7. Large Intestine Colonic Haustra Texture
 function createColonTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#9e4d3b';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1720,9 +2194,7 @@ function createColonTexture() {
 }
 
 function createColonNormalMap() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = 'rgb(128, 128, 255)';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1740,9 +2212,7 @@ function createColonNormalMap() {
 
 // 8. Pancreatic Glandular Cobblestone Lobules Texture
 function createPancreasTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#d97b29';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1767,9 +2237,7 @@ function createPancreasTexture() {
 }
 
 function createPancreasNormalMap() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = 'rgb(128, 128, 255)';
   ctx.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 800; i++) {
@@ -1789,9 +2257,7 @@ function createPancreasNormalMap() {
 
 // 9. Small Intestine Mucosal Plicae Circulares Texture
 function createSmallIntestineTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   ctx.fillStyle = '#b84e40';
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -1825,9 +2291,7 @@ function createSmallIntestineTexture() {
 
 // 1b. Deep Postural Muscle Texture (Rich Oxblood / Deep Myoglobin Burgundy)
 function createMuscleDeepTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
   grad.addColorStop(0, '#851618');
   grad.addColorStop(0.5, '#6e1012');
@@ -1870,9 +2334,7 @@ function createMuscleDeepTexture() {
 
 // 1c. Thin Sheet / Fascial / Mimetic Muscle Texture (Warm Rose-Crimson / Salmon Red)
 function createMuscleSheetTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
   grad.addColorStop(0, '#c73a36');
   grad.addColorStop(0.5, '#b42f2b');
@@ -1905,9 +2367,7 @@ function createMuscleSheetTexture() {
 
 // 1d. Tendons, Aponeuroses & Bursae Texture (Pearly Glistening Pinkish-Ivory Collagen)
 function createTendonTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
+  const { c, ctx } = makeTexCanvas();
   const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
   grad.addColorStop(0, '#f2cbd0');
   grad.addColorStop(0.5, '#eec5cb');
@@ -2205,7 +2665,7 @@ function loadBodyModel() {
         isFloatingIndividually: false,
         description: extras.description || (isBone ? 'Articulated skeletal framework.' : 'High-fidelity skeletal muscle belly.'),
         wikiLink: extras.wikiLink || '',
-        originalMaterial: chosenMat.clone()
+        originalMaterial: chosenMat
       };
 
       child.material = child.userData.originalMaterial;
@@ -2438,7 +2898,6 @@ function loadOrganModels() {
       console.warn(`Could not load ${cfg.file}:`, err);
       loadedCount++;
       if (loadedCount >= organConfigs.length) {
-        buildSculptedVisceralOrgans();
         finishSceneLoading();
       }
     });
@@ -3315,10 +3774,9 @@ function applyVisibility() {
     });
   }
 
-  // Preserve persistent cyan selection glow on active structure
-  if (currentlyHighlightedMesh && currentlyHighlightedMesh.visible && currentlyHighlightedMesh.material && currentlyHighlightedMesh.material.emissive) {
-    currentlyHighlightedMesh.material.emissive.setHex(0x00f0ff);
-    currentlyHighlightedMesh.material.emissiveIntensity = 0.65;
+  // Preserve persistent cyan selection glow on active structure without mutating shared materials
+  if (currentlyHighlightedMesh) {
+    applyHighlightMaterials(currentlyHighlightedMesh);
   }
 }
 
@@ -3454,37 +3912,55 @@ let hoveredMesh = null;
 let selectedMesh = null;
 let pointerDownPos = { x: 0, y: 0 };
 let isMouseDown = false;
+let multiTouchInProgress = false;
+const activePointers = new Set();
 
 let currentlyHighlightedMesh = null;
-let savedEmissiveColor = new THREE.Color(0x000000);
-let savedEmissiveIntensity = 0.0;
+const highlightMaterialCache = new Map();
+
+function getMouseNDC(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+function getHighlightClone(baseMat) {
+  if (!baseMat) return null;
+  if (!highlightMaterialCache.has(baseMat)) {
+    const cloned = baseMat.clone();
+    if (cloned.emissive) {
+      cloned.emissive.setHex(0x00f0ff);
+      cloned.emissiveIntensity = 0.65;
+    }
+    highlightMaterialCache.set(baseMat, cloned);
+  }
+  return highlightMaterialCache.get(baseMat);
+}
+
+function applyHighlightMaterials(target) {
+  if (!target) return;
+  target.traverse(c => {
+    if (c.isMesh && c.visible) {
+      const base = c.userData?.originalMaterial || c.material;
+      if (base && base.emissive) {
+        c.material = getHighlightClone(base);
+      }
+    }
+  });
+}
 
 function setSelectionHighlight(target) {
   clearSelectionHighlight();
   if (!target) return;
   currentlyHighlightedMesh = target;
-  target.traverse(c => {
-    if (c.isMesh && c.material && c.material.emissive) {
-      if (!c.userData._savedEmissiveColor) {
-        c.userData._savedEmissiveColor = c.material.emissive.clone();
-        c.userData._savedEmissiveIntensity = (c.material.emissiveIntensity !== undefined) ? c.material.emissiveIntensity : 0.0;
-      }
-      c.material.emissive.setHex(0x00f0ff);
-      c.material.emissiveIntensity = 0.65;
-      c.material.needsUpdate = true;
-    }
-  });
+  applyHighlightMaterials(target);
 }
 
 function clearSelectionHighlight() {
   if (currentlyHighlightedMesh) {
     currentlyHighlightedMesh.traverse(c => {
-      if (c.isMesh && c.material && c.userData._savedEmissiveColor) {
-        c.material.emissive.copy(c.userData._savedEmissiveColor);
-        c.material.emissiveIntensity = c.userData._savedEmissiveIntensity;
-        delete c.userData._savedEmissiveColor;
-        delete c.userData._savedEmissiveIntensity;
-        c.material.needsUpdate = true;
+      if (c.isMesh && c.userData?.originalMaterial) {
+        c.material = c.userData.originalMaterial;
       }
     });
   }
@@ -3492,17 +3968,20 @@ function clearSelectionHighlight() {
 }
 
 window.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
   if (surgicalScalpelEngine && surgicalScalpelEngine.active) {
     hoverTooltip.classList.remove('visible');
     return;
   }
-  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  getMouseNDC(e.clientX, e.clientY);
 
   hoverTooltip.style.left = (e.clientX + 16) + 'px';
   hoverTooltip.style.top = (e.clientY + 16) + 'px';
 
-  if (isMouseDown) return;
+  if (isMouseDown || e.target !== renderer.domElement) {
+    hoverTooltip.classList.remove('visible');
+    return;
+  }
 
   raycaster.setFromCamera(mouse, camera);
   const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
@@ -3530,24 +4009,44 @@ window.addEventListener('pointermove', e => {
 
 window.addEventListener('pointerdown', e => {
   if (e.target === renderer.domElement) {
+    activePointers.add(e.pointerId);
+    if (activePointers.size > 1) {
+      multiTouchInProgress = true;
+    } else {
+      multiTouchInProgress = false;
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    }
     isMouseDown = true;
-    pointerDownPos = { x: e.clientX, y: e.clientY };
+  }
+});
+
+window.addEventListener('pointercancel', e => {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size === 0) {
+    isMouseDown = false;
+    multiTouchInProgress = false;
   }
 });
 
 window.addEventListener('pointerup', e => {
+  activePointers.delete(e.pointerId);
+  const wasMultiTouch = multiTouchInProgress;
+  if (activePointers.size === 0) {
+    isMouseDown = false;
+    multiTouchInProgress = false;
+  }
   if (surgicalScalpelEngine && surgicalScalpelEngine.active) return;
-  isMouseDown = false;
+  if (wasMultiTouch || activePointers.size > 0) return;
   // If pointer interaction was on UI (buttons, dock, drawer, etc.), do not raycast or deselect
   if (e.target !== renderer.domElement) return;
 
   const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-  // Allow trackpad tap jitter up to 14px (prevents trackpad taps from being dropped as camera pans)
-  if (dist > 14) return;
+  // Allow trackpad/finger tap jitter up to 16px on touch, 12px on mouse
+  const tapThreshold = e.pointerType === 'touch' ? 16 : 12;
+  if (dist > tapThreshold) return;
 
-  // Sync raycast coordinates to the exact click location
-  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  // Sync raycast coordinates to the exact click/tap location
+  getMouseNDC(e.clientX, e.clientY);
 
   raycaster.setFromCamera(mouse, camera);
   const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
@@ -3563,8 +4062,8 @@ window.addEventListener('pointerup', e => {
 // Double-click to select and smoothly zoom/focus on the clicked structure
 window.addEventListener('dblclick', e => {
   if (e.target !== renderer.domElement) return;
-  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  if (surgicalScalpelEngine && surgicalScalpelEngine.active) return;
+  getMouseNDC(e.clientX, e.clientY);
 
   raycaster.setFromCamera(mouse, camera);
   const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
@@ -3675,7 +4174,12 @@ function selectStructure(mesh) {
 
   selectionHud.classList.add('visible');
 
-  showMedicalInspector(data);
+  // On mobile, show compact selection HUD first and open inspector sheet on tap of "Info"
+  if (!isMobileViewport()) {
+    showMedicalInspector(data);
+  } else {
+    collapseMobileDock();
+  }
   applyVisibility();
 }
 
@@ -3829,7 +4333,10 @@ document.getElementById('insp-close-btn').addEventListener('click', () => {
 });
 
 document.getElementById('action-info').addEventListener('click', () => {
-  if (selectedMesh) showMedicalInspector(selectedMesh.userData);
+  if (selectedMesh) {
+    closeCompetingMobilePanels('inspector');
+    showMedicalInspector(selectedMesh.userData);
+  }
 });
 
 function showMedicalInspector(data) {
@@ -4038,6 +4545,7 @@ document.getElementById('autorotate-btn').addEventListener('click', () => {
 });
 
 function zoomCameraTo(targetPos, targetLookAt, duration = 1.0) {
+  cancelCameraTween();
   const startPos = camera.position.clone();
   const startTarget = controls.target.clone();
   const startTime = performance.now();
@@ -4051,10 +4559,12 @@ function zoomCameraTo(targetPos, targetLookAt, duration = 1.0) {
     controls.target.lerpVectors(startTarget, targetLookAt, ease);
 
     if (t < 1.0) {
-      requestAnimationFrame(animateCam);
+      activeCamTweenId = requestAnimationFrame(animateCam);
+    } else {
+      activeCamTweenId = null;
     }
   }
-  requestAnimationFrame(animateCam);
+  activeCamTweenId = requestAnimationFrame(animateCam);
 }
 
 function zoomToMesh(mesh) {
@@ -4081,17 +4591,24 @@ const viewports = {
   head: { pos: new THREE.Vector3(0, 1.62, 0.75), target: new THREE.Vector3(0, 1.60, 0) }
 };
 
+function getScaledViewportPos(vp) {
+  const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+  if (aspect >= 0.8) return vp.pos;
+  const scale = Math.min(1.55, 0.85 / aspect);
+  return vp.target.clone().add(vp.pos.clone().sub(vp.target).multiplyScalar(scale));
+}
+
 document.querySelectorAll('.angle-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.angle-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const vp = viewports[btn.dataset.cam];
-    if (vp) zoomCameraTo(vp.pos, vp.target);
+    if (vp) zoomCameraTo(getScaledViewportPos(vp), vp.target);
   });
 });
 
 document.getElementById('brand-btn').addEventListener('click', () => {
-  zoomCameraTo(viewports.anterior.pos, viewports.anterior.target);
+  zoomCameraTo(getScaledViewportPos(viewports.anterior), viewports.anterior.target);
   deselectStructure();
 });
 
@@ -4103,7 +4620,7 @@ document.getElementById('exit-clean-btn').addEventListener('click', () => {
 });
 
 document.getElementById('reload-btn').addEventListener('click', () => {
-  window.location.reload(true);
+  window.location.reload();
 });
 
 /* ──────────────────────────────────────────────────────────────
@@ -4122,11 +4639,11 @@ searchInput.addEventListener('input', e => {
   const matches = searchableItems.filter(item => item.name.toLowerCase().includes(query)).slice(0, 15);
 
   if (matches.length > 0) {
-    searchResults.innerHTML = matches.map(m => `
-      <div class="search-item" data-name="${m.name}">
+    searchResults.innerHTML = matches.map((m, idx) => `
+      <div class="search-item" data-idx="${idx}">
         <div>
-          <div class="search-item-title">${m.name}</div>
-          <div class="search-item-sub">${m.system}</div>
+          <div class="search-item-title">${escapeHtml(m.name)}</div>
+          <div class="search-item-sub">${escapeHtml(m.system)}</div>
         </div>
         <span style="font-size: 11px; color: var(--accent-cyan);">→</span>
       </div>
@@ -4135,8 +4652,8 @@ searchInput.addEventListener('input', e => {
 
     searchResults.querySelectorAll('.search-item').forEach(el => {
       el.addEventListener('click', () => {
-        const matchName = el.dataset.name;
-        const match = searchableItems.find(i => i.name === matchName);
+        const idx = parseInt(el.dataset.idx, 10);
+        const match = matches[idx];
         if (match && match.mesh) {
           if (match.atlasKey && !match.mesh.userData.atlasKey) {
             match.mesh.userData.atlasKey = match.atlasKey;
@@ -4151,6 +4668,10 @@ searchInput.addEventListener('input', e => {
           zoomToMesh(match.mesh);
           searchResults.classList.remove('visible');
           searchInput.value = '';
+          searchInput.blur();
+          // Also open medical inspector when explicitly chosen via search
+          closeCompetingMobilePanels('inspector');
+          showMedicalInspector(match.mesh.userData);
         }
       });
     });
@@ -4212,6 +4733,10 @@ function finishSceneLoading() {
         }
       });
       surgicalScalpelEngine.mountHUD(document.body);
+      surgicalScalpelEngine.on('disable', () => {
+        const sb = document.getElementById('scalpel-btn');
+        if (sb) sb.classList.remove('active');
+      });
     } catch (err) {
       console.warn('Scalpel engine initialization deferred:', err);
     }
@@ -4231,27 +4756,28 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
 });
 
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
 
   controls.update();
 
   if (crossSectionEngine && crossSectionEngine.enabled && typeof crossSectionEngine.update === 'function') {
-    crossSectionEngine.update(0.016);
+    crossSectionEngine.update(dt);
   }
 
   if (arterialPulseEngine && typeof arterialPulseEngine.update === 'function') {
-    arterialPulseEngine.update(0.016);
+    arterialPulseEngine.update(dt);
   }
 
   if (surgicalScalpelEngine && typeof surgicalScalpelEngine.update === 'function') {
-    surgicalScalpelEngine.update(0.016);
+    surgicalScalpelEngine.update(dt);
   }
 
   if (originMarker && originMarker.visible) {
@@ -4265,7 +4791,7 @@ function animate() {
       insertRing.quaternion.copy(camera.quaternion);
     }
     if (oiLine && oiLine.visible && oiLineMat) {
-      oiLineMat.dashOffset -= 0.0012;
+      oiLineMat.dashOffset -= 0.075 * dt;
     }
   }
 

@@ -68,6 +68,8 @@ export class SurgicalScalpelEngine {
     this.incisionLine = null;
     this.dissectionHistory = []; // Stack of excised structures
     this.totalCutsPerformed = 0;
+    this._fadeTimer = null;
+    this._activePointerId = null;
 
     // Web Audio API Synthesizer Context
     this.audioCtx = null;
@@ -431,6 +433,11 @@ export class SurgicalScalpelEngine {
     if (!this.active || !this.hasSurfaceContact || !this.currentHoverMesh) return;
     if (this.currentHoverMesh.userData?.type === 'bone') return;
 
+    if (this._fadeTimer) {
+      clearTimeout(this._fadeTimer);
+      this._fadeTimer = null;
+    }
+
     this.isCutting = true;
     this.currentIncisionPoints = [this.targetSurfacePoint.clone()];
     this.playIncisionSound();
@@ -479,7 +486,9 @@ export class SurgicalScalpelEngine {
     }
 
     // Fade temporary cut line after short delay
-    setTimeout(() => {
+    if (this._fadeTimer) clearTimeout(this._fadeTimer);
+    this._fadeTimer = setTimeout(() => {
+      this._fadeTimer = null;
       if (!this.isCutting && this.incisionLine) {
         this.incisionLine.visible = false;
         this.currentIncisionPoints = [];
@@ -677,26 +686,42 @@ export class SurgicalScalpelEngine {
     if (!this.renderer?.domElement) return;
     const dom = this.renderer.domElement;
 
-    this._boundHandlers.move = (e) => this.updatePointer(e.clientX, e.clientY);
+    this._boundHandlers.move = (e) => {
+      if (this._activePointerId !== null && e.pointerId !== this._activePointerId) return;
+      this.updatePointer(e.clientX, e.clientY);
+    };
     this._boundHandlers.down = (e) => {
-      if (e.button === 0) {
+      if (e.button === 0 && e.isPrimary !== false) {
+        this._activePointerId = e.pointerId;
         this.updatePointer(e.clientX, e.clientY);
-        if (this.hasSurfaceContact && this.currentHoverMesh) {
+        if (this.hasSurfaceContact && this.currentHoverMesh && this.currentHoverMesh.userData?.type !== 'bone') {
           e.stopPropagation();
           if (typeof e.stopImmediatePropagation === 'function') {
             e.stopImmediatePropagation();
           }
+          if (e.pointerType === 'touch') e.preventDefault();
           this.startIncision();
         }
       }
     };
-    this._boundHandlers.up = () => this.endIncision();
-    this._boundHandlers.leave = () => this.endIncision();
+    this._boundHandlers.up = (e) => {
+      if (this._activePointerId !== null && e?.pointerId !== undefined && e.pointerId !== this._activePointerId) return;
+      this._activePointerId = null;
+      this.endIncision();
+    };
+    this._boundHandlers.cancel = () => {
+      this._activePointerId = null;
+      this.endIncision();
+    };
+    this._boundHandlers.leave = () => {
+      if (this._activePointerId === null) this.endIncision();
+    };
 
     dom.addEventListener('pointermove', this._boundHandlers.move, { passive: true });
-    dom.addEventListener('pointerdown', this._boundHandlers.down, { capture: true });
+    dom.addEventListener('pointerdown', this._boundHandlers.down, { capture: true, passive: false });
     if (typeof window !== 'undefined') {
       window.addEventListener('pointerup', this._boundHandlers.up, { capture: true });
+      window.addEventListener('pointercancel', this._boundHandlers.cancel, { capture: true });
     }
     dom.addEventListener('pointerleave', this._boundHandlers.leave);
   }
@@ -704,11 +729,15 @@ export class SurgicalScalpelEngine {
   _detachDOMListeners() {
     if (!this.renderer?.domElement) return;
     const dom = this.renderer.domElement;
+    this._activePointerId = null;
 
     if (this._boundHandlers.move) dom.removeEventListener('pointermove', this._boundHandlers.move);
     if (this._boundHandlers.down) dom.removeEventListener('pointerdown', this._boundHandlers.down, { capture: true });
     if (this._boundHandlers.up && typeof window !== 'undefined') {
       window.removeEventListener('pointerup', this._boundHandlers.up, { capture: true });
+    }
+    if (this._boundHandlers.cancel && typeof window !== 'undefined') {
+      window.removeEventListener('pointercancel', this._boundHandlers.cancel, { capture: true });
     }
     if (this._boundHandlers.leave) dom.removeEventListener('pointerleave', this._boundHandlers.leave);
   }
@@ -1036,6 +1065,38 @@ export class SurgicalScalpelEngine {
         font-size: 0.60rem;
         color: #64748b;
         font-style: italic;
+      }
+      @media (max-width: 768px) {
+        .scalpel-hud {
+          position: fixed;
+          left: max(8px, env(safe-area-inset-left));
+          right: max(8px, env(safe-area-inset-right));
+          bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+          width: auto;
+          border-radius: 16px;
+          z-index: 65;
+        }
+        .scalpel-header {
+          padding: 9px 12px;
+        }
+        .scalpel-body {
+          padding: 10px 12px;
+          gap: 8px;
+        }
+        .scalpel-action-btn {
+          min-height: 40px;
+          font-size: 0.76rem;
+        }
+        .scalpel-close-btn {
+          width: 34px;
+          height: 34px;
+          font-size: 0.85rem;
+        }
+        .scalpel-tog-btn {
+          min-height: 34px;
+          padding: 6px 10px;
+          font-size: 0.68rem;
+        }
       }
     `;
     document.head.appendChild(style);

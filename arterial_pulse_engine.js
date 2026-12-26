@@ -107,6 +107,9 @@ export class ArterialPulseEngine {
     // Cache original hook
     const prevCompile = material.onBeforeCompile;
 
+    // Ensure unique shader program cache key so injected shaders never collide
+    material.customProgramCacheKey = () => 'arterial-pulse-v2';
+
     material.onBeforeCompile = (shader, renderer) => {
       if (typeof prevCompile === 'function') {
         prevCompile(shader, renderer);
@@ -131,10 +134,10 @@ export class ArterialPulseEngine {
         '#include <begin_vertex>',
         `
         #include <begin_vertex>
-        // uv.y runs along the longitudinal length of TubeGeometry from heart to periphery
-        // Downstream wave propagation with physiologically weighted velocity
-        float longitudinalDist = uv.y;
-        float wavePhase = fract(uPulseTime - longitudinalDist * 1.25);
+        // In Three.js TubeGeometry, uv.x runs longitudinally (0 -> 1 from heart to periphery)
+        // while uv.y wraps around the circumference.
+        float longitudinalDist = uv.x;
+        float wavePhase = fract(uPulseTime - longitudinalDist * 1.15);
 
         // Asymmetric pulse wave: sharp systolic rise (0.0 -> 0.15), gradual diastolic runoff (0.15 -> 0.70)
         float systolicRise = smoothstep(0.0, 0.15, wavePhase);
@@ -224,11 +227,14 @@ export class ArterialPulseEngine {
   update(deltaTime = 0.016) {
     if (!this.running) return;
 
+    // Clamp deltaTime so tab switches or frame hiccups don't spike the cardiac cycle
+    const dt = Math.min(Math.max(Number(deltaTime) || 0.016, 0.0), 0.1);
+
     // Cardiac period in seconds (e.g. 60 / 75 = 0.8s)
     const period = 60.0 / Math.max(20.0, this.bpm);
 
-    this.totalTime += deltaTime;
-    this.cycleTime += deltaTime;
+    this.totalTime += dt;
+    this.cycleTime += dt;
 
     // Detect cardiac cycle reset (Heartbeat start)
     if (this.cycleTime >= period) {

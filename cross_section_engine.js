@@ -1327,6 +1327,9 @@ export class CrossSectionEngine {
     if (el.btnClose) {
       el.btnClose.addEventListener('click', () => {
         this.disable();
+        if (this.uiContainer) {
+          this.uiContainer.style.display = 'none';
+        }
       });
     }
   }
@@ -1762,6 +1765,78 @@ export class CrossSectionEngine {
         color: #f59e0b;
         font-weight: 600;
         line-height: 1.3;
+      }
+      .mpr-range-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 10px #38bdf8;
+        border: none;
+        cursor: pointer;
+      }
+      @media (max-width: 768px) {
+        .mpr-hud {
+          position: fixed;
+          top: auto;
+          right: max(8px, env(safe-area-inset-right));
+          left: max(8px, env(safe-area-inset-left));
+          bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+          width: auto;
+          max-width: none;
+          max-height: 54dvh;
+          border-radius: 18px;
+          z-index: 65;
+        }
+        .mpr-header {
+          padding: 10px 12px;
+        }
+        .mpr-body {
+          padding: 10px 12px;
+          gap: 10px;
+          max-height: calc(54dvh - 54px);
+          -webkit-overflow-scrolling: touch;
+        }
+        .mpr-icon-btn {
+          width: 34px;
+          height: 34px;
+          font-size: 0.85rem;
+        }
+        .mpr-step-btn {
+          width: 38px;
+          height: 38px;
+          font-size: 0.78rem;
+        }
+        .mpr-range-slider {
+          height: 8px;
+        }
+        .mpr-range-slider::-webkit-slider-thumb {
+          width: 24px;
+          height: 24px;
+        }
+        .mpr-range-slider::-moz-range-thumb {
+          width: 24px;
+          height: 24px;
+        }
+        .mpr-presets {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding-bottom: 2px;
+        }
+        .mpr-presets::-webkit-scrollbar {
+          display: none;
+        }
+        .mpr-chip {
+          padding: 7px 12px;
+          font-size: 0.72rem;
+          flex-shrink: 0;
+        }
+        .mpr-toggle-btn {
+          min-height: 40px;
+          font-size: 0.75rem;
+        }
       }
     `;
     document.head.appendChild(style);
