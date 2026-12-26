@@ -192,10 +192,12 @@ export class ArterialPulseEngine {
     root.traverse(child => {
       if (child.isMesh) {
         const name = (child.name || child.userData?.name || '').toLowerCase();
-        const isArtery = name.includes('artery') || name.includes('aorta') || child.material === this.arteryMaterial;
-        const isVein = name.includes('vein') || name.includes('cava');
+        const subLayer = (child.userData?.subLayer || '').toLowerCase();
+        const isNonSystemic = subLayer === 'pulmonary' || subLayer === 'portal' || subLayer === 'veins' || name.includes('pulmonary');
+        const isArtery = child.material === this.arteryMaterial || (!isNonSystemic && (name.includes('artery') || name.includes('aorta')));
+        const isVein = name.includes('vein') || name.includes('cava') || name.includes('sinus');
 
-        if (isArtery && !isVein) {
+        if (isArtery && !isVein && !isNonSystemic) {
           this.registerArteryMesh(child);
         }
       }

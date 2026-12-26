@@ -1276,6 +1276,208 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
   cursor: pointer;
 }
 
+/* ── Neurovascular Atlas Studio Panel ── */
+#nv-hud-panel {
+  position: fixed;
+  top: 68px;
+  left: 72px;
+  width: 292px;
+  max-height: calc(100dvh - 196px);
+  background: rgba(12, 15, 22, 0.90);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  z-index: 48;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+#nv-hud-panel.visible { display: flex; }
+.nv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.nv-title-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nv-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nv-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; }
+.nv-sub { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.nv-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.14) transparent;
+}
+.nv-sec-label {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nv-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.nv-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255,255,255,0.03);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.nv-sub-btn:hover { color: var(--text-secondary); background: var(--surface-3); }
+.nv-sub-btn.active {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.08);
+  border-color: var(--border-default);
+}
+.nv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+.nv-sub-btn.active .nv-dot { opacity: 1; }
+.nv-control-card {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nv-bpm-readout {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #34d399;
+}
+.nv-bpm-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.nv-mini-btn {
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255,255,255,0.03);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.nv-mini-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+.nv-mini-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.42);
+  color: #6ee7b7;
+}
+.nv-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.nv-seg-btn {
+  height: 27px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.nv-seg-btn.active {
+  background: var(--accent-dim);
+  color: #7dd3fc;
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+.nv-preset-btn {
+  height: 27px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255,255,255,0.035);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.nv-preset-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: #e0f2fe;
+}
+#nv-panel-btn.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+}
+@media (max-width: 768px) {
+  /* Keep NV panel comfortably scrollable on phones */
+  #nv-hud-panel {
+    top: auto;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
+    width: auto;
+    max-height: 58dvh;
+    z-index: 65;
+  }
+  .nv-sub-btn, .nv-preset-btn { height: 34px; font-size: 11.5px; }
+  .nv-mini-btn, .nv-seg-btn { height: 34px; }
+  .nv-body { -webkit-overflow-scrolling: touch; }
+}
+
 @media (hover: none) {
   #hover-tooltip { display: none !important; }
 }
@@ -1670,6 +1872,14 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
     <span class="tool-label">Scalpel</span>
   </button>
 
+  <button type="button" class="tool-btn" id="nv-panel-btn" data-tooltip="Neurovascular Map" aria-label="Toggle Neurovascular Atlas Controls">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/>
+      <path d="M12 7.2V12m0 0L7 17.2m5-5.2 5 5.2"/>
+    </svg>
+    <span class="tool-label">Map</span>
+  </button>
+
   <button type="button" class="tool-btn" id="mpr-btn" data-tooltip="CT / MRI Slices" aria-label="Toggle CT/MRI Multi-Planar Slices">
     <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
@@ -1762,6 +1972,7 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
     <button type="button" class="sel-btn float-btn" id="action-float-single" title="Float this muscle outward">Float Out</button>
     <button type="button" class="sel-btn accent" id="action-isolate" title="Isolate this structure">Isolate</button>
     <button type="button" class="sel-btn oi-btn" id="action-isolate-oi" style="display:none;" title="Isolate muscle with its Origin &amp; Insertion bones">O&amp;I Bones</button>
+    <button type="button" class="sel-btn accent" id="action-trace-path" style="display:none;" title="Ghost surrounding anatomy to trace this vessel or nerve path">Trace Path</button>
     <button type="button" class="sel-btn" id="action-hide" title="Hide this structure">Hide</button>
     <button type="button" class="sel-btn" id="action-ghost" title="Fade surrounding anatomy">Ghost</button>
     <button type="button" class="sel-btn" id="action-showall" title="Restore all structures">Reset</button>
@@ -1796,6 +2007,67 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
   <button class="restore-btn" type="button" onclick="window.location.reload()">Restore 3D Atlas</button>
 </div>
 
+<!-- NEUROVASCULAR ATLAS STUDIO PANEL -->
+<aside id="nv-hud-panel" aria-label="Neurovascular atlas controls">
+  <div class="nv-header">
+    <div class="nv-title-box">
+      <span class="nv-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/>
+          <path d="M12 7.2V12m0 0L7 17.2m5-5.2 5 5.2"/>
+        </svg>
+      </span>
+      <div>
+        <div class="nv-title">Neurovascular Map</div>
+        <div class="nv-sub" id="nv-stats-label">291 vessels &amp; nerves</div>
+      </div>
+    </div>
+    <button type="button" class="insp-close" id="nv-btn-close" aria-label="Close neurovascular panel">
+      <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="nv-body">
+    <div>
+      <div class="nv-sec-label"><span>Vascular Sub-Layers</span></div>
+      <div class="nv-chip-grid" id="nv-vascular-chips"></div>
+    </div>
+
+    <div>
+      <div class="nv-sec-label"><span>Nervous Sub-Layers</span></div>
+      <div class="nv-chip-grid" id="nv-nervous-chips"></div>
+    </div>
+
+    <div class="nv-control-card">
+      <div class="nv-sec-label" style="margin-bottom:0;">
+        <span>Heart Rate</span>
+        <span class="nv-bpm-readout" id="nv-bpm-val">75 BPM</span>
+      </div>
+      <input type="range" id="nv-bpm-slider" class="hud-slider" style="width:100%;" min="40" max="180" step="1" value="75" aria-label="Heart rate BPM" />
+      <div class="nv-bpm-presets">
+        <button type="button" class="nv-mini-btn" data-bpm="60">60</button>
+        <button type="button" class="nv-mini-btn active" data-bpm="75">75</button>
+        <button type="button" class="nv-mini-btn" data-bpm="120">120</button>
+        <button type="button" class="nv-mini-btn" data-bpm="160">160</button>
+      </div>
+    </div>
+
+    <div class="nv-control-card">
+      <div class="nv-sec-label" style="margin-bottom:0;"><span>Neural Impulse Flow</span></div>
+      <div class="nv-seg" role="group" aria-label="Neural action potential mode">
+        <button type="button" class="nv-seg-btn" data-impulse="off">Off</button>
+        <button type="button" class="nv-seg-btn active" data-impulse="motor">Motor →</button>
+        <button type="button" class="nv-seg-btn" data-impulse="sensory">← Sensory</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nv-sec-label"><span>Clinical Focus Views</span></div>
+      <div class="nv-chip-grid" id="nv-preset-chips"></div>
+    </div>
+  </div>
+</aside>
+
 <div id="hover-tooltip">
   <div id="tt-name">Structure</div>
   <div class="sys-sub" id="tt-sub">System</div>
@@ -1807,17 +2079,18 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.7';
-import { CrossSectionEngine } from './cross_section_engine.js?v=2.7';
-import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.7';
-import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.7';
+import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.9';
+import { CrossSectionEngine } from './cross_section_engine.js?v=2.9';
+import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.9';
+import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.9';
+import { buildNeurovascularSystem, NEUROVASCULAR_SUBLAYERS } from './neurovascular_system.js?v=2.9';
 import { 
   resolveMedicalStructure, 
   BONE_ATLAS_DB, 
   VASCULAR_NEURAL_DB, 
   EXPANDED_MUSCLE_DB, 
   CARTILAGE_TENDON_DB 
-} from './comprehensive_medical_atlas_db.js?v=2.7';
+} from './comprehensive_medical_atlas_db.js?v=2.9';
 
 // Adaptive mobile & touch detection for optimal VRAM, FPS, and UX
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -2202,6 +2475,12 @@ function closeCompetingMobilePanels(keep) {
     const sb = document.getElementById('scalpel-btn');
     if (sb) sb.classList.remove('active');
   }
+  if (keep !== 'nv') {
+    const np = document.getElementById('nv-hud-panel');
+    const nb = document.getElementById('nv-panel-btn');
+    if (np) np.classList.remove('visible');
+    if (nb) nb.classList.remove('active');
+  }
 }
 
 const mprBtn = document.getElementById('mpr-btn');
@@ -2228,6 +2507,17 @@ if (mprBtn) {
 // ── Arterial Pulse & Surgical Scalpel Engine State ──
 let arterialPulseEngine = null;
 let surgicalScalpelEngine = null;
+let neurovascularSystem = null;
+let tracePathMode = false;
+const nvSubLayerState = {
+  arteries: true,
+  pulmonary: true,
+  veins: true,
+  portal: true,
+  cns: true,
+  pns: true,
+  autonomic: true
+};
 
 const scalpelBtn = document.getElementById('scalpel-btn');
 if (scalpelBtn) {
@@ -2235,6 +2525,8 @@ if (scalpelBtn) {
     if (!surgicalScalpelEngine) return;
     if (!surgicalScalpelEngine.active) {
       closeCompetingMobilePanels('scalpel');
+      const np = document.getElementById('nv-hud-panel'); if (np) np.classList.remove('visible');
+      const nb = document.getElementById('nv-panel-btn'); if (nb) nb.classList.remove('active');
     }
     const isActive = surgicalScalpelEngine.toggle().active;
     scalpelBtn.classList.toggle('active', isActive);
@@ -3007,7 +3299,7 @@ function loadBodyModel() {
   // Mount sculpted visceral organs (Brain, Colon, Small Intestine, Pancreas, Spleen, Thyroid, Bladder)
   // and full cardiovascular trees immediately so they are available right away!
   buildSculptedVisceralOrgans();
-  buildCirculationAndNerves();
+  ensureNeurovascularSystem();
 
   // Initialize Arterial Pulse Engine with physiological Wiggers ejection waveform at 75 BPM
   if (!arterialPulseEngine) {
@@ -3818,202 +4110,188 @@ function buildTube(points, radius, material) {
   return mesh;
 }
 
-function buildCirculationAndNerves() {
-  // AORTIC SYSTEM
-  const aorta = buildTube([
-    new THREE.Vector3(0.015, 1.31, 0.015),
-    new THREE.Vector3(0.010, 1.345, -0.005),
-    new THREE.Vector3(0.000, 1.365, -0.022),
-    new THREE.Vector3(-0.012, 1.33, -0.032),
-    new THREE.Vector3(-0.010, 1.22, -0.032),
-    new THREE.Vector3(-0.008, 1.11, -0.028),
-    new THREE.Vector3(0.000, 0.98, -0.024)
-  ], 0.0048, mats.artery);
-  layers.vessels.add(aorta);
-  aorta.userData = { name: 'Aorta & Great Arterial Trunk', type: 'vessel', description: 'Main systemic arterial trunk originating from left ventricle.' };
-  allInteractiveMeshes.push(aorta);
-  searchableItems.push({ name: 'Aorta', system: 'Cardiovascular System', type: 'vessel', mesh: aorta });
-
-  const celiacArtery = buildTube([
-    new THREE.Vector3(-0.008, 1.18, -0.030),
-    new THREE.Vector3(0.005, 1.185, 0.005),
-    new THREE.Vector3(0.035, 1.190, -0.015)
-  ], 0.0026, mats.artery);
-  layers.vessels.add(celiacArtery);
-  celiacArtery.userData = { name: 'Celiac Trunk & Splenic Artery', type: 'vessel' };
-  allInteractiveMeshes.push(celiacArtery);
-
-  [-1, 1].forEach(side => {
-    const renalArt = buildTube([
-      new THREE.Vector3(-0.008, 1.10, -0.028),
-      new THREE.Vector3(side * 0.045, 1.09, -0.032)
-    ], 0.0028, mats.artery);
-    layers.vessels.add(renalArt);
-    renalArt.userData = { name: `${side < 0 ? 'Right' : 'Left'} Renal Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(renalArt);
-
-    const carotid = buildTube([
-      new THREE.Vector3(side * 0.012, 1.36, -0.020),
-      new THREE.Vector3(side * 0.026, 1.45, -0.012),
-      new THREE.Vector3(side * 0.032, 1.55, -0.008),
-      new THREE.Vector3(side * 0.022, 1.62, -0.018)
-    ], 0.0030, mats.artery);
-    layers.vessels.add(carotid);
-    carotid.userData = { name: `${side < 0 ? 'Right' : 'Left'} Common & Internal Carotid Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(carotid);
-    searchableItems.push({ name: `${side < 0 ? 'Right' : 'Left'} Carotid Artery`, system: 'Cardiovascular System', type: 'vessel', mesh: carotid });
-
-    const facialArt = buildTube([
-      new THREE.Vector3(side * 0.032, 1.55, -0.008),
-      new THREE.Vector3(side * 0.042, 1.58, 0.012),
-      new THREE.Vector3(side * 0.036, 1.65, 0.018)
-    ], 0.0018, mats.artery);
-    layers.vessels.add(facialArt);
-    facialArt.userData = { name: `${side < 0 ? 'Right' : 'Left'} Facial & Superficial Temporal Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(facialArt);
-
-    // Full Upper Limb Arterial Tree
-    const armArtery = buildTube([
-      new THREE.Vector3(side * 0.015, 1.37, -0.020),
-      new THREE.Vector3(side * 0.075, 1.38, -0.008),
-      new THREE.Vector3(side * 0.135, 1.34, -0.010),
-      new THREE.Vector3(side * 0.180, 1.25, 0.005),
-      new THREE.Vector3(side * 0.225, 1.12, 0.008),
-      new THREE.Vector3(side * 0.250, 0.98, 0.015),
-      new THREE.Vector3(side * 0.265, 0.88, 0.018)
-    ], 0.0028, mats.artery);
-    layers.vessels.add(armArtery);
-    armArtery.userData = { name: `${side < 0 ? 'Right' : 'Left'} Brachial & Radial Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(armArtery);
-    searchableItems.push({ name: `${side < 0 ? 'Right' : 'Left'} Brachial Artery`, system: 'Cardiovascular System', type: 'vessel', mesh: armArtery });
-
-    const ulnarArtery = buildTube([
-      new THREE.Vector3(side * 0.225, 1.12, 0.008),
-      new THREE.Vector3(side * 0.235, 0.98, -0.005),
-      new THREE.Vector3(side * 0.255, 0.88, 0.010)
-    ], 0.0024, mats.artery);
-    layers.vessels.add(ulnarArtery);
-    ulnarArtery.userData = { name: `${side < 0 ? 'Right' : 'Left'} Ulnar Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(ulnarArtery);
-
-    // Full Lower Limb Arterial Tree
-    const legArtery = buildTube([
-      new THREE.Vector3(0.000, 0.98, -0.024),
-      new THREE.Vector3(side * 0.038, 0.92, -0.018),
-      new THREE.Vector3(side * 0.062, 0.85, 0.015),
-      new THREE.Vector3(side * 0.075, 0.72, 0.020),
-      new THREE.Vector3(side * 0.068, 0.52, -0.015),
-      new THREE.Vector3(side * 0.062, 0.35, -0.018),
-      new THREE.Vector3(side * 0.055, 0.15, -0.015),
-      new THREE.Vector3(side * 0.050, 0.05, 0.025)
-    ], 0.0034, mats.artery);
-    layers.vessels.add(legArtery);
-    legArtery.userData = { name: `${side < 0 ? 'Right' : 'Left'} Femoral & Popliteal Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(legArtery);
-    searchableItems.push({ name: `${side < 0 ? 'Right' : 'Left'} Femoral Artery`, system: 'Cardiovascular System', type: 'vessel', mesh: legArtery });
-
-    const antTibial = buildTube([
-      new THREE.Vector3(side * 0.068, 0.52, -0.015),
-      new THREE.Vector3(side * 0.065, 0.35, 0.015),
-      new THREE.Vector3(side * 0.052, 0.15, 0.025),
-      new THREE.Vector3(side * 0.048, 0.06, 0.045)
-    ], 0.0025, mats.artery);
-    layers.vessels.add(antTibial);
-    antTibial.userData = { name: `${side < 0 ? 'Right' : 'Left'} Anterior Tibial & Dorsalis Pedis Artery`, type: 'vessel' };
-    allInteractiveMeshes.push(antTibial);
+function ensureNeurovascularSystem() {
+  if (neurovascularSystem) return neurovascularSystem;
+  neurovascularSystem = buildNeurovascularSystem({
+    THREE,
+    layers,
+    mats,
+    allInteractiveMeshes,
+    searchableItems
   });
-
-  // VENOUS SYSTEM
-  const ivc = buildTube([
-    new THREE.Vector3(-0.005, 0.98, -0.022),
-    new THREE.Vector3(-0.018, 1.10, -0.026),
-    new THREE.Vector3(-0.018, 1.22, -0.026),
-    new THREE.Vector3(-0.005, 1.285, 0.010)
-  ], 0.0055, mats.vein);
-  layers.vessels.add(ivc);
-  ivc.userData = { name: 'Inferior Vena Cava (IVC)', type: 'vessel', description: 'Primary venous trunk returning blood from abdomen and lower limbs.' };
-  allInteractiveMeshes.push(ivc);
-  searchableItems.push({ name: 'Inferior Vena Cava (IVC)', system: 'Cardiovascular System', type: 'vessel', mesh: ivc });
-
-  const svc = buildTube([
-    new THREE.Vector3(-0.005, 1.30, 0.015),
-    new THREE.Vector3(-0.008, 1.34, 0.005),
-    new THREE.Vector3(0.000, 1.37, -0.010)
-  ], 0.0052, mats.vein);
-  layers.vessels.add(svc);
-  svc.userData = { name: 'Superior Vena Cava (SVC)', type: 'vessel' };
-  allInteractiveMeshes.push(svc);
-  searchableItems.push({ name: 'Superior Vena Cava (SVC)', system: 'Cardiovascular System', type: 'vessel', mesh: svc });
-
-  [-1, 1].forEach(side => {
-    const jugular = buildTube([
-      new THREE.Vector3(side * 0.016, 1.35, -0.005),
-      new THREE.Vector3(side * 0.032, 1.45, -0.008),
-      new THREE.Vector3(side * 0.040, 1.55, -0.010),
-      new THREE.Vector3(side * 0.030, 1.62, -0.020)
-    ], 0.0038, mats.vein);
-    layers.vessels.add(jugular);
-    jugular.userData = { name: `${side < 0 ? 'Right' : 'Left'} Internal Jugular Vein`, type: 'vessel' };
-    allInteractiveMeshes.push(jugular);
-
-    const armVein = buildTube([
-      new THREE.Vector3(side * 0.025, 1.36, -0.010),
-      new THREE.Vector3(side * 0.125, 1.35, -0.005),
-      new THREE.Vector3(side * 0.170, 1.25, 0.010),
-      new THREE.Vector3(side * 0.220, 1.12, 0.012),
-      new THREE.Vector3(side * 0.245, 0.98, 0.015),
-      new THREE.Vector3(side * 0.260, 0.88, 0.018)
-    ], 0.0032, mats.vein);
-    layers.vessels.add(armVein);
-    armVein.userData = { name: `${side < 0 ? 'Right' : 'Left'} Axillary & Basilic Vein`, type: 'vessel' };
-    allInteractiveMeshes.push(armVein);
-
-    // GREAT SAPHENOUS VEIN
-    const saphenous = buildTube([
-      new THREE.Vector3(-0.005, 0.98, -0.022),
-      new THREE.Vector3(side * 0.035, 0.91, -0.016),
-      new THREE.Vector3(side * 0.058, 0.83, 0.016),
-      new THREE.Vector3(side * 0.065, 0.68, 0.018),
-      new THREE.Vector3(side * 0.052, 0.48, 0.008),
-      new THREE.Vector3(side * 0.045, 0.28, 0.015),
-      new THREE.Vector3(side * 0.038, 0.10, 0.022),
-      new THREE.Vector3(side * 0.035, 0.04, 0.035)
-    ], 0.0032, mats.vein);
-    layers.vessels.add(saphenous);
-    saphenous.userData = { name: `${side < 0 ? 'Right' : 'Left'} Great Saphenous Vein`, type: 'vessel', description: 'Longest vein in human body.' };
-    allInteractiveMeshes.push(saphenous);
-    searchableItems.push({ name: `${side < 0 ? 'Right' : 'Left'} Great Saphenous Vein`, system: 'Cardiovascular System', type: 'vessel', mesh: saphenous });
-  });
-
-  // SPINAL CORD & SCIATIC NERVES
-  const spinalCord = buildTube([
-    new THREE.Vector3(0, 1.55, -0.025),
-    new THREE.Vector3(0, 1.40, -0.055),
-    new THREE.Vector3(0, 1.25, -0.058),
-    new THREE.Vector3(0, 1.10, -0.042),
-    new THREE.Vector3(0, 1.05, -0.035)
-  ], 0.0036, mats.nerve);
-  layers.nerves.add(spinalCord);
-  spinalCord.userData = { name: 'Spinal Cord (Medulla Spinalis)', type: 'nerve', description: 'Central neural highway.' };
-  allInteractiveMeshes.push(spinalCord);
-  searchableItems.push({ name: 'Spinal Cord', system: 'Nervous System', type: 'nerve', mesh: spinalCord });
-
-  [-1, 1].forEach(side => {
-    const sciatic = buildTube([
-      new THREE.Vector3(side * 0.025, 0.94, -0.040),
-      new THREE.Vector3(side * 0.055, 0.84, -0.045),
-      new THREE.Vector3(side * 0.065, 0.68, -0.032),
-      new THREE.Vector3(side * 0.055, 0.52, -0.025),
-      new THREE.Vector3(side * 0.048, 0.35, -0.020),
-      new THREE.Vector3(side * 0.042, 0.12, -0.015)
-    ], 0.0028, mats.nerve);
-    layers.nerves.add(sciatic);
-    sciatic.userData = { name: `${side < 0 ? 'Right' : 'Left'} Sciatic & Tibial Nerve`, type: 'nerve' };
-    allInteractiveMeshes.push(sciatic);
-    searchableItems.push({ name: `${side < 0 ? 'Right' : 'Left'} Sciatic Nerve`, system: 'Nervous System', type: 'nerve', mesh: sciatic });
-  });
+  const statsLabel = document.getElementById('nv-stats-label');
+  if (statsLabel && neurovascularSystem?.stats) {
+    const totalCount = neurovascularSystem.stats.total ?? neurovascularSystem.stats.totalMeshes ?? 0;
+    statsLabel.textContent = `${totalCount} vessels & nerves`;
+  }
+  // Add friendly "Circle of Willis" search alias if not already indexed
+  if (!searchableItems.some(i => i.name.toLowerCase().includes('circle of willis'))) {
+    const willisMesh = allInteractiveMeshes.find(m => /anterior communicating|cerebral artery|basilar/i.test(m.userData?.name || ''));
+    if (willisMesh) {
+      searchableItems.push({ name: 'Circle of Willis (Cerebral Arterial Circle)', system: 'Cardiovascular System', type: 'vessel', mesh: willisMesh });
+    }
+  }
+  initNeurovascularPanelUI();
+  return neurovascularSystem;
 }
-buildCirculationAndNerves();
+
+function initNeurovascularPanelUI() {
+  const panel = document.getElementById('nv-hud-panel');
+  const toggleBtn = document.getElementById('nv-panel-btn');
+  const closeBtn = document.getElementById('nv-btn-close');
+  const vascWrap = document.getElementById('nv-vascular-chips');
+  const nervWrap = document.getElementById('nv-nervous-chips');
+  const presetWrap = document.getElementById('nv-preset-chips');
+  const bpmSlider = document.getElementById('nv-bpm-slider');
+  const bpmVal = document.getElementById('nv-bpm-val');
+
+  if (toggleBtn && panel) {
+    toggleBtn.addEventListener('click', () => {
+      const opening = !panel.classList.contains('visible');
+      if (opening) {
+        closeCompetingMobilePanels('nv');
+        // On desktop avoid overlapping scalpel panel
+        if (surgicalScalpelEngine && surgicalScalpelEngine.active) {
+          surgicalScalpelEngine.disable();
+        }
+      }
+      panel.classList.toggle('visible', opening);
+      toggleBtn.classList.toggle('active', opening);
+    });
+  }
+  if (closeBtn && panel) {
+    closeBtn.addEventListener('click', () => {
+      panel.classList.remove('visible');
+      if (toggleBtn) toggleBtn.classList.remove('active');
+    });
+  }
+
+  // Build sub-layer toggle chips
+  const renderSubChips = () => {
+    if (vascWrap) vascWrap.innerHTML = '';
+    if (nervWrap) nervWrap.innerHTML = '';
+    NEUROVASCULAR_SUBLAYERS.forEach(sl => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nv-sub-btn' + (nvSubLayerState[sl.id] ? ' active' : '');
+      btn.dataset.sublayer = sl.id;
+      btn.innerHTML = `<span class="nv-dot" style="background:${sl.color}"></span>${escapeHtml(sl.label)}`;
+      btn.addEventListener('click', () => {
+        nvSubLayerState[sl.id] = !nvSubLayerState[sl.id];
+        btn.classList.toggle('active', nvSubLayerState[sl.id]);
+        // Auto-enable parent layer when toggling a sublayer on
+        if (nvSubLayerState[sl.id]) {
+          if (sl.group === 'vascular') layerVisibilityState.vessels = true;
+          if (sl.group === 'nervous') layerVisibilityState.nerves = true;
+          document.querySelectorAll('.sys-toggle-btn').forEach(b => {
+            b.classList.toggle('active', !!layerVisibilityState[b.dataset.layer]);
+          });
+        }
+        applyVisibility();
+      });
+      if (sl.group === 'vascular' && vascWrap) vascWrap.appendChild(btn);
+      if (sl.group === 'nervous' && nervWrap) nervWrap.appendChild(btn);
+    });
+  };
+  window._syncNvSubChips = () => {
+    document.querySelectorAll('.nv-sub-btn').forEach(b => {
+      b.classList.toggle('active', !!nvSubLayerState[b.dataset.sublayer]);
+    });
+  };
+  renderSubChips();
+
+  // Heart rate BPM slider & presets
+  const setBpmUI = (bpm) => {
+    const val = Math.max(40, Math.min(180, Math.round(bpm)));
+    if (bpmSlider) bpmSlider.value = val;
+    if (bpmVal) bpmVal.textContent = `${val} BPM`;
+    if (arterialPulseEngine && typeof arterialPulseEngine.setBPM === 'function') {
+      arterialPulseEngine.setBPM(val);
+    }
+    document.querySelectorAll('.nv-mini-btn[data-bpm]').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.bpm, 10) === val);
+    });
+  };
+  if (bpmSlider) {
+    bpmSlider.addEventListener('input', e => setBpmUI(parseInt(e.target.value, 10)));
+  }
+  document.querySelectorAll('.nv-mini-btn[data-bpm]').forEach(b => {
+    b.addEventListener('click', () => setBpmUI(parseInt(b.dataset.bpm, 10)));
+  });
+
+  // Neural action potential impulse mode
+  document.querySelectorAll('.nv-seg-btn[data-impulse]').forEach(b => {
+    b.addEventListener('click', () => {
+      const mode = b.dataset.impulse;
+      document.querySelectorAll('.nv-seg-btn[data-impulse]').forEach(x => x.classList.toggle('active', x === b));
+      if (neurovascularSystem?.neuralImpulse) {
+        neurovascularSystem.neuralImpulse.setMode(mode);
+      }
+      if (mode !== 'off' && !layerVisibilityState.nerves) {
+        layerVisibilityState.nerves = true;
+        document.querySelectorAll('.sys-toggle-btn').forEach(btn => {
+          btn.classList.toggle('active', !!layerVisibilityState[btn.dataset.layer]);
+        });
+        applyVisibility();
+      }
+    });
+  });
+
+  // 6 Clinical Focus Region Presets
+  if (presetWrap && typeof neurovascularSystem?.getPresets === 'function') {
+    const presets = neurovascularSystem.getPresets();
+    Object.entries(presets).forEach(([key, preset]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'nv-preset-btn';
+      chip.textContent = preset.label;
+      chip.addEventListener('click', () => {
+        // Apply layer state (supports both array format ['vessels', 'skeleton'] and object format)
+        if (Array.isArray(preset.enableLayers)) {
+          const list = preset.enableLayers;
+          layerVisibilityState.bones = list.includes('skeleton') || list.includes('bones');
+          layerVisibilityState.muscles = list.includes('muscles');
+          layerVisibilityState.organs = list.includes('organs');
+          layerVisibilityState.vessels = list.includes('vessels');
+          layerVisibilityState.nerves = list.includes('nerves');
+          document.querySelectorAll('.sys-toggle-btn').forEach(btn => {
+            btn.classList.toggle('active', !!layerVisibilityState[btn.dataset.layer]);
+          });
+        } else if (preset.enableLayers && typeof preset.enableLayers === 'object') {
+          Object.assign(layerVisibilityState, preset.enableLayers);
+          document.querySelectorAll('.sys-toggle-btn').forEach(btn => {
+            btn.classList.toggle('active', !!layerVisibilityState[btn.dataset.layer]);
+          });
+        }
+        // Apply sub-layer state
+        if (Array.isArray(preset.showSubLayers)) {
+          Object.keys(nvSubLayerState).forEach(k => {
+            nvSubLayerState[k] = preset.showSubLayers.includes(k);
+          });
+          if (window._syncNvSubChips) window._syncNvSubChips();
+        }
+        isGhostMode = !!preset.ghostOthers;
+        tracePathMode = !!preset.ghostOthers;
+        clearSelectionHighlight();
+        selectedMesh = null;
+        selectionHud.classList.remove('visible');
+        const ghostBtn = document.getElementById('ghost-toggle-btn');
+        if (ghostBtn) ghostBtn.classList.toggle('active', isGhostMode);
+        isolatedMesh = null;
+        isolatedMuscleWithBones = null;
+        applyVisibility();
+        if (preset.cameraPos && preset.target) {
+          const vp = {
+            pos: new THREE.Vector3(...preset.cameraPos),
+            target: new THREE.Vector3(...preset.target)
+          };
+          zoomCameraTo(getScaledViewportPos(vp), vp.target, 0.9);
+        }
+      });
+      presetWrap.appendChild(chip);
+    });
+  }
+}
 
 /* ──────────────────────────────────────────────────────────────
    10. LAYER SEPARATION & FLOATING DISSECTION ENGINE
@@ -4178,26 +4456,44 @@ function applyVisibility() {
     mesh.visible = layerVisibilityState.organs && !hiddenMeshes.has(mesh);
   });
 
-  // 4. Vessels & Nerves (with individual hidden check!)
+  // 4. Vessels & Nerves (respecting sub-layer filters & individual hidden state)
   layers.vessels.visible = layerVisibilityState.vessels;
   layers.vessels.traverse(child => {
     if (child.isMesh) {
-      child.visible = layerVisibilityState.vessels && !hiddenMeshes.has(child);
+      const sub = child.userData?.subLayer;
+      const subOn = !sub || nvSubLayerState[sub] !== false;
+      child.visible = layerVisibilityState.vessels && subOn && !hiddenMeshes.has(child);
     }
   });
 
   layers.nerves.visible = layerVisibilityState.nerves;
   layers.nerves.traverse(child => {
     if (child.isMesh) {
-      child.visible = layerVisibilityState.nerves && !hiddenMeshes.has(child);
+      const sub = child.userData?.subLayer;
+      const subOn = !sub || nvSubLayerState[sub] !== false;
+      child.visible = layerVisibilityState.nerves && subOn && !hiddenMeshes.has(child);
     }
   });
 
-  // 5. Ghost Material if active
-  if (isGhostMode && selectedMesh) {
+  // 5. Ghost Material / Trace Path Mode
+  if (tracePathMode && !selectedMesh) {
+    // Preset neurovascular focus mode: ghost bones/muscles/organs, keep active vessels/nerves vivid
+    allInteractiveMeshes.forEach(mesh => {
+      if (!mesh.visible) return;
+      const t = mesh.userData?.type;
+      if (t === 'vessel' || t === 'nerve') {
+        mesh.material = mesh.userData.originalMaterial;
+      } else {
+        mesh.material = mats.ghost;
+      }
+    });
+  } else if ((isGhostMode || tracePathMode) && selectedMesh) {
+    const selSub = selectedMesh.userData?.subLayer;
     allInteractiveMeshes.forEach(mesh => {
       if (mesh.visible) {
         if (mesh === selectedMesh) {
+          mesh.material = mesh.userData.originalMaterial;
+        } else if (tracePathMode && selSub && mesh.userData?.subLayer === selSub && (mesh.userData?.type === 'vessel' || mesh.userData?.type === 'nerve')) {
           mesh.material = mesh.userData.originalMaterial;
         } else {
           mesh.material = mats.ghost;
@@ -4329,6 +4625,17 @@ document.querySelectorAll('.sys-tab').forEach(tab => {
     document.querySelectorAll('.sys-toggle-btn').forEach(b => {
       b.classList.toggle('active', layerVisibilityState[b.dataset.layer]);
     });
+    // Clear trace mode when switching top system tabs
+    tracePathMode = false;
+    const np = document.getElementById('nv-hud-panel');
+    const nb = document.getElementById('nv-panel-btn');
+    if ((sys === 'vascular' || sys === 'nervous') && !isMobileViewport()) {
+      if (np) np.classList.add('visible');
+      if (nb) nb.classList.add('active');
+    } else if (sys !== 'vascular' && sys !== 'nervous') {
+      if (np) np.classList.remove('visible');
+      if (nb) nb.classList.remove('active');
+    }
     dissectBadge.textContent = dissectLevels[currentDissectLevel];
     applyVisibility();
   });
@@ -4610,6 +4917,17 @@ function selectStructure(mesh) {
     if (isolateOiBtn) isolateOiBtn.style.display = 'none';
   }
 
+  const traceBtn = document.getElementById('action-trace-path');
+  if (traceBtn) {
+    if (data.type === 'vessel' || data.type === 'nerve') {
+      traceBtn.style.display = 'inline-flex';
+      traceBtn.classList.toggle('active', tracePathMode);
+      traceBtn.textContent = tracePathMode ? 'Exit Trace' : 'Trace Path';
+    } else {
+      traceBtn.style.display = 'none';
+    }
+  }
+
   selectionHud.classList.add('visible');
 
   // On mobile, show compact selection HUD first and open inspector sheet on tap of "Info"
@@ -4645,6 +4963,8 @@ function deselectStructure() {
   if (isolateOiBtn) isolateOiBtn.style.display = 'none';
   selectionHud.classList.remove('visible');
   document.getElementById('medical-inspector').classList.remove('visible');
+    const nvp = document.getElementById('nv-hud-panel'); if (nvp) nvp.classList.remove('visible');
+    const nvb = document.getElementById('nv-panel-btn'); if (nvb) nvb.classList.remove('active');
   applyVisibility();
 }
 
@@ -4668,6 +4988,12 @@ function hideStructure(targetMesh) {
 }
 
 function showAllStructures() {
+  tracePathMode = false;
+  isGhostMode = false;
+  const gb = document.getElementById('ghost-toggle-btn');
+  if (gb) gb.classList.remove('active');
+  Object.keys(nvSubLayerState).forEach(k => nvSubLayerState[k] = true);
+  if (window._syncNvSubChips) window._syncNvSubChips();
   isolatedMesh = null;
   isolatedMuscleWithBones = null;
   hiddenMeshes.clear();
@@ -4738,6 +5064,21 @@ document.getElementById('action-ghost').addEventListener('click', () => {
   document.getElementById('ghost-toggle-btn').classList.toggle('active', isGhostMode);
   applyVisibility();
 });
+
+const traceActionBtn = document.getElementById('action-trace-path');
+if (traceActionBtn) {
+  traceActionBtn.addEventListener('click', () => {
+    if (!selectedMesh) return;
+    tracePathMode = !tracePathMode;
+    isGhostMode = tracePathMode;
+    traceActionBtn.classList.toggle('active', tracePathMode);
+    traceActionBtn.textContent = tracePathMode ? 'Exit Trace' : 'Trace Path';
+    const ghostBtn = document.getElementById('ghost-toggle-btn');
+    if (ghostBtn) ghostBtn.classList.toggle('active', isGhostMode);
+    if (tracePathMode) zoomToMesh(selectedMesh);
+    applyVisibility();
+  });
+}
 
 document.getElementById('action-showall').addEventListener('click', () => {
   showAllStructures();
@@ -4914,12 +5255,12 @@ function showMedicalInspector(data) {
         <p>${resolved.desc || data.description || 'Systemic anatomical conduit.'}</p>
       </div>
 
-      ${resolved.flowDirection ? `
+      ${(resolved.type === 'nerve' ? (resolved.innervationTerritory || resolved.flowDirection) : resolved.flowDirection) ? `
       <div class="oiia-grid" style="margin-top: 12px;">
         <div class="oiia-k" style="color: ${resolved.type === 'vessel' ? '#ef4444' : '#eab308'}; font-weight: 700;">
           ${resolved.type === 'vessel' ? 'Hemodynamics' : 'Innervation'}
         </div>
-        <div class="oiia-v">${resolved.flowDirection}</div>
+        <div class="oiia-v">${resolved.type === 'nerve' ? (resolved.innervationTerritory || resolved.flowDirection) : resolved.flowDirection}</div>
       </div>` : ''}
 
       ${resolved.clinical ? `
@@ -5231,6 +5572,10 @@ function animate() {
 
   if (arterialPulseEngine && typeof arterialPulseEngine.update === 'function') {
     arterialPulseEngine.update(dt);
+  }
+
+  if (neurovascularSystem?.neuralImpulse && typeof neurovascularSystem.neuralImpulse.update === 'function') {
+    neurovascularSystem.neuralImpulse.update(dt);
   }
 
   if (surgicalScalpelEngine && typeof surgicalScalpelEngine.update === 'function') {

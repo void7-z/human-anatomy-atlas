@@ -565,15 +565,15 @@ export const VASCULAR_NEURAL_DB = {
     "wiki": "https://en.wikipedia.org/wiki/Femoral_artery"
   },
   "tibial_peroneal_arteries": {
-    "name": "Anterior Tibial, Posterior Tibial & Fibular Arteries",
-    "latin": "Arteriae tibialis anterior, tibialis posterior et fibularis",
+    "name": "Anterior Tibial & Dorsalis Pedis Arteries",
+    "latin": "Arteria tibialis anterior et arteria dorsalis pedis",
     "system": "Cardiovascular System",
     "type": "vessel",
-    "region": "Crus & Pes (Leg and Foot)",
-    "desc": "Terminal arterial supply of the leg and foot. Anterior Tibial Artery pierces the interosseous membrane into the anterior compartment and crosses the ankle to become the Dorsalis Pedis Artery. Posterior Tibial Artery descends in the deep posterior compartment with the tibial nerve, wraps behind the medial malleolus into the tarsal tunnel, and divides into Medial and Lateral Plantar Arteries. Fibular (Peroneal) Artery branches from posterior tibial and descends in lateral compartment.",
-    "flowDirection": "Popliteal artery to foot and plantar arches.",
-    "clinical": "Peripheral Pulse Assessment: Palpation of the Dorsalis Pedis pulse (lateral to extensor hallucis longus tendon on mid-dorsum of foot) and Posterior Tibial pulse (posteroinferior to medial malleolus) is fundamental in diagnosing peripheral arterial occlusive disease and monitoring revascularization. Anterior Compartment Syndrome can obliterate dorsalis pedis pulsations.",
-    "wiki": "https://en.wikipedia.org/wiki/Posterior_tibial_artery"
+    "region": "Anterior Leg & Dorsum of Foot",
+    "desc": "Primary arterial supply to the anterior compartment of the leg and dorsum of the foot. Anterior Tibial Artery arises from the popliteal bifurcation at the inferior border of popliteus, pierces the superior interosseous membrane into the anterior compartment, descends with the deep fibular nerve between tibialis anterior and extensor hallucis longus, and crosses the ankle beneath the superior extensor retinaculum to continue as the Dorsalis Pedis Artery (contributing the deep plantar artery to complete the plantar arch).",
+    "flowDirection": "Popliteal artery through anterior leg to dorsum of foot and plantar arch anastomosis.",
+    "clinical": "Dorsalis Pedis Pulse & Compartment Syndrome: Palpated on the mid-dorsum of the foot immediately lateral to the extensor hallucis longus tendon (congenitally absent in ~5-10% of healthy adults). Crucial for assessing Peripheral Artery Disease (ABI) and diabetic foot ischemia. Acute Anterior Compartment Syndrome (e.g. tibial shaft fracture) causes severe pain out of proportion to exam and passive stretch pain; loss of dorsalis pedis pulse is a LATE sign of irreversible ischemia requiring emergent fasciotomy.",
+    "wiki": "https://en.wikipedia.org/wiki/Anterior_tibial_artery"
   },
   "vena_cava_superior": {
     "name": "Superior Vena Cava & Brachiocephalic Veins",
@@ -739,6 +739,446 @@ export const VASCULAR_NEURAL_DB = {
     "innervationTerritory": "Parasympathetic innervation to heart (slowing SA/AV node), bronchial tree, and gastrointestinal tract to 2/3 transverse colon; motor to pharyngeal constrictors, intrinsic laryngeal muscles (via Recurrent Laryngeal Nerve), and palatoglossus; sensory to external acoustic meatus and larynx.",
     "clinical": "Recurrent Laryngeal Nerve (RLN) Injury: The left RLN loops under the aortic arch (vulnerable to thoracic aortic aneurysms, left hilar lung carcinoma); right RLN loops under subclavian artery. Iatrogenic transection during Thyroidectomy causes vocal cord paralysis: unilateral lesion causes HOARSENESS and breathy voice; bilateral lesion causes acute airway obstruction with emergency inspiratory stridor requiring immediate tracheostomy. Vagal stimulation / Vasovagal Syncope: Carotid massage or intense emotional stress triggers profound vagal bradycardia, peripheral vasodilation, and syncope.",
     "wiki": "https://en.wikipedia.org/wiki/Vagus_nerve"
+  },
+  "pulmonary_trunk_arteries": {
+    "name": "Pulmonary Trunk & Pulmonary Arteries",
+    "latin": "Truncus pulmonalis et arteriae pulmonales",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Middle Mediastinum & Pulmonary Hila",
+    "desc": "Major deoxygenated arterial outflow tract arising from the conus arteriosus (infundibulum) of the right ventricle through the pulmonary valve. Ascends within the fibrous pericardium and bifurcates inferior to the aortic arch at the sternal angle (T4-T5) into Right and Left Pulmonary Arteries, which enter their respective lung hila to supply lobar, segmental, and alveolar capillary beds. Connected to the aortic arch embryologically by the ductus arteriosus (postnatal ligamentum arteriosum).",
+    "flowDirection": "Deoxygenated blood from Right Ventricle to bilateral pulmonary alveolar capillary beds.",
+    "clinical": "Pulmonary Embolism (PE): Saddle embolus lodging at the pulmonary trunk bifurcation causes acute right ventricular outflow obstruction, obstructive shock, pulseless electrical activity (PEA), and sudden death. CT Pulmonary Angiography (CTPA) is the gold-standard diagnostic test. Pulmonary Hypertension (mean PAP >20 mmHg) induces right ventricular hypertrophy and cor pulmonale; left atrial enlargement or dilated pulmonary trunk can compress the left recurrent laryngeal nerve (Ortner syndrome).",
+    "wiki": "https://en.wikipedia.org/wiki/Pulmonary_artery"
+  },
+  "coronary_arteries": {
+    "name": "Coronary Arteries (LAD, LCx & RCA)",
+    "latin": "Arteriae coronariae (Dextra et Sinistra)",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Epicardial Heart / Coronary & Interventricular Sulci",
+    "desc": "First branches of the ascending aorta arising from the right and left aortic sinuses of Valsalva just superior to the aortic valve cusps. Left Main Coronary Artery (LMCA) bifurcates into Left Anterior Descending (LAD, coursing in the anterior interventricular sulcus to supply anterior LV, apex, and anterior 2/3 of interventricular septum) and Left Circumflex (LCx, lateral/posterior LV). Right Coronary Artery (RCA) courses in the right AV groove, supplying RV, SA node (60%), AV node (80%), and—in right-dominant hearts (85%)—the Posterior Descending Artery (PDA).",
+    "flowDirection": "Ascending aortic sinuses to myocardial capillary beds (peak perfusion occurs during ventricular diastole).",
+    "clinical": "Myocardial Infarction (MI) Localization: LAD occlusion ('widowmaker') is the most common cause of MI (ST elevations in V1-V4; anterior wall/septum). RCA occlusion produces inferior MI (leads II, III, aVF) and high-grade AV block or bradycardia (nodal ischemia). LCx occlusion produces lateral MI (I, aVL, V5-V6). Coronary Artery Bypass Grafting (CABG) preferentially uses the Left Internal Thoracic Artery (LITA) to bypass the LAD due to superior 10-year patency (>90%) vs saphenous vein grafts.",
+    "wiki": "https://en.wikipedia.org/wiki/Coronary_arteries"
+  },
+  "brachiocephalic_trunk": {
+    "name": "Brachiocephalic Trunk (Innominate Artery)",
+    "latin": "Truncus brachiocephalicus",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Superior Mediastinum & Root of Neck",
+    "desc": "First and largest branch of the aortic arch, arising posterior to the center of the manubrium. Ascends obliquely upward, backward, and to the right anterior to the trachea before bifurcating posterior to the right sternoclavicular joint into the Right Common Carotid Artery and Right Subclavian Artery. Normally unpaired (no left brachiocephalic artery exists).",
+    "flowDirection": "Aortic arch to right upper extremity, right neck, and right cranial circulation.",
+    "clinical": "Bovine Aortic Arch Variant: Most common aortic arch anatomic variant (~15-25%), where the left common carotid artery shares a common origin with or arises directly from the brachiocephalic trunk; crucial to recognize prior to carotid stenting or arch surgery. Tracheo-innominate Fistula: Rare catastrophic complication of low tracheostomy tubes eroding anteriorly through the tracheal wall into the overlying brachiocephalic trunk, causing herald bleed followed by massive arterial hemorrhage.",
+    "wiki": "https://en.wikipedia.org/wiki/Brachiocephalic_artery"
+  },
+  "internal_thoracic_artery": {
+    "name": "Internal Thoracic (Internal Mammary) Artery",
+    "latin": "Arteria thoracica interna",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Anterior Thoracic Wall (Parasternal)",
+    "desc": "Paired branch of the first part of the subclavian artery descending vertically inside the anterior thoracic cage ~1-2 cm lateral to the sternal border, deep to costal cartilages 1-6 and superficial to transversus thoracis. Gives off anterior intercostal branches, perforating branches to the breast, and pericardiophrenic artery. At the 6th intercostal space it bifurcates into the Musculophrenic Artery and Superior Epigastric Artery (which anastomoses with the inferior epigastric artery from the external iliac).",
+    "flowDirection": "Subclavian artery to anterior chest wall, sternum, pericardium, and anterior abdominal wall.",
+    "clinical": "CABG Gold-Standard Conduit: The Left Internal Thoracic Artery (LITA/LIMA) is harvested for anastomosis to the LAD during coronary artery bypass grafting, offering ~90-95% 10-year patency due to resistance to atherosclerosis. Parasternal Trauma & Coarctation: Stab wounds along the sternal border risk life-threatening hemothorax. In Coarctation of the Aorta, hypertrophied collateral flow from internal thoracic to intercostal arteries causes characteristic radiographic 'rib notching' on ribs 3-8.",
+    "wiki": "https://en.wikipedia.org/wiki/Internal_thoracic_artery"
+  },
+  "facial_temporal_arteries": {
+    "name": "Facial & Superficial Temporal Arteries",
+    "latin": "Arteria facialis et arteria temporalis superficialis",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Face, Scalp & Infratemporal Region",
+    "desc": "Major external carotid artery (ECA) branches supplying the face and lateral scalp. Facial Artery winds tortuously beneath the submandibular gland, crosses the inferior mandibular border immediately anterior to the masseter muscle, ascends diagonally past the oral commissure and lateral nose, and terminates as the Angular Artery at the medial canthus (anastomosing with the ophthalmic branch of ICA). Superficial Temporal Artery is the smaller terminal branch of ECA ascending anterior to the tragus over the zygomatic arch to supply the lateral scalp and forehead.",
+    "flowDirection": "External carotid artery to superficial face, lips, nasal ala, and scalp.",
+    "clinical": "Giant Cell (Temporal) Arteritis (GCA): Granulomatous medium/large-vessel vasculitis classically affecting the Superficial Temporal Artery in patients >50 years old, presenting with new unilateral throbbing headache, jaw claudication, temporal artery tenderness/nodularity, and polymyalgia rheumatica. Immediate high-dose IV glucocorticoids are mandatory to prevent irreversible ischemic optic neuropathy (blindness). Facial artery pulse is palpable anterior to the masseter on the mandible; laceration bleeds profusely due to rich bilateral anastomoses.",
+    "wiki": "https://en.wikipedia.org/wiki/Facial_artery"
+  },
+  "vertebral_basilar_arteries": {
+    "name": "Vertebral & Basilar Arteries (Posterior Circulation)",
+    "latin": "Arteriae vertebrales et arteria basilaris",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Cervical Spine & Posterior Cranial Fossa",
+    "desc": "Paired Vertebral Arteries arise from the first part of the subclavian arteries, ascend through the transverse foramina of C6-C1 (skipping C7), curve over the posterior arch of the atlas (C1), pierce the dura mater, and enter the foramen magnum. They give off the Anterior Spinal Artery and Posterior Inferior Cerebellar Arteries (PICA), then unite at the pontomedullary junction to form the midline Basilar Artery (giving off AICA, pontine perforators, labyrinthine, and superior cerebellar arteries) before bifurcating into bilateral Posterior Cerebral Arteries (PCA).",
+    "flowDirection": "Subclavian arteries via cervical foramina into brainstem, cerebellum, and posterior Circle of Willis.",
+    "clinical": "Lateral Medullary (Wallenberg) Syndrome: PICA or vertebral artery occlusion produces vertigo, nystagmus, ipsilateral Horner syndrome, ipsilateral facial pain/temp loss with contralateral body pain/temp loss, dysphagia/hoarseness (nucleus ambiguus), and ipsilateral ataxia. Locked-In Syndrome: Basilar artery thrombosis infarcts the ventral pons (corticospinal/corticobulbar tracts) while sparing the reticular activating system, leaving patients quadriplegic and mute with intact consciousness and vertical eye movements.",
+    "wiki": "https://en.wikipedia.org/wiki/Vertebral_artery"
+  },
+  "circle_of_willis": {
+    "name": "Circle of Willis (ACA, MCA, PCA, ACom & PCom)",
+    "latin": "Circulus arteriosus cerebri",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Interpeduncular Cistern / Base of Brain",
+    "desc": "Polygonal anastomotic arterial ring encircling the optic chiasm, pituitary stalk, and mammillary bodies at the base of the brain. Links the anterior (Internal Carotid) and posterior (Vertebrobasilar) circulations via Anterior Cerebral Arteries (ACA, joined by Anterior Communicating Artery / ACom), Middle Cerebral Arteries (MCA, direct lateral continuation of ICA), Posterior Communicating Arteries (PCom), and Posterior Cerebral Arteries (PCA). Provides collateral perfusion if a proximal trunk stenoses.",
+    "flowDirection": "Internal carotid and basilar arteries distributed to cerebral cortex and deep nuclei.",
+    "clinical": "Saccular ('Berry') Aneurysms: Most commonly occur at arterial branch points—especially ACom (30-35%, compressing optic chiasm -> bitemporal hemianopia), PCom (20-25%, compressing CN III -> blown pupil / 'down-and-out' eye), and MCA bifurcation (20%). Rupture causes Subarachnoid Hemorrhage ('worst headache of my life'). Stroke Syndromes: MCA -> contralateral face/arm weakness & aphasia; ACA -> contralateral leg weakness & urinary incontinence; PCA -> contralateral homonymous hemianopia with macular sparing.",
+    "wiki": "https://en.wikipedia.org/wiki/Circle_of_Willis"
+  },
+  "gonadal_arteries": {
+    "name": "Gonadal (Testicular / Ovarian) Arteries",
+    "latin": "Arteriae gonadales (testiculares / ovaricae)",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Retroperitoneal Abdomen & Pelvis (L2 Level)",
+    "desc": "Long, slender paired arteries originating from the anterolateral abdominal aorta immediately inferior to the renal arteries at L2. Descend obliquely retroperitoneally across the psoas major muscle, passing ANTERIOR to the ureters. In males, Testicular Arteries enter the deep inguinal ring within the spermatic cord to supply testis and epididymis. In females, Ovarian Arteries travel within the suspensory ligament of the ovary (infundibulopelvic ligament) to supply ovary and uterine tube, anastomosing with the uterine artery.",
+    "flowDirection": "Abdominal aorta (L2) to testes or ovaries.",
+    "clinical": "'Water Under the Bridge' / Retroperitoneal Relations: During oophorectomy (ligation of suspensory ligament carrying ovarian vessels), the ureter lies immediately posterior/medial and is at high risk of iatrogenic ligation or transection. In renal transplantation or AAA repair, inadvertent injury causes gonadal ischemia. Testicular torsion acutely twists the spermatic cord vessels, presenting with sudden severe scrotal pain, high-riding testis, and absent cremasteric reflex—requiring emergent detorsion within 6 hours.",
+    "wiki": "https://en.wikipedia.org/wiki/Gonadal_artery"
+  },
+  "palmar_arches": {
+    "name": "Superficial & Deep Palmar Arterial Arches",
+    "latin": "Arcus palmaris superficialis et profundus",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Manus (Palm of Hand)",
+    "desc": "Dual redundant anastomotic arterial loops supplying the hand and digits. Superficial Palmar Arch lies immediately deep to the palmar aponeurosis, formed predominantly by the terminal Ulnar Artery and completed laterally by the superficial palmar branch of the radial artery; emits common palmar digital arteries. Deep Palmar Arch lies deep to the flexor tendons on the metacarpal bases, formed predominantly by the terminal Radial Artery entering through the first dorsal interosseous space and completed by the deep palmar branch of the ulnar artery.",
+    "flowDirection": "Dual radial and ulnar inflow distributed to metacarpals, intrinsic muscles, and digital arteries.",
+    "clinical": "Modified Allen Test: Mandatory bedside confirmation of collateral patency across the palmar arches before radial artery line placement or ABG sampling. Compression of both radial and ulnar arteries blanches the hand; releasing only the ulnar artery should restore pink flushing within <5-10 seconds. Deep palmar lacerations can bleed briskly from both ends of the severed vessel due to rich bilateral arch collateralization, requiring dual-ended ligation.",
+    "wiki": "https://en.wikipedia.org/wiki/Superficial_palmar_arch"
+  },
+  "common_iliac_arteries": {
+    "name": "Common, Internal & External Iliac Arteries",
+    "latin": "Arteriae iliacae (Communis, Interna, Externa)",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Retroperitoneal Pelvis (L4-S1 Level)",
+    "desc": "Terminal paired bifurcation branches of the abdominal aorta at the L4 vertebral level. Common Iliac Arteries descend anterolaterally and divide anterior to the sacroiliac joint (L5-S1) into: (1) Internal Iliac (Hypogastric) Artery, the chief arterial supply to pelvic viscera, uterus, bladder, rectum, perineum, and gluteal muscles (anterior division: umbilical, obturator, inferior vesical/uterine, middle rectal, internal pudendal; posterior division: iliolumbar, lateral sacral, superior gluteal); and (2) External Iliac Artery, supplying the lower extremity after crossing beneath the inguinal ligament as the femoral artery.",
+    "flowDirection": "Abdominal aorta (L4) to pelvic viscera, gluteal/perineal regions, and lower extremity.",
+    "clinical": "Leriche Syndrome (Aortoiliac Occlusive Disease): Classic triad of (1) bilateral buttock/hip/thigh intermittent claudication, (2) absent or diminished bilateral femoral pulses, and (3) erectile dysfunction in men due to impaired internal iliac/internal pudendal perfusion. Internal iliac artery ligation can be lifesaving in intractable postpartum hemorrhage (uterine atony) or severe open-book pelvic ring fractures.",
+    "wiki": "https://en.wikipedia.org/wiki/Common_iliac_artery"
+  },
+  "profunda_femoris_artery": {
+    "name": "Profunda Femoris (Deep Femoral) Artery",
+    "latin": "Arteria profunda femoris",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Anterior & Posterior Thigh",
+    "desc": "Largest and deepest branch of the femoral artery, arising posterolaterally ~3-5 cm inferior to the inguinal ligament within the femoral triangle. Gives off Medial and Lateral Circumflex Femoral Arteries (which form an anastomotic ring around the femoral neck and supply the femoral head via retinacular vessels) and 3-4 Perforating Arteries piercing adductor magnus to supply the hamstring compartment and anastomose with popliteal branches.",
+    "flowDirection": "Common femoral artery to hip joint, femoral head, and thigh musculature.",
+    "clinical": "Avascular Necrosis (AVN) of the Femoral Head: The Medial Circumflex Femoral Artery provides the dominant blood supply to the adult femoral head via ascending retinacular arteries hugging the femoral neck. Displaced intracapsular (subcapital/transcervical) femoral neck fractures lacerate these vessels, causing ischemic osteonecrosis requiring arthroplasty. Importantly, profunda femoris remains patent in most superficial femoral artery PAD, serving as the primary collateral bypass around adductor canal occlusion.",
+    "wiki": "https://en.wikipedia.org/wiki/Deep_femoral_artery"
+  },
+  "posterior_tibial_fibular_arteries": {
+    "name": "Posterior Tibial, Fibular & Plantar Arteries",
+    "latin": "Arteria tibialis posterior, arteria fibularis et arcus plantaris",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Deep Posterior Leg, Tarsal Tunnel & Sole of Foot",
+    "desc": "Posterior Tibial Artery is the larger terminal continuation of the popliteal artery below the popliteus muscle. Descends through the deep posterior leg compartment accompanied by the tibial nerve, courses behind the medial malleolus through the tarsal tunnel ('Tom, Dick And Very Nervous Harry'), and bifurcates into Medial and Lateral Plantar Arteries (forming the Deep Plantar Arch anastomosing with dorsalis pedis). Fibular (Peroneal) Artery branches from posterior tibial proximally to supply the lateral leg compartment and ankle.",
+    "flowDirection": "Popliteal artery down posterior leg, behind medial malleolus, into plantar arterial arch.",
+    "clinical": "Posterior Tibial Pulse: Palpated posteroinferior to the medial malleolus midway to the Achilles tendon; essential alongside dorsalis pedis for Ankle-Brachial Index (ABI) measurement and screening for Peripheral Artery Disease (PAD). Severe atherosclerotic calcification in diabetic patients produces non-compressible vessels (falsely elevated ABI >1.3). Fibular artery harvest is the pedicle basis for the free vascularized fibula flap in mandibular reconstruction.",
+    "wiki": "https://en.wikipedia.org/wiki/Posterior_tibial_artery"
+  },
+  "pulmonary_veins": {
+    "name": "Pulmonary Veins (Superior & Inferior)",
+    "latin": "Venae pulmonales",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Pulmonary Hila & Posterior Left Atrium",
+    "desc": "Usually four valveless veins (right superior, right inferior, left superior, left inferior) that emerge from the bilateral pulmonary hila carrying freshly oxygenated blood from the alveolar capillary beds directly into the smooth posterior wall of the left atrium (embryologically derived from incorporated primitive pulmonary vein).",
+    "flowDirection": "Oxygenated blood from bilateral lungs into Left Atrium (unique exception among systemic veins).",
+    "clinical": "Atrial Fibrillation Ectopic Foci: Paroxysmal atrial fibrillation is most frequently triggered by ectopic electrical foci originating within myocardial sleeves extending into the ostia of the pulmonary veins. Catheter-based Pulmonary Vein Isolation (radiofrequency or cryoablation) electrically disconnects these triggers from the left atrium. Total Anomalous Pulmonary Venous Return (TAPVR) is a cyanotic congenital defect where pulmonary veins drain aberrantly into the right atrium/systemic circulation.",
+    "wiki": "https://en.wikipedia.org/wiki/Pulmonary_vein"
+  },
+  "dural_venous_sinuses": {
+    "name": "Dural Venous Sinuses (Sagittal, Transverse, Sigmoid & Cavernous)",
+    "latin": "Sinus durae matris",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Cranial Vault / Endosteal-Meningeal Dural Reflections",
+    "desc": "Valveless endothelium-lined venous channels situated between the periosteal (endosteal) and meningeal layers of dura mater, collecting venous blood and reabsorbed CSF (via arachnoid granulations) from the brain. Key sinuses: Superior Sagittal Sinus (falx cerebri superior margin) -> Confluence of Sinuses (torcular Herophili) -> Transverse Sinuses -> Sigmoid Sinuses -> Internal Jugular Veins at jugular foramen. Paired Cavernous Sinuses flank the sella turcica and transmit ICA, CN VI (within lumen), and CN III, IV, V1, V2 (lateral wall).",
+    "flowDirection": "Cerebral cortical veins and CSF arachnoid granulations to internal jugular veins.",
+    "clinical": "Cerebral Venous Sinus Thrombosis (CVST): Hypercoagulable states (OCP use, pregnancy, factor V Leiden) cause thrombosis most often in the superior sagittal or transverse sinuses, producing severe headache, papilledema, focal deficits, and hemorrhagic venous infarcts ('empty delta sign' on CT venogram). Cavernous Sinus Thrombosis: Infection from 'danger triangle of the face' spreads retrograde via ophthalmic veins causing painful ophthalmoplegia (CN VI palsy first), chemosis, proptosis, and fever.",
+    "wiki": "https://en.wikipedia.org/wiki/Dural_venous_sinuses"
+  },
+  "azygos_hemiazygos_veins": {
+    "name": "Azygos & Hemiazygos Venous System",
+    "latin": "Vena azygos et vena hemiazygos",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Posterior Mediastinum (Paravertebral Thorax)",
+    "desc": "Longitudinal paravertebral venous drainage system of the thoracic wall and posterior mediastinum. Azygos Vein ascends on the right side of thoracic vertebral bodies (T12-T4), receiving posterior intercostal veins, esophageal, bronchial, and mediastinal veins, then arches anteriorly over the right mainstem bronchus/pulmonary hilum to drain into the posterior SVC at T4. Hemiazygos (inferior left) and Accessory Hemiazygos (superior left) drain the left posterior intercostal spaces and cross the midline (T7-T9) into the azygos vein.",
+    "flowDirection": "Posterior thoracic wall, esophagus, and lumbar collateral pathways to Superior Vena Cava.",
+    "clinical": "SVC/IVC Bypass Collateral Highway: Forms a critical natural caval-caval bypass uniting the IVC and SVC via ascending lumbar veins if either vena cava becomes obstructed. Portacaval Anastomosis: In portal hypertension, elevated pressure shunts blood retrograde from the left gastric vein into esophageal veins draining into the azygos system, causing life-threatening Esophageal Varices. An 'azygos lobe' is a benign congenital right upper lung variant seen on chest X-ray.",
+    "wiki": "https://en.wikipedia.org/wiki/Azygos_vein"
+  },
+  "upper_limb_veins": {
+    "name": "Axillary, Basilic, Cephalic & Median Cubital Veins",
+    "latin": "Venae axillaris, basilica, cephalica et mediana cubiti",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Upper Extremity (Axilla, Arm & Cubital Fossa)",
+    "desc": "Dual superficial and deep venous drainage network of the upper limb. Cephalic Vein ascends laterally from the anatomical snuffbox along the radial border, traverses the deltopectoral groove, and pierces clavipectoral fascia to enter the Axillary Vein. Basilic Vein ascends medially along the ulnar border, pierces deep fascia mid-arm, and joins paired brachial veins at teres major to form the Axillary Vein (continuing as Subclavian Vein at the 1st rib). Median Cubital Vein bridges cephalic and basilic veins obliquely across the cubital fossa.",
+    "flowDirection": "Dorsal venous network of hand through arm/axilla to subclavian vein and brachiocephalic trunk.",
+    "clinical": "Venipuncture & PICC Lines: The Median Cubital Vein is the preferred site for routine phlebotomy because it is superficial, well-anchored, and shielded from the underlying brachial artery and median nerve by the bicipital aponeurosis (lacertus fibrosus). Basilic vein is favored for Peripherally Inserted Central Catheters (PICC) due to large straight caliber. Effort-induced Axillosubclavian DVT (Paget-Schroetter syndrome) occurs in young overhead athletes via thoracic outlet compression.",
+    "wiki": "https://en.wikipedia.org/wiki/Basilic_vein"
+  },
+  "renal_hepatic_gonadal_veins": {
+    "name": "Renal, Hepatic & Gonadal Veins",
+    "latin": "Venae renales, hepaticae et gonadales",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Retroperitoneal Abdomen & Suprahepatic IVC (T8-L2)",
+    "desc": "Major paired and visceral systemic tributaries of the IVC. Left Renal Vein is ~3x longer than right, passing ANTERIOR to the abdominal aorta and directly BENEATH the Superior Mesenteric Artery (SMA) origin; importantly, it receives the Left Gonadal Vein, Left Suprarenal Vein, and Left Inferior Phrenic Vein. Right Gonadal Vein drains directly into the IVC at an oblique angle. Three major Hepatic Veins (right, middle, left) exit the bare area of the liver directly into the IVC just below the diaphragm.",
+    "flowDirection": "Kidneys, liver sinusoids, and gonads into the Inferior Vena Cava.",
+    "clinical": "Left-Sided Varicocele & Nutcracker Syndrome: Because the Left Gonadal Vein inserts perpendicularly into the Left Renal Vein (high pressure), left-sided varicoceles ('bag of worms') are vastly more common; sudden-onset non-reducible varicocele warrants imaging for Left Renal Cell Carcinoma tumor thrombus obstructing the renal vein. Nutcracker Syndrome compresses the left renal vein between SMA and aorta (hematuria, flank pain). Budd-Chiari Syndrome (hepatic vein thrombosis) causes painful hepatomegaly, ascites, and liver failure.",
+    "wiki": "https://en.wikipedia.org/wiki/Renal_vein"
+  },
+  "iliac_femoral_popliteal_veins": {
+    "name": "Iliac, Femoral & Popliteal Veins",
+    "latin": "Venae iliacae, femoralis et poplitea",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Pelvis, Thigh & Popliteal Fossa",
+    "desc": "Deep venous axial highway returning >85% of lower extremity venous blood. Popliteal Vein traverses the adductor hiatus to become the Femoral Vein (ascending medial to femoral artery in the adductor canal and femoral triangle within the femoral sheath). Crossing deep to the inguinal ligament, it becomes the External Iliac Vein, uniting with the Internal Iliac Vein anterior to the sacroiliac joint to form the Common Iliac Vein; bilateral common iliac veins converge at L5 (posterior to right common iliac artery) to form the IVC.",
+    "flowDirection": "Lower limb deep veins through pelvis into Inferior Vena Cava.",
+    "clinical": "Deep Vein Thrombosis (DVT) & Pulmonary Embolism: Proximal DVTs (popliteal, femoral, iliac veins) carry a high risk of embolization to the pulmonary arteries. May-Thurner Syndrome: Chronic compression of the LEFT common iliac vein by the overlying RIGHT common iliac artery causes recurrent left-sided iliofemoral DVT and unilateral leg swelling. Femoral vein central line cannulation is performed immediately MEDIAL to the palpable femoral artery pulse (mnemonic: NAVeL).",
+    "wiki": "https://en.wikipedia.org/wiki/Femoral_vein"
+  },
+  "portal_tributaries": {
+    "name": "SMV, IMV, Splenic & Left Gastric Veins",
+    "latin": "Venae mesenterica superior, mesenterica inferior, splenica et gastrica sinistra",
+    "system": "Cardiovascular System",
+    "type": "vessel",
+    "region": "Abdominal Viscera & Retroperitoneum",
+    "desc": "Major splanchnic venous tributaries feeding the hepatic portal vein. Superior Mesenteric Vein (SMV) drains midgut (small bowel, cecum, ascending & proximal transverse colon) and joins the Splenic Vein posterior to the pancreatic neck to form the portal vein. Splenic Vein drains spleen, pancreas, and stomach (short gastrics, left gastroepiploic) and classically receives the Inferior Mesenteric Vein (IMV, draining hindgut/left colon and superior rectum). Left Gastric (Coronary) Vein drains the lesser curvature of the stomach directly into the portal vein.",
+    "flowDirection": "GI tract and spleen to hepatic portal vein (never directly into IVC under normal physiology).",
+    "clinical": "Esophageal & Gastric Varices: In portal hypertension, reversed (hepatofugal) flow travels through the Left Gastric Vein into esophageal veins (azygos system) producing bleeding esophageal varices; isolated Splenic Vein Thrombosis (complicating acute/chronic pancreatitis or pancreatic cancer) causes sinistral (left-sided) portal hypertension with isolated gastric fundal varices. SMV thrombosis mimics acute mesenteric ischemia with bowel edema and infarction.",
+    "wiki": "https://en.wikipedia.org/wiki/Superior_mesenteric_vein"
+  },
+  "cauda_equina": {
+    "name": "Cauda Equina & Spinal Nerve Roots",
+    "latin": "Cauda equina et radices nervorum spinalium",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Lumbar & Sacral Vertebral Canal (L2-S2 Cistern)",
+    "desc": "Dense bundle of lumbar, sacral, and coccygeal ventral (motor) and dorsal (sensory) spinal nerve roots descending nearly vertically within the CSF-filled lumbar cistern distal to the conus medullaris (L1-L2 termination of the spinal cord). Anchored inferiorly by the filum terminale. These lower motor neuron (LMN) roots exit sequentially through their respective intervertebral and sacral foramina.",
+    "innervationTerritory": "Lower motor neuron and sensory supply to pelvis, perineum ('saddle' region S2-S5), bladder/bowel sphincters, and bilateral lower extremities.",
+    "clinical": "Cauda Equina Syndrome (CES) — Neurosurgical Emergency: Massive midline L4-L5/L5-S1 disc herniation, epidural abscess, metastasis, or trauma compressing the nerve roots produces acute (1) saddle anesthesia (perineum/inner thighs), (2) urinary retention with overflow incontinence and loss of rectal tone, (3) severe asymmetric radicular leg pain, and (4) LMN flaccid weakness/areflexia. Emergent MRI and surgical decompression within 24-48 hours are critical to preserve bladder and motor function.",
+    "wiki": "https://en.wikipedia.org/wiki/Cauda_equina"
+  },
+  "olfactory_nerve": {
+    "name": "Olfactory Nerve (Cranial Nerve I)",
+    "latin": "Nervus olfactorius (Nervus cranialis I)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Superior Nasal Vault & Anterior Cranial Fossa",
+    "desc": "First cranial nerve conveying pure special sensory (SVA) olfaction. Unmyelinated bipolar receptor neuron axons in the superior nasal olfactory epithelium gather into ~20 small bundles (fila olfactoria) piercing the cribriform plate of the ethmoid bone to synapse on mitral cells in the olfactory bulb. Unique among sensory modalities: projects directly to the piriform (primary olfactory) cortex without obligatory thalamic relay.",
+    "innervationTerritory": "Special sensory (smell) from superior nasal cavity olfactory mucosa.",
+    "clinical": "Anosmia: Shearing of delicate olfactory fila across the cribriform plate during frontal head trauma (coup-contrecoup injury) causes unilateral or bilateral loss of smell, often accompanied by CSF rhinorrhea (beta-2 transferrin positive). Early anosmia is a prodromal marker of Parkinson disease and Alzheimer disease. Kallmann Syndrome combines congenital anosmia (failed olfactory bulb migration) with hypogonadotropic hypogonadism (GnRH neuron migration failure). Foster Kennedy syndrome: olfactory groove meningioma causing ipsilateral anosmia/optic atrophy with contralateral papilledema.",
+    "wiki": "https://en.wikipedia.org/wiki/Olfactory_nerve"
+  },
+  "optic_nerve": {
+    "name": "Optic Nerve (Cranial Nerve II)",
+    "latin": "Nervus opticus (Nervus cranialis II)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Orbit & Middle Cranial Fossa (Optic Canal)",
+    "desc": "Second cranial nerve—technically a myelinated CNS white-matter tract formed by retinal ganglion cell axons and invested in all three meninges (dura, arachnoid, pia) and CSF space. Exits the posterior globe, traverses the Optic Canal alongside the ophthalmic artery, partially decussates nasal retinal fibers at the Optic Chiasm above the sella turcica, and continues as optic tracts to the lateral geniculate nucleus (LGN) of the thalamus. Afferent limb of the pupillary light reflex.",
+    "innervationTerritory": "Pure special sensory (vision) from retinal photoreceptors; afferent limb of pupillary light reflex.",
+    "clinical": "Optic Neuritis: Acute monocular painful vision loss with decreased color vision (red desaturation) and relative afferent pupillary defect (RAPD / Marcus Gunn pupil); strongly associated with Multiple Sclerosis (oligodendrocyte myelination!). Visual Field Defects: Optic nerve lesion -> monocular blindness; Optic chiasm compression (pituitary adenoma) -> bitemporal hemianopia; Papilledema (optic disc swelling) reflects elevated intracranial pressure transmitted along the subarachnoid cuff.",
+    "wiki": "https://en.wikipedia.org/wiki/Optic_nerve"
+  },
+  "oculomotor_nerve": {
+    "name": "Oculomotor Nerve (Cranial Nerve III)",
+    "latin": "Nervus oculomotorius (Nervus cranialis III)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Midbrain, Interpeduncular Fossa, Cavernous Sinus & Orbit",
+    "desc": "Third cranial nerve carrying somatic motor (GSE) and preganglionic parasympathetic (GVE) fibers. Exits the interpeduncular fossa of the midbrain passing between the PCA and SCA, traverses the lateral wall of the cavernous sinus, and enters the orbit via the Superior Orbital Fissure. Parasympathetic fibers (Edinger-Westphal nucleus) travel superficially on the outer edge of the nerve to synapse in the ciliary ganglion, driving pupillary constriction (sphincter pupillae) and lens accommodation (ciliary muscle).",
+    "innervationTerritory": "Superior, inferior, and medial recti; inferior oblique; levator palpebrae superioris; parasympathetic to pupillary constrictor and ciliary muscle (efferent pupillary light reflex).",
+    "clinical": "'Down-and-Out' Eye & Blown Pupil: Complete CN III palsy causes ipsilateral ptosis (levator palpebrae), eye resting abducted and depressed ('down-and-out' due to unopposed LR6 and SO4), and mydriasis. Compressive lesions (PCom aneurysm, uncal herniation) damage superficial parasympathetic fibers EARLY ('blown pupil'); microvascular ischemic lesions (diabetes) spare the superficial fibers ('pupil-sparing CN III palsy').",
+    "wiki": "https://en.wikipedia.org/wiki/Oculomotor_nerve"
+  },
+  "trochlear_nerve": {
+    "name": "Trochlear Nerve (Cranial Nerve IV)",
+    "latin": "Nervus trochlearis (Nervus cranialis IV)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Dorsal Midbrain, Tentorial Edge, Cavernous Sinus & Orbit",
+    "desc": "Fourth cranial nerve with the longest intracranial course and thinnest caliber. Uniquely exits the DORSAL aspect of the midbrain (inferior to the inferior colliculus) and decussates completely before emerging, so the right trochlear nucleus innervates the LEFT superior oblique muscle. Courses through the lateral wall of the cavernous sinus and enters the orbit via the Superior Orbital Fissure.",
+    "innervationTerritory": "Pure somatic motor to Superior Oblique muscle (intorts, depresses when adducted, and abducts the globe — SO4).",
+    "clinical": "Vertical Diplopia Worse Walking Down Stairs: CN IV palsy leaves the affected eye hypertropic (elevated) and extorted. Patients complain of double vision when reading or descending stairs and classically tilt their head AWAY from the affected side (towards the normal shoulder) to compensate for extorsion (positive Bielschowsky head-tilt test). Highly vulnerable to closed head trauma shearing against the free edge of the tentorium cerebelli.",
+    "wiki": "https://en.wikipedia.org/wiki/Trochlear_nerve"
+  },
+  "trigeminal_nerve": {
+    "name": "Trigeminal Nerve (Cranial Nerve V)",
+    "latin": "Nervus trigeminus (Nervus cranialis V)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Pons, Meckel's Cave (Trigeminal Ganglion) & Face",
+    "desc": "Fifth and largest cranial nerve. Exits the lateral pons and forms the semilunar Trigeminal (Gasserian) Ganglion in Meckel's cave, splitting into three major divisions: (1) Ophthalmic (V1, pure sensory, Superior Orbital Fissure), (2) Maxillary (V2, pure sensory, Foramen Rotundum), and (3) Mandibular (V3, mixed sensory + branchiomotor, Foramen Ovale). Conveys the afferent limb of the corneal blink reflex (V1) and jaw-jerk reflex (V3).",
+    "innervationTerritory": "Cutaneous sensation to entire face, anterior scalp, cornea, oral/nasal mucosa, and anterior 2/3 of tongue (general sensation via lingual nerve); motor to muscles of mastication (temporalis, masseter, medial/lateral pterygoids), tensor tympani, tensor veli palatini, mylohyoid, and anterior digastric.",
+    "clinical": "Trigeminal Neuralgia (Tic Douloureux): Excruciating, lightning-like, paroxysmal unilateral facial pain in V2/V3 distribution triggered by light touch, chewing, or wind (often neurovascular compression by superior cerebellar artery); first-line treatment is carbamazepine. Herpes Zoster Ophthalmicus (V1 reactivation) involving the nasal tip (Hutchinson sign, nasociliary branch) predicts severe corneal ulceration and vision loss. V3 lesion causes jaw deviation TOWARD the side of the lesion (unopposed contralateral lateral pterygoid).",
+    "wiki": "https://en.wikipedia.org/wiki/Trigeminal_nerve"
+  },
+  "abducens_nerve": {
+    "name": "Abducens Nerve (Cranial Nerve VI)",
+    "latin": "Nervus abducens (Nervus cranialis VI)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Pontomedullary Junction, Dorello Canal, Cavernous Sinus & Orbit",
+    "desc": "Sixth cranial nerve carrying pure somatic motor (GSE) fibers. Exits the midline pontomedullary junction, ascends steeply over the petrous apex through Dorello's canal beneath the petrosphenoidal ligament, courses freely THROUGH the interior lumen of the Cavernous Sinus immediately lateral to the Internal Carotid Artery (unlike CN III, IV, V1, V2 in the lateral wall), and enters the orbit via the Superior Orbital Fissure.",
+    "innervationTerritory": "Pure somatic motor to Lateral Rectus muscle (abducts the eyeball — LR6).",
+    "clinical": "Horizontal Diplopia & Esotropia: CN VI palsy impairs ipsilateral eye abduction, causing the eye to turn medially (esotropia) and producing horizontal diplopia worst when gazing toward the affected side. Because of its long vertical ascent and sharp bend over the petrous ridge, CN VI is the classic 'false localizing sign' in elevated intracranial pressure (brainstem herniation/traction). It is also the FIRST cranial nerve injured in cavernous sinus thrombosis or ICA aneurysm.",
+    "wiki": "https://en.wikipedia.org/wiki/Abducens_nerve"
+  },
+  "facial_nerve": {
+    "name": "Facial Nerve (Cranial Nerve VII)",
+    "latin": "Nervus facialis (Nervus cranialis VII)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Pontomedullary Junction, Facial Canal & Parotid Gland",
+    "desc": "Seventh cranial nerve carrying branchiomotor, parasympathetic, special sensory (taste), and general sensory fibers. Exits the cerebellopontine angle into the Internal Acoustic Meatus, traverses the petrous temporal bone facial canal (housing geniculate ganglion; gives off greater petrosal nerve, nerve to stapedius, and chorda tympani), exits the skull at the Stylomastoid Foramen, and divides within the parotid gland into five terminal motor branches ('To Zanzibar By Motor Car': Temporal, Zygomatic, Buccal, Marginal mandibular, Cervical).",
+    "innervationTerritory": "Muscles of facial expression, stapedius, stylohyoid, posterior digastric, platysma; taste to anterior 2/3 of tongue (chorda tympani); parasympathetic to lacrimal, submandibular, and sublingual glands; efferent limb of corneal reflex.",
+    "clinical": "Bell's Palsy vs Upper Motor Neuron (UMN) Stroke: Lower motor neuron CN VII lesion (Bell's palsy, HSV reactivation, Lyme disease, parotid surgery) paralyzes the ENTIRE ipsilateral face including the forehead (inability to wrinkle brow or close eye -> corneal exposure). UMN cortical stroke SPARES the forehead due to bilateral corticobulbar innervation of the upper facial nucleus. Hyperacusis indicates proximal lesion affecting nerve to stapedius; Ramsay Hunt syndrome (VZV) produces facial palsy plus auricular vesicles.",
+    "wiki": "https://en.wikipedia.org/wiki/Facial_nerve"
+  },
+  "vestibulocochlear_nerve": {
+    "name": "Vestibulocochlear Nerve (Cranial Nerve VIII)",
+    "latin": "Nervus vestibulocochlearis (Nervus cranialis VIII)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Cerebellopontine Angle & Internal Acoustic Meatus",
+    "desc": "Eighth cranial nerve carrying pure special sensory (SSA) fibers for hearing and equilibrium. Formed by the union of the Cochlear Nerve (spiral ganglion -> cochlear nuclei) and Vestibular Nerve (Scarpa's ganglion -> vestibular nuclei) within the petrous temporal bone. Exits via the Internal Acoustic Meatus alongside CN VII and the labyrinthine artery to enter the brainstem at the cerebellopontine angle.",
+    "innervationTerritory": "Hearing (organ of Corti in cochlea) and balance/linear-angular acceleration (semicircular canals, utricle, saccule).",
+    "clinical": "Vestibular Schwannoma (Acoustic Neuroma): Benign Schwann cell tumor of CN VIII in the cerebellopontine angle presenting with insidious unilateral sensorineural hearing loss, tinnitus, and disequilibrium; bilateral schwannomas are pathognomonic for Neurofibromatosis Type 2 (NF2, chromosome 22). Weber test lateralizes to the NORMAL ear and Rinne test remains AC > BC in sensorineural hearing loss. Also vulnerable to ototoxic drugs (aminoglycosides, loop diuretics, cisplatin) and transverse petrous fractures.",
+    "wiki": "https://en.wikipedia.org/wiki/Vestibulocochlear_nerve"
+  },
+  "glossopharyngeal_nerve": {
+    "name": "Glossopharyngeal Nerve (Cranial Nerve IX)",
+    "latin": "Nervus glossopharyngeus (Nervus cranialis IX)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Medulla, Jugular Foramen & Oropharynx",
+    "desc": "Ninth cranial nerve arising from the post-olivary sulcus of the medulla and exiting the skull through the Jugular Foramen with CN X and XI. Sweeps anteriorly between the internal carotid artery and internal jugular vein to enter the oropharynx and posterior tongue. Carries somatic sensation, taste, visceral afferents (carotid body chemoreceptor and carotid sinus baroreceptor), parasympathetic fibers (via lesser petrosal nerve to otic ganglion), and motor fibers to a single pharyngeal muscle.",
+    "innervationTerritory": "Afferent limb of GAG reflex; taste and general sensation to posterior 1/3 of tongue, oropharynx, and tympanic cavity; carotid sinus/body afferents; parasympathetic secretomotor to parotid gland; motor to stylopharyngeus.",
+    "clinical": "Gag Reflex & Jugular Foramen Syndrome: CN IX provides the sensory afferent limb of the gag reflex (CN X is motor efferent). Damage (jugular foramen schwannoma, glomus jugulare tumor, basilar skull fracture) produces ipsilateral loss of gag reflex, dysphagia, loss of taste/sensation on posterior third of tongue, and impaired carotid sinus baroreflex. Glossopharyngeal neuralgia triggers severe lancinating tonsillar/ear pain upon swallowing.",
+    "wiki": "https://en.wikipedia.org/wiki/Glossopharyngeal_nerve"
+  },
+  "accessory_nerve": {
+    "name": "Spinal Accessory Nerve (Cranial Nerve XI)",
+    "latin": "Nervus accessorius (Nervus cranialis XI)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Upper Cervical Cord (C1-C5), Posterior Triangle & Neck",
+    "desc": "Eleventh cranial nerve carrying pure motor fibers. Originates from spinal motor neurons in the ventral horn of C1-C5 (spinal root), ascends through the Foramen Magnum into the posterior cranial fossa, then exits through the Jugular Foramen alongside CN IX and X. Descends obliquely and superficially across the posterior triangle of the neck on the surface of levator scapulae to supply the trapezius after supplying the sternocleidomastoid.",
+    "innervationTerritory": "Pure motor to Sternocleidomastoid (contralateral head turning) and Trapezius (shoulder elevation/shrugging and scapular upward rotation for abduction >90 degrees).",
+    "clinical": "Iatrogenic Posterior Triangle Injury: Because CN XI runs extremely superficially across the posterior cervical triangle, it is frequently transected during cervical lymph node biopsy, radical neck dissection, or penetrating trauma. Manifestations include ipsilateral shoulder droop, inability to shrug the shoulder (trapezius palsy), subtle lateral scapular winging, and difficulty abducting the arm above horizontal (>90 degrees). SCM palsy impairs turning the chin to the CONTRALATERAL side.",
+    "wiki": "https://en.wikipedia.org/wiki/Accessory_nerve"
+  },
+  "hypoglossal_nerve": {
+    "name": "Hypoglossal Nerve (Cranial Nerve XII)",
+    "latin": "Nervus hypoglossus (Nervus cranialis XII)",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Medulla, Hypoglossal Canal & Floor of Mouth",
+    "desc": "Twelfth cranial nerve carrying pure somatic motor (GSE) fibers to the tongue. Exits the pre-olivary sulcus of the medulla (between pyramid and olive), traverses the Hypoglossal Canal in the occipital bone, loops inferiorly over the external carotid and lingual arteries beneath the posterior digastric, and courses deep to the mylohyoid muscle to enter the tongue musculature. (Note: palatoglossus is the sole tongue muscle innervated by CN X.)",
+    "innervationTerritory": "All intrinsic tongue muscles and all extrinsic tongue muscles EXCEPT palatoglossus (genioglossus, hyoglossus, styloglossus).",
+    "clinical": "'Licks the Lesion': Because genioglossus protrudes the tongue forward and toward the midline, a unilateral CN XII lower motor neuron palsy causes the protruded tongue to DEVIATE TOWARD THE SIDE OF THE LESION (unopposed contralateral genioglossus), accompanied by ipsilateral tongue atrophy and fasciculations. Commonly injured during carotid endarterectomy or implicated in medial medullary syndrome (Dejerine syndrome: contralateral hemiparesis/proprioception loss + ipsilateral tongue deviation).",
+    "wiki": "https://en.wikipedia.org/wiki/Hypoglossal_nerve"
+  },
+  "cervical_plexus": {
+    "name": "Cervical Plexus (C1-C4)",
+    "latin": "Plexus cervicalis",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Anterior & Lateral Neck (Deep to SCM)",
+    "desc": "Somatic nerve plexus formed by the ventral rami of spinal nerves C1-C4 deep to the internal jugular vein and sternocleidomastoid muscle. Emits superficial sensory branches emerging at Erb's point (midpoint of posterior border of SCM): lesser occipital (C2), great auricular (C2-C3), transverse cervical (C2-C3), and supraclavicular nerves (C3-C4). Deep motor branches include the Ansa Cervicalis (C1-C3, supplying infrahyoid 'strap' muscles) and the Phrenic Nerve (C3-C5).",
+    "innervationTerritory": "Cutaneous sensation to posterior scalp, lower ear/parotid angle, anterior neck, and superior chest/shoulder; motor to infrahyoid strap muscles (sternohyoid, sternothyroid, omohyoid) and diaphragm (via phrenic).",
+    "clinical": "Cervical Plexus Block (Erb's Point): Local anesthetic injected at the posterior midpoint of the sternocleidomastoid anesthetizes the entire anterolateral neck for awake carotid endarterectomy, permitting real-time intraoperative neurologic monitoring. Great auricular nerve injury during parotidectomy causes numbness of the earlobe and mandibular angle. High C1-C4 spinal cord transection abolishes phrenic nerve drive and causes immediate respiratory arrest.",
+    "wiki": "https://en.wikipedia.org/wiki/Cervical_plexus"
+  },
+  "phrenic_nerve": {
+    "name": "Phrenic Nerve (C3-C5)",
+    "latin": "Nervus phrenicus",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Neck, Middle Mediastinum & Diaphragm",
+    "desc": "Vital mixed motor and sensory nerve derived from cervical roots C3, C4, and C5 ('C3, 4, 5 keeps the diaphragm alive!'). Descends obliquely across the anterior surface of the anterior scalene muscle, enters the thorax behind the subclavian vein, and travels vertically ANTERIOR to the pulmonary hila between the mediastinal pleura and fibrous pericardium (accompanying pericardiophrenic vessels) to innervate the ipsilateral hemidiaphragm.",
+    "innervationTerritory": "Sole motor supply to the diaphragm; sensory to central diaphragmatic pleura, mediastinal pleura, fibrous pericardium, and central diaphragmatic peritoneum.",
+    "clinical": "Diaphragmatic Paralysis & Referred Shoulder Pain: Unilateral phrenic injury (lung carcinoma invasion, cardiothoracic surgery cold injury, traumatic neck injury) produces an elevated ipsilateral hemidiaphragm on chest X-ray and paradoxical upward movement on 'sniff test' fluoroscopy. Irritation of the diaphragmatic peritoneum (gallbladder inflammation, hemoperitoneum/ruptured spleen, subphrenic abscess) triggers classic referred pain to the ipsilateral shoulder tip (C3-C5 supraclavicular dermatome).",
+    "wiki": "https://en.wikipedia.org/wiki/Phrenic_nerve"
+  },
+  "axillary_nerve": {
+    "name": "Axillary Nerve (C5-C6)",
+    "latin": "Nervus axillaris",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Axilla, Quadrangular Space & Surgical Neck of Humerus",
+    "desc": "Terminal branch of the posterior cord of the brachial plexus (C5-C6). Courses posteriorly through the Quadrangular Space (bounded by teres minor, teres major, long head of triceps, and surgical neck of humerus) alongside the Posterior Circumflex Humeral Artery. Wraps horizontally around the surgical neck of the humerus deep to the deltoid muscle, terminating as the superior lateral brachial cutaneous nerve.",
+    "innervationTerritory": "Motor to Deltoid and Teres Minor muscles; sensory to lateral shoulder skin ('regimental badge / sergeant's patch' area).",
+    "clinical": "Surgical Neck Fracture & Anterior Shoulder Dislocation: The axillary nerve is directly tethered around the surgical neck of the humerus, making it the most commonly injured nerve in anterior glenohumeral dislocation and proximal humeral surgical neck fractures. Presents with flattened shoulder contour (deltoid atrophy), inability to abduct the arm from 15 to 90 degrees (supraspinatus initiates 0-15 degrees), weakened external rotation (teres minor), and anesthesia over the lateral deltoid badge area.",
+    "wiki": "https://en.wikipedia.org/wiki/Axillary_nerve"
+  },
+  "musculocutaneous_nerve": {
+    "name": "Musculocutaneous Nerve (C5-C7)",
+    "latin": "Nervus musculocutaneus",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Anterior Compartment of Arm & Lateral Forearm",
+    "desc": "Terminal branch of the lateral cord of the brachial plexus (C5-C7). Pierces through the substance of the coracobrachialis muscle, descends obliquely between the biceps brachii and brachialis muscles in the anterior compartment of the arm, and emerges lateral to the distal biceps tendon at the elbow to continue into the forearm as the Lateral Cutaneous Nerve of the Forearm (lateral antebrachial cutaneous nerve).",
+    "innervationTerritory": "BBC anterior arm flexors (Biceps brachii, Brachialis, Coracobrachialis); sensory to lateral volar/dorsal forearm.",
+    "clinical": "Upper Trunk (Erb-Duchenne) & Coracobrachialis Injury: Isolated musculocutaneous palsy is rare (can occur with intense shoulder abduction/extension in bodybuilders or coracoid fracture/surgery), but it is routinely involved in Erb-Duchenne C5-C6 palsy. Produces markedly weakened elbow flexion (brachioradialis partially compensates via radial nerve), severely weakened forearm supination, absent biceps tendon reflex (C5-C6), and numbness along the lateral forearm.",
+    "wiki": "https://en.wikipedia.org/wiki/Musculocutaneous_nerve"
+  },
+  "intercostal_nerves": {
+    "name": "Intercostal & Subcostal Nerves (T1-T12)",
+    "latin": "Nervi intercostales et nervus subcostalis",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Thoracic Cage & Anterior Abdominal Wall",
+    "desc": "Ventral rami of thoracic spinal nerves T1-T11 (intercostal) and T12 (subcostal). Travel within the costal groove along the INFERIOR border of each rib between the internal and innermost intercostal muscles, positioned most inferiorly in the neurovascular bundle (superior-to-inferior: Vein, Artery, Nerve — 'V-A-N'). Lower nerves (T7-T11) continue past costal margins between internal oblique and transversus abdominis to supply the abdominal wall (T10 = umbilicus).",
+    "innervationTerritory": "Intercostal muscles, transversus thoracis, rectus abdominis, abdominal obliques, and transversus abdominis; segmental dermatomal skin (T4 = nipples, T10 = umbilicus) and parietal pleura/peritoneum.",
+    "clinical": "Thoracentesis & Chest Tube Safety Rule: ALWAYS insert needles and chest tubes IMMEDIATELY SUPERIOR to the rib border (never along the inferior margin) to avoid lacerating the V-A-N intercostal neurovascular bundle nestled in the subcostal groove. Herpes Zoster (Shingles) classically reactivates within a single thoracic dorsal root ganglion, erupting as a painful vesicular rash strictly respecting the midline in a band-like intercostal dermatome.",
+    "wiki": "https://en.wikipedia.org/wiki/Intercostal_nerves"
+  },
+  "lumbar_sacral_plexus": {
+    "name": "Lumbar & Sacral Plexuses (L1-S4)",
+    "latin": "Plexus lumbalis et plexus sacralis",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Posterior Abdominal Wall (Psoas) & Posterior Pelvis",
+    "desc": "Major somatic lower-limb nerve plexuses. Lumbar Plexus (L1-L4 ventral rami embedded within psoas major) forms Iliohypogastric, Ilioinguinal, Genitofemoral (cremaster reflex), Lateral Femoral Cutaneous (L2-L3), Femoral (L2-L4), and Obturator (L2-L4) nerves. Sacral Plexus (lumbosacral trunk L4-L5 + S1-S4 resting on anterior surface of piriformis) forms Superior/Inferior Gluteal, Posterior Femoral Cutaneous, Pudendal (S2-S4), and Sciatic (L4-S3) nerves.",
+    "innervationTerritory": "Complete motor and sensory innervation of the pelvis, perineum, gluteal region, thigh, leg, and foot.",
+    "clinical": "Gluteal Nerve Injuries & Trendelenburg Gait: Superior Gluteal Nerve (L4-S1) injury causes gluteus medius/minimus paralysis -> contralateral pelvic drop during single-leg stance (positive Trendelenburg sign). Inferior Gluteal Nerve (L5-S2) injury impairs gluteus maximus (difficulty rising from a chair or climbing stairs). Meralgia Paresthetica: entrapment of Lateral Femoral Cutaneous Nerve under the inguinal ligament causes burning lateral thigh pain. Pudendal nerve block ('S2, 3, 4 keeps the floor off the floor') provides obstetric perineal analgesia.",
+    "wiki": "https://en.wikipedia.org/wiki/Lumbosacral_plexus"
+  },
+  "obturator_nerve": {
+    "name": "Obturator Nerve (L2-L4)",
+    "latin": "Nervus obturatorius",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Pelvis, Obturator Canal & Medial Thigh",
+    "desc": "Medial terminal branch of the lumbar plexus arising from the anterior divisions of ventral rami L2, L3, and L4. Descends along the medial border of the psoas major, hugs the lateral pelvic wall, exits the pelvis through the Obturator Canal (with obturator artery and vein), and splits around adductor brevis into anterior and posterior branches supplying the medial adductor compartment of the thigh.",
+    "innervationTerritory": "Medial thigh adductors (gracilis, adductor longus, adductor brevis, adductor part of adductor magnus, obturator externus); small cutaneous patch over distal medial thigh.",
+    "clinical": "Pelvic Lymphadenectomy & Howship-Romberg Sign: Vulnerable during anterior/lateral pelvic wall surgery, radical hysterectomy, pelvic fracture, or prolonged lithotomy positioning, producing weakened thigh adduction (inability to cross legs) and medial thigh paresthesia. Obturator Hernia (classically in frail elderly multiparous women) compresses the nerve in the obturator canal, causing medial thigh/knee pain (Howship-Romberg sign) exacerbated by thigh extension, abduction, and internal rotation.",
+    "wiki": "https://en.wikipedia.org/wiki/Obturator_nerve"
+  },
+  "tibial_sural_nerves": {
+    "name": "Tibial & Sural Nerves",
+    "latin": "Nervus tibialis et nervus suralis",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Popliteal Fossa, Posterior Leg & Tarsal Tunnel",
+    "desc": "Tibial Nerve (L4-S3) is the larger medial terminal branch of the sciatic nerve. Traverses the midline of the popliteal fossa (superficial to popliteal vessels), descends deep to gastrocnemius and soleus in the posterior leg compartment, curves behind the medial malleolus through the Tarsal Tunnel (with posterior tibial vessels and flexor tendons), and divides into Medial and Lateral Plantar Nerves. Sural Nerve is a pure sensory nerve formed by branches of tibial and common fibular nerves descending beside the small saphenous vein behind the lateral malleolus.",
+    "innervationTerritory": "All posterior leg plantarflexors (gastrocnemius, soleus, plantaris, popliteus, tibialis posterior, FDL, FHL) and all intrinsic sole-of-foot muscles; sural supplies posterolateral leg and lateral foot edge.",
+    "clinical": "Tarsal Tunnel Syndrome & Inability to Tiptoe: Proximal tibial nerve lesion (popliteal fossa trauma, Baker cyst) causes loss of plantarflexion ('cannot stand on tiptoes'), weakened inversion, curled toes, absent Achilles reflex (S1-S2), and anesthesia of the sole. Entrapment beneath the flexor retinaculum at the medial malleolus (Tarsal Tunnel Syndrome) causes burning plantar pain and positive Tinel sign behind the medial malleolus. Sural nerve is commonly harvested as an autologous nerve graft or biopsied for peripheral neuropathy.",
+    "wiki": "https://en.wikipedia.org/wiki/Tibial_nerve"
+  },
+  "sympathetic_trunk": {
+    "name": "Sympathetic Trunk, Chain Ganglia & Splanchnic Nerves",
+    "latin": "Truncus sympathicus et nervi splanchnici",
+    "system": "Nervous System",
+    "type": "nerve",
+    "region": "Paravertebral Column (Base of Skull to Coccyx)",
+    "desc": "Paired longitudinal chains of paravertebral ganglia flanking the vertebral column from the cervical region (superior, middle, inferior/stellate ganglia) through T1-L2 (thoracolumbar sympathetic outflow) down to the ganglion impar at the coccyx. Linked to spinal nerves via white (T1-L2 myelinated preganglionic) and gray (unmyelinated postganglionic) rami communicantes. Thoracic Splanchnic Nerves (greater T5-T9, lesser T10-T11, least T12) carry preganglionic fibers to prevertebral abdominal ganglia (celiac, SMA, IMA, aorticorenal).",
+    "innervationTerritory": "Diffuse 'fight-or-flight' autonomic control: pupil dilation, bronchodilation, increased heart rate/contractility, vasoconstriction, sweat glands, piloerection, and inhibition of GI motility/secretions.",
+    "clinical": "Horner Syndrome: Disruption of the oculosympathetic pathway anywhere from hypothalamus to superior cervical ganglion (Pancoast apical lung tumor compressing stellate/T1 ganglion, carotid dissection, brainstem stroke) produces the classic ipsilateral triad: (1) Ptosis (superior tarsal/Müller muscle), (2) Miosis (unopposed pupillary constrictor), and (3) Anhidrosis (facial sweating loss if proximal to internal carotid). Celiac Plexus Block provides severe pain relief in unresectable pancreatic carcinoma.",
+    "wiki": "https://en.wikipedia.org/wiki/Sympathetic_trunk"
   }
 };
 
@@ -5136,11 +5576,12 @@ export function cleanMeshName(rawName) {
   let s = rawName.trim();
   // Strip outer parenthetical wraps like "(Abdominal part of...)"
   s = s.replace(/^\((.*)\)$/, '$1');
+  // Strip lateral markers with clone numbers e.g. _L.001, .R.002
+  s = s.replace(/[._][lrLR]\.\d+/g, '');
   // Strip Blender clone numbers .001, .002, .011, etc.
   s = s.replace(/\.\d+/g, '');
-  // Strip lateral markers .L, .R, _L, _R
-  s = s.replace(/[._][lrLR]/g, '');
-  s = s.replace(/[._][lrLR]\.\d+/g, '');
+  // Strip trailing/boundary lateral markers .L, .R, _L, _R
+  s = s.replace(/[._][lrLR](?=\b|$)/g, '');
   return s.trim();
 }
 
@@ -5157,60 +5598,176 @@ export function resolveMedicalStructure(meshData, options = { side: 'right' }) {
   const rawName = (typeof meshData === 'string' ? meshData : (meshData?.name || meshData?.atlasKey || '')).trim();
   const cleaned = cleanMeshName(rawName);
   const lower = cleaned.toLowerCase();
+  const latMatch = cleaned.match(/^(left|right|bilateral)\s+/i);
+  const latPrefix = latMatch ? (latMatch[1].charAt(0).toUpperCase() + latMatch[1].slice(1).toLowerCase() + ' ') : '';
+  const unlateralized = lower.replace(/^(left|right|bilateral)\s+/i, '');
   const meshType = (typeof meshData === 'object' && meshData?.type) ? meshData.type.toLowerCase() : '';
 
   // ─────────────────────────────────────────────────────────────
-  // 1. Check Vascular & Neural Database (Prioritized for vessels/nerves)
+  // 1. Check Vascular & Neural Database (Prioritized for vessels/nerves/CNS)
   // ─────────────────────────────────────────────────────────────
+  const isBrainStruct = /\b(brain|brainstem|encephalon|cerebrum|cerebral|cerebellum|cerebellar)\b/.test(lower) &&
+                        !/\b(artery|arteries|art|vein|veins|sinus|sinuses)\b/.test(lower);
+  const hasDuralSinus = /\b(dural|sagittal sinus|transverse sinus|sigmoid sinus|cavernous sinus|straight sinus|petrosal sinus|confluence of sinuses|venous sinus)\b/.test(lower);
+  const hasVeinWord = hasDuralSinus || /\b(vein|veins|venous|vena|venae|v\.|vv\.|smv|imv|azygos|hemiazygos|basilic|cephalic|median cubital|saphenous|jugular)\b/.test(lower);
+  const hasCranialNerveWord = /\b(cn|cranial nerve)\s*(?:xii|xi|ix|x|viii|vii|vi|iv|v|iii|ii|i)\b/.test(lower) ||
+                              /\b(olfactory|oculomotor|trigeminal|abducens|vestibulocochlear|glossopharyngeal|vagus|hypoglossal|recurrent laryngeal)\b/.test(lower) ||
+                              (/\boptic\b/.test(lower) && !/\b(canal|foramen|groove|chiasm bone)\b/.test(lower)) ||
+                              (/\btrochlear\b/.test(lower) && !/\b(notch|fossa|process|groove|spine)\b/.test(lower)) ||
+                              /\b(facial nerve|spinal accessory|accessory nerve|auditory nerve|cochlear nerve|vestibular nerve)\b/.test(lower);
+  const hasNerveWord = isBrainStruct || hasCranialNerveWord ||
+                       /\b(nerve|nerves|nervus|nervi|plexus|spinal cord|medulla spinalis|cauda equina|filum terminale|sympathetic|splanchnic|chain gangli|ganglion|ganglia|phrenic|sciatic|musculocutaneous|sural)\b/.test(lower);
+  const hasArteryWord = !hasVeinWord && !hasNerveWord && (
+                        /\b(art|artery|arteries|arterial|arteria|arteriae|a\.|aa\.|aorta|aortic|dorsalis pedis|palmar arch|plantar arch|circle of willis|celiac|brachiocephalic trunk|pulmonary trunk|coronary|lad|lcx|rca|lmca|aca|mca|pca|acom|pcom|basilar|profunda femoris|internal thoracic|internal mammary|sma|ima)\b/.test(lower) ||
+                        /\b(anterior tibial|posterior tibial|superficial temporal|common carotid|internal carotid|external carotid|carotid|subclavian|common iliac|internal iliac|external iliac)\b/.test(lower)
+                       );
   const isVascNeural = meshType === 'vessel' || meshType === 'nerve' ||
-                       lower.includes('nerve') || lower.includes('artery') || lower.includes('vein') ||
-                       lower.includes('aorta') || lower.includes('plexus') || lower.includes('cord') ||
-                       lower.includes('trunk') || lower.includes('sinus');
+                       isBrainStruct || hasVeinWord || hasNerveWord || hasArteryWord ||
+                       (meshType === 'organ' && isBrainStruct);
 
   let vascNeural = null;
-  if (isVascNeural || !meshType) {
-    vascNeural = _VASC_NEURAL_INDEX.get(lower) || _VASC_NEURAL_INDEX.get(lower.replace(/\s+/g, '_'));
+  let vascKey = null;
+  const pickVN = (key) => {
+    if (VASCULAR_NEURAL_DB[key]) {
+      vascKey = key;
+      vascNeural = VASCULAR_NEURAL_DB[key];
+    }
+  };
 
-    if (!vascNeural) {
-      if (lower.includes('aorta')) vascNeural = VASCULAR_NEURAL_DB.aorta;
-      else if (lower.includes('celiac')) vascNeural = VASCULAR_NEURAL_DB.celiac_trunk;
-      else if (lower.includes('mesenteric') && lower.includes('sup')) vascNeural = VASCULAR_NEURAL_DB.superior_mesenteric_artery;
-      else if (lower.includes('mesenteric') && lower.includes('inf')) vascNeural = VASCULAR_NEURAL_DB.inferior_mesenteric_artery;
-      else if (lower.includes('renal art')) vascNeural = VASCULAR_NEURAL_DB.renal_arteries;
-      else if (lower.includes('carotid')) vascNeural = VASCULAR_NEURAL_DB.carotid_arteries;
-      else if (lower.includes('subclavian art')) vascNeural = VASCULAR_NEURAL_DB.subclavian_artery;
-      else if (lower.includes('brachial art') || lower.includes('axillary art') || lower.includes('radial art') || lower.includes('ulnar art')) vascNeural = VASCULAR_NEURAL_DB.axillary_brachial_arteries;
-      else if (lower.includes('femoral art') || lower.includes('iliac art') || lower.includes('popliteal art')) vascNeural = VASCULAR_NEURAL_DB.iliac_femoral_arteries;
-      else if (lower.includes('tibial art') || lower.includes('fibular art') || lower.includes('peroneal art')) vascNeural = VASCULAR_NEURAL_DB.tibial_peroneal_arteries;
-      else if (lower.includes('vena cava') && lower.includes('sup')) vascNeural = VASCULAR_NEURAL_DB.vena_cava_superior;
-      else if (lower.includes('vena cava') && lower.includes('inf')) vascNeural = VASCULAR_NEURAL_DB.vena_cava_inferior;
-      else if (lower.includes('jugular')) vascNeural = VASCULAR_NEURAL_DB.jugular_veins;
-      else if (lower.includes('saphenous')) vascNeural = VASCULAR_NEURAL_DB.saphenous_veins;
-      else if (lower.includes('portal vein') || lower.includes('portal system')) vascNeural = VASCULAR_NEURAL_DB.portal_system;
-      else if (lower.includes('brain') || lower.includes('encephalon') || lower.includes('cerebr')) vascNeural = VASCULAR_NEURAL_DB.brain_cns;
-      else if (lower.includes('spinal cord') || lower.includes('medulla spinalis')) vascNeural = VASCULAR_NEURAL_DB.spinal_cord;
-      else if (lower.includes('sciatic')) vascNeural = VASCULAR_NEURAL_DB.sciatic_nerve;
-      else if (lower.includes('brachial plexus')) vascNeural = VASCULAR_NEURAL_DB.brachial_plexus;
-      else if (lower.includes('radial nerve')) vascNeural = VASCULAR_NEURAL_DB.radial_nerve;
-      else if (lower.includes('median nerve')) vascNeural = VASCULAR_NEURAL_DB.median_nerve;
-      else if (lower.includes('ulnar nerve')) vascNeural = VASCULAR_NEURAL_DB.ulnar_nerve;
-      else if (lower.includes('femoral nerve')) vascNeural = VASCULAR_NEURAL_DB.femoral_nerve;
-      else if (lower.includes('fibular nerve') || lower.includes('peroneal nerve')) vascNeural = VASCULAR_NEURAL_DB.common_fibular_nerve;
-      else if (lower.includes('vagus') || lower.includes('cranial nerve x')) vascNeural = VASCULAR_NEURAL_DB.vagus_nerve;
+  if (isVascNeural || !meshType) {
+    const exactMatch = _VASC_NEURAL_INDEX.get(lower) ||
+                       _VASC_NEURAL_INDEX.get(lower.replace(/\s+/g, '_')) ||
+                       _VASC_NEURAL_INDEX.get(unlateralized) ||
+                       _VASC_NEURAL_INDEX.get(unlateralized.replace(/\s+/g, '_'));
+    if (exactMatch) {
+      vascNeural = exactMatch;
+      for (const [k, v] of Object.entries(VASCULAR_NEURAL_DB)) {
+        if (v === exactMatch) { vascKey = k; break; }
+      }
     }
 
-    if (vascNeural && (meshType === 'vessel' || meshType === 'nerve' || isVascNeural)) {
-      return {
+    if (!vascNeural) {
+      // ── A. Cranial Nerves I–XII (longest Roman numerals first to prevent substring collisions!) ──
+      if (/\b(?:cn|cranial nerve)\s*xii\b/.test(lower) || lower.includes('hypoglossal')) pickVN('hypoglossal_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*xi\b/.test(lower) || lower.includes('spinal accessory') || lower.includes('accessory nerve')) pickVN('accessory_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*ix\b/.test(lower) || lower.includes('glossopharyngeal')) pickVN('glossopharyngeal_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*x\b/.test(lower) || lower.includes('vagus') || lower.includes('recurrent laryngeal')) pickVN('vagus_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*viii\b/.test(lower) || lower.includes('vestibulocochlear') || lower.includes('auditory nerve') || lower.includes('cochlear nerve') || lower.includes('vestibular nerve')) pickVN('vestibulocochlear_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*vii\b/.test(lower) || lower.includes('facial nerve') || (lower.includes('facial') && (hasNerveWord || meshType === 'nerve'))) pickVN('facial_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*vi\b/.test(lower) || lower.includes('abducens')) pickVN('abducens_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*iv\b/.test(lower) || (lower.includes('trochlear') && !/\b(notch|fossa|process|groove|spine)\b/.test(lower))) pickVN('trochlear_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*v\b/.test(lower) || lower.includes('trigeminal')) pickVN('trigeminal_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*iii\b/.test(lower) || lower.includes('oculomotor')) pickVN('oculomotor_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*ii\b/.test(lower) || (lower.includes('optic') && !/\b(canal|foramen)\b/.test(lower))) pickVN('optic_nerve');
+      else if (/\b(?:cn|cranial nerve)\s*i\b/.test(lower) || lower.includes('olfactory')) pickVN('olfactory_nerve');
+
+      // ── B. CNS, Spinal Roots, Autonomics & Plexuses ──
+      else if (lower.includes('cauda equina') || lower.includes('spinal nerve root') || lower.includes('nerve root') || lower.includes('filum terminale')) pickVN('cauda_equina');
+      else if (lower.includes('spinal cord') || lower.includes('medulla spinalis')) pickVN('spinal_cord');
+      else if (isBrainStruct) pickVN('brain_cns');
+      else if (lower.includes('sympathetic') || lower.includes('chain gangli') || lower.includes('splanchnic') || lower.includes('stellate gangli') || lower.includes('celiac gangli')) pickVN('sympathetic_trunk');
+      else if (lower.includes('phrenic')) pickVN('phrenic_nerve');
+      else if (lower.includes('cervical plexus')) pickVN('cervical_plexus');
+      else if (lower.includes('brachial plexus')) pickVN('brachial_plexus');
+      else if (lower.includes('lumbar plexus') || lower.includes('sacral plexus') || lower.includes('lumbosacral plexus')) pickVN('lumbar_sacral_plexus');
+
+      // ── C. Peripheral Nerves (explicitly before any vessel/muscle/bone matching) ──
+      else if (lower.includes('axillary') && (hasNerveWord || meshType === 'nerve')) pickVN('axillary_nerve');
+      else if (lower.includes('musculocutaneous')) pickVN('musculocutaneous_nerve');
+      else if (lower.includes('radial') && (hasNerveWord || meshType === 'nerve')) pickVN('radial_nerve');
+      else if (lower.includes('median') && !lower.includes('cubital') && (hasNerveWord || meshType === 'nerve')) pickVN('median_nerve');
+      else if (lower.includes('ulnar') && (hasNerveWord || meshType === 'nerve')) pickVN('ulnar_nerve');
+      else if ((lower.includes('intercostal') || lower.includes('subcostal')) && (hasNerveWord || meshType === 'nerve')) pickVN('intercostal_nerves');
+      else if (lower.includes('obturator') && (hasNerveWord || meshType === 'nerve')) pickVN('obturator_nerve');
+      else if (lower.includes('femoral') && (hasNerveWord || meshType === 'nerve')) pickVN('femoral_nerve');
+      else if (lower.includes('sciatic')) pickVN('sciatic_nerve');
+      else if ((lower.includes('fibular') || lower.includes('peroneal')) && (hasNerveWord || meshType === 'nerve')) pickVN('common_fibular_nerve');
+      else if ((lower.includes('tibial') || lower.includes('sural')) && (hasNerveWord || meshType === 'nerve')) pickVN('tibial_sural_nerves');
+
+      // ── D. Dural Venous Sinuses, Pulmonary, Portal & Systemic Veins ──
+      else if (hasDuralSinus) pickVN('dural_venous_sinuses');
+      else if (lower.includes('pulmonary') && hasVeinWord) pickVN('pulmonary_veins');
+      else if (lower.includes('vena cava') && lower.includes('sup')) pickVN('vena_cava_superior');
+      else if (lower.includes('vena cava') && lower.includes('inf')) pickVN('vena_cava_inferior');
+      else if (lower.includes('brachiocephalic') && hasVeinWord) pickVN('vena_cava_superior');
+      else if (lower.includes('azygos') || lower.includes('hemiazygos')) pickVN('azygos_hemiazygos_veins');
+      else if (lower.includes('jugular')) pickVN('jugular_veins');
+      else if (/\b(smv|imv)\b/.test(lower) ||
+               (hasVeinWord && (lower.includes('superior mesenteric') || lower.includes('inferior mesenteric') || lower.includes('splenic') || lower.includes('left gastric')))) pickVN('portal_tributaries');
+      else if (lower.includes('portal vein') || lower.includes('portal system') || lower.includes('hepatic portal') || lower.includes('portacaval')) pickVN('portal_system');
+      else if (hasVeinWord && (lower.includes('renal') || lower.includes('hepatic') || lower.includes('gonadal') || lower.includes('testicular') || lower.includes('ovarian'))) pickVN('renal_hepatic_gonadal_veins');
+      else if (lower.includes('basilic') || lower.includes('cephalic') || lower.includes('median cubital') ||
+               (hasVeinWord && (lower.includes('axillary') || lower.includes('brachial') || lower.includes('radial') || lower.includes('ulnar')))) pickVN('upper_limb_veins');
+      else if (lower.includes('saphenous')) pickVN('saphenous_veins');
+      else if (hasVeinWord && (lower.includes('iliac') || lower.includes('femoral') || lower.includes('popliteal'))) pickVN('iliac_femoral_popliteal_veins');
+
+      // ── E. Great Vessels, Coronary, Pulmonary & Head/Neck/Cerebral Arteries ──
+      else if (lower.includes('pulmonary') && (lower.includes('trunk') || hasArteryWord || meshType === 'vessel')) pickVN('pulmonary_trunk_arteries');
+      else if (/\b(lad|lcx|rca|lmca)\b/.test(lower) || (lower.includes('coronary') && !lower.includes('sinus'))) pickVN('coronary_arteries');
+      else if (lower.includes('brachiocephalic') || lower.includes('innominate')) pickVN('brachiocephalic_trunk');
+      else if (lower.includes('aorta') || lower.includes('aortic arch')) pickVN('aorta');
+      else if (lower.includes('circle of willis') || /\b(aca|mca|pca|acom|pcom)\b/.test(lower) ||
+               lower.includes('anterior communicating') || lower.includes('posterior communicating') ||
+               lower.includes('anterior cerebral') || lower.includes('middle cerebral') || lower.includes('posterior cerebral')) pickVN('circle_of_willis');
+      else if (lower.includes('basilar') || (lower.includes('vertebral') && (hasArteryWord || meshType === 'vessel'))) pickVN('vertebral_basilar_arteries');
+      else if (lower.includes('carotid')) pickVN('carotid_arteries');
+      else if (lower.includes('internal thoracic') || lower.includes('mammary')) pickVN('internal_thoracic_artery');
+      else if (lower.includes('superficial temporal') || lower.includes('temporal art') ||
+               (lower.includes('facial') && (hasArteryWord || meshType === 'vessel'))) pickVN('facial_temporal_arteries');
+      else if (lower.includes('subclavian') && (hasArteryWord || meshType === 'vessel')) pickVN('subclavian_artery');
+
+      // ── F. Visceral Abdominal Arteries ──
+      else if (lower.includes('celiac') || (hasArteryWord && (lower.includes('splenic') || lower.includes('hepatic') || lower.includes('left gastric') || lower.includes('gastroduodenal')))) pickVN('celiac_trunk');
+      else if (/\bsma\b/.test(lower) || (lower.includes('mesenteric') && lower.includes('sup'))) pickVN('superior_mesenteric_artery');
+      else if (/\bima\b/.test(lower) || (lower.includes('mesenteric') && lower.includes('inf'))) pickVN('inferior_mesenteric_artery');
+      else if (lower.includes('renal') && (hasArteryWord || meshType === 'vessel')) pickVN('renal_arteries');
+      else if ((lower.includes('gonadal') || lower.includes('testicular') || lower.includes('ovarian')) && (hasArteryWord || meshType === 'vessel')) pickVN('gonadal_arteries');
+
+      // ── G. Upper & Lower Limb Arteries (handles '&'-combined names cleanly!) ──
+      else if (lower.includes('palmar arch')) pickVN('palmar_arches');
+      else if ((hasArteryWord || meshType === 'vessel') &&
+               (lower.includes('brachial') || lower.includes('axillary') || lower.includes('radial') || lower.includes('ulnar'))) pickVN('axillary_brachial_arteries');
+      else if (lower.includes('profunda femoris') || lower.includes('deep femoral')) pickVN('profunda_femoris_artery');
+      else if ((hasArteryWord || meshType === 'vessel') && lower.includes('iliac') &&
+               !lower.includes('femoral') && !lower.includes('popliteal')) pickVN('common_iliac_arteries');
+      else if ((hasArteryWord || meshType === 'vessel') &&
+               (lower.includes('femoral') || lower.includes('iliac') || lower.includes('popliteal'))) pickVN('iliac_femoral_arteries');
+      else if (lower.includes('posterior tibial') || lower.includes('plantar arch') || lower.includes('plantar art') ||
+               ((hasArteryWord || meshType === 'vessel') && (lower.includes('fibular') || lower.includes('peroneal')))) pickVN('posterior_tibial_fibular_arteries');
+      else if (lower.includes('anterior tibial') || lower.includes('dorsalis pedis') ||
+               ((hasArteryWord || meshType === 'vessel') && lower.includes('tibial'))) pickVN('tibial_peroneal_arteries');
+    }
+
+    if (vascNeural && (meshType === 'vessel' || meshType === 'nerve' || isVascNeural || (isBrainStruct && meshType === 'organ'))) {
+      const midlineKeys = new Set([
+        'aorta', 'vena_cava_superior', 'vena_cava_inferior', 'portal_system',
+        'portal_tributaries', 'circle_of_willis', 'brachiocephalic_trunk',
+        'celiac_trunk', 'superior_mesenteric_artery', 'inferior_mesenteric_artery',
+        'brain_cns', 'spinal_cord', 'cauda_equina', 'dural_venous_sinuses'
+      ]);
+      const dbHasSide = /^(left|right|bilateral)\b/i.test(vascNeural.name);
+      const skipSide = dbHasSide || midlineKeys.has(vascKey) ||
+                       /^(anterior descending|circumflex|gastric)\b/.test(unlateralized);
+      const displayName = (latPrefix && !skipSide) ? `${latPrefix}${vascNeural.name}` : vascNeural.name;
+
+      const resolved = {
         type: vascNeural.type,
-        name: cleaned,
+        name: displayName,
         latin: vascNeural.latin,
         system: vascNeural.system,
         region: vascNeural.region,
         desc: vascNeural.desc,
-        flowDirection: vascNeural.flowDirection || vascNeural.innervationTerritory,
         clinical: vascNeural.clinical,
         wiki: vascNeural.wiki
       };
+      if (vascNeural.flowDirection) {
+        resolved.flowDirection = vascNeural.flowDirection;
+      }
+      if (vascNeural.innervationTerritory) {
+        resolved.innervationTerritory = vascNeural.innervationTerritory;
+        if (!resolved.flowDirection) resolved.flowDirection = vascNeural.innervationTerritory;
+      }
+      return resolved;
     }
   }
 
