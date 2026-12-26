@@ -22,6 +22,8 @@
  * ═══════════════════════════════════════════════════════════════════════════════
  */
 
+import { buildOrganicTube } from './geometry_smoother.js?v=3.0';
+
 export const NEUROVASCULAR_SUBLAYERS = [
   { id: 'arteries',  group: 'vascular', label: 'Systemic Arteries',    color: '#dc2626', defaultVisible: true },
   { id: 'pulmonary', group: 'vascular', label: 'Pulmonary Circuit',    color: '#4f46e5', defaultVisible: true },
@@ -88,98 +90,28 @@ const SPINE = {
 };
 
 /**
- * Generates a lightweight tapered variable-radius tubular BufferGeometry
- * using Frenet frames, preserving uv.x (0->1 along curve) for both the
+ * Generates a smooth, twist-free, capped variable-radius tubular BufferGeometry
+ * using centripetal Catmull-Rom + Bishop parallel-transport frames (via shared
+ * `geometry_smoother.js`), preserving uv.x (0->1 along curve) for both the
  * ArterialPulseEngine and Neural Action Potential shaders.
  */
-function buildTaperedTube(THREE, points, rStart, rEnd, tubularSegs = 16, radialSegs = 8, radiusFn = null) {
-  const vecs = points.map(p => (p.isVector3 ? p : new THREE.Vector3(p[0], p[1], p[2])));
-  const curve = new THREE.CatmullRomCurve3(vecs, false, 'catmullrom', 0.5);
-  const frames = curve.computeFrenetFrames(tubularSegs, false);
-
-  const ringCount = tubularSegs + 1;
-  const stride = radialSegs + 1;
-  const vertCount = ringCount * stride;
-
-  const positions = new Float32Array(vertCount * 3);
-  const normals = new Float32Array(vertCount * 3);
-  const uvs = new Float32Array(vertCount * 2);
-  const indices = new Uint32Array(tubularSegs * radialSegs * 6);
-
-  const P = new THREE.Vector3();
-  const N = new THREE.Vector3();
-  const B = new THREE.Vector3();
-  const v = new THREE.Vector3();
-  const nrm = new THREE.Vector3();
-
-  let vp = 0;
-  let uvp = 0;
-  for (let i = 0; i <= tubularSegs; i++) {
-    const t = i / tubularSegs;
-    curve.getPointAt(t, P);
-    N.copy(frames.normals[i]);
-    B.copy(frames.binormals[i]);
-
-    const r = radiusFn ? radiusFn(t) : rStart + (rEnd - rStart) * t;
-
-    for (let j = 0; j <= radialSegs; j++) {
-      const u = j / radialSegs;
-      const theta = u * Math.PI * 2;
-      const sin = Math.sin(theta);
-      const cos = -Math.cos(theta);
-
-      nrm.set(
-        cos * N.x + sin * B.x,
-        cos * N.y + sin * B.y,
-        cos * N.z + sin * B.z
-      ).normalize();
-
-      v.set(
-        P.x + r * nrm.x,
-        P.y + r * nrm.y,
-        P.z + r * nrm.z
-      );
-
-      positions[vp] = v.x;
-      positions[vp + 1] = v.y;
-      positions[vp + 2] = v.z;
-
-      normals[vp] = nrm.x;
-      normals[vp + 1] = nrm.y;
-      normals[vp + 2] = nrm.z;
-      vp += 3;
-
-      uvs[uvp] = t;
-      uvs[uvp + 1] = u;
-      uvp += 2;
-    }
-  }
-
-  let ip = 0;
-  for (let i = 0; i < tubularSegs; i++) {
-    for (let j = 0; j < radialSegs; j++) {
-      const a = stride * i + j;
-      const b = stride * (i + 1) + j;
-      const c = stride * (i + 1) + (j + 1);
-      const d = stride * i + (j + 1);
-
-      indices[ip++] = a;
-      indices[ip++] = b;
-      indices[ip++] = d;
-
-      indices[ip++] = b;
-      indices[ip++] = c;
-      indices[ip++] = d;
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(new THREE.BufferAttribute(indices, 1));
-  geo.computeBoundingSphere();
-  return geo;
+function buildTaperedTube(THREE, points, rStart, rEnd, tubularSegs = 16, radialSegs = 10, radiusFn = null) {
+  // Smooth organic tessellation upgrade: eliminates faceted stripes on major trunks & cranial nerves
+  const smoothRadial = Math.max(10, Math.min(20, radialSegs >= 10 ? radialSegs + 6 : radialSegs + 4));
+  const smoothTubular = Math.max(16, Math.round(tubularSegs * 1.4));
+  return buildOrganicTube(THREE, points, {
+    rStart,
+    rEnd,
+    tubularSegs: smoothTubular,
+    radialSegs: smoothRadial,
+    radiusFn,
+    capStart: true,
+    capEnd: true,
+    capRings: 3,
+    curveType: 'centripetal',
+    tension: 0.5,
+    recomputeNormals: !!radiusFn
+  });
 }
 
 /**
@@ -461,10 +393,20 @@ export function buildNeurovascularSystem({
     return mesh;
   }
 
+  // Track endpoints so we can fuse bifurcations/confluences with smooth spherical fillets
+  const junctionRecords = [];
+
   // Shorthand for tapered tubes
   function addTube(pts, rStart, rEnd, mat, meta, tubularSegs = 14, radialSegs = 8, radiusFn = null) {
     const geo = buildTaperedTube(THREE, pts, rStart, rEnd, tubularSegs, radialSegs, radiusFn);
     const mesh = new THREE.Mesh(geo, mat);
+    if (pts.length >= 2 && meta?.subLayer) {
+      const toArr = p => (p.isVector3 ? [p.x, p.y, p.z] : p);
+      const p0 = toArr(pts[0]);
+      const p1 = toArr(pts[pts.length - 1]);
+      junctionRecords.push({ pos: p0, r: radiusFn ? radiusFn(0) : rStart, mat, subLayer: meta.subLayer });
+      junctionRecords.push({ pos: p1, r: radiusFn ? radiusFn(1) : rEnd, mat, subLayer: meta.subLayer });
+    }
     return registerMesh(mesh, meta);
   }
 
@@ -480,8 +422,10 @@ export function buildNeurovascularSystem({
   const mirrorPts = (pts, s) => pts.map(([x, y, z]) => [x * s, y, z]);
   const [hx, hy, hz] = LANDMARKS.heart;
 
-  // Shared tiny ganglion sphere geometry for the Autonomic sympathetic chain
-  const ganglionGeo = new THREE.SphereGeometry(0.003, 6, 5);
+  // Shared smooth ganglion sphere geometry for the Autonomic sympathetic chain
+  const ganglionGeo = new THREE.SphereGeometry(0.003, 14, 12);
+  // Shared unit sphere for seamless vascular/neural junction fillets
+  const filletUnitGeo = new THREE.SphereGeometry(1, 14, 10);
 
   /* ═══════════════════════════════════════════════════════════════════════════
      1. SYSTEMIC ARTERIES (`subLayer: 'arteries'`, animated by ArterialPulseEngine)
@@ -901,12 +845,20 @@ export function buildNeurovascularSystem({
     12, 8
   );
 
-  // Superior Sagittal Sinus (midline dural venous sinus)
+  // Superior Sagittal Sinus (smooth midline dural venous sinus arch)
   addTube(
-    [[0, 1.652, 0.050], [0, 1.674, 0.014], [0, 1.676, -0.026], [0, 1.648, -0.048], [0, 1.608, -0.048]],
+    [
+      [0, 1.646, 0.052],
+      [0, 1.668, 0.032],
+      [0, 1.681, 0.004],
+      [0, 1.678, -0.025],
+      [0, 1.656, -0.046],
+      [0, 1.628, -0.052],
+      [0, 1.608, -0.048]
+    ],
     0.0022, 0.0036, V,
     { name: 'Superior Sagittal Sinus', subLayer: 'veins', region: 'Cranium', description: 'Midline dural venous sinus draining superior cerebral hemispheres to confluence of sinuses.' },
-    16, 8
+    22, 10
   );
 
   bothSides((s, label, sideName) => {
@@ -1418,6 +1370,57 @@ export function buildNeurovascularSystem({
     );
   });
 
+  // Smooth spherical bifurcation & confluence fillets (auto-clusters shared endpoints)
+  const filletClusters = new Map();
+  for (const rec of junctionRecords) {
+    const k = `${rec.subLayer}|${Math.round(rec.pos[0] * 250)},${Math.round(rec.pos[1] * 250)},${Math.round(rec.pos[2] * 250)}`;
+    let cl = filletClusters.get(k);
+    if (!cl) {
+      cl = { count: 0, sx: 0, sy: 0, sz: 0, maxR: 0, mat: rec.mat, subLayer: rec.subLayer };
+      filletClusters.set(k, cl);
+    }
+    cl.count++;
+    cl.sx += rec.pos[0];
+    cl.sy += rec.pos[1];
+    cl.sz += rec.pos[2];
+    if (rec.r > cl.maxR) cl.maxR = rec.r;
+  }
+
+  // Also explicitly fillet key mid-segment T-junctions (portal, IMV, aortic visceral roots, etc.)
+  const explicitFillets = [
+    { pos: [0.022, 1.148, 0.000], r: 0.0036, mat: materials.portal, subLayer: 'portal' },    // IMV -> Splenic
+    { pos: [-0.018, 1.164, 0.012], r: 0.0052, mat: materials.portal, subLayer: 'portal' },   // L Gastric -> Portal
+    { pos: [-0.006, 1.132, 0.006], r: 0.0058, mat: materials.portal, subLayer: 'portal' },   // Portal confluence
+    { pos: [0.002, 1.162, 0.000], r: 0.0040, mat: materials.artery, subLayer: 'arteries' },  // Celiac trifurcation
+    { pos: [-0.022, 1.218, -0.004], r: 0.0110, mat: materials.vein, subLayer: 'veins' },     // Hepatic -> IVC
+    { pos: [0, 1.608, -0.048], r: 0.0040, mat: materials.vein, subLayer: 'veins' }           // Confluence of sinuses
+  ];
+
+  const addFilletMesh = (x, y, z, r, mat, subLayer) => {
+    const f = new THREE.Mesh(filletUnitGeo, mat);
+    f.position.set(x, y, z);
+    // Slightly nested (0.96) inside the meeting hemispherical caps to eliminate coplanar z-fighting during pulse waves
+    f.scale.setScalar(r * 0.96);
+    f.castShadow = false;
+    f.receiveShadow = true;
+    f.userData = { isFillet: true, subLayer, originalMaterial: mat };
+    const parentLayer =
+      subLayer === 'arteries' || subLayer === 'pulmonary' || subLayer === 'veins' || subLayer === 'portal'
+        ? layers.vessels
+        : layers.nerves;
+    if (parentLayer) parentLayer.add(f);
+    subGroups[subLayer].push(f);
+  };
+
+  filletClusters.forEach(cl => {
+    if (cl.count >= 2 && cl.maxR > 0.0006) {
+      addFilletMesh(cl.sx / cl.count, cl.sy / cl.count, cl.sz / cl.count, cl.maxR, cl.mat, cl.subLayer);
+    }
+  });
+  for (const ef of explicitFillets) {
+    addFilletMesh(ef.pos[0], ef.pos[1], ef.pos[2], ef.r, ef.mat, ef.subLayer);
+  }
+
   // Visibility toggle helper
   function setSubLayerVisibility(subLayerId, visible) {
     const list = subGroups[subLayerId];
@@ -1427,15 +1430,16 @@ export function buildNeurovascularSystem({
     }
   }
 
-  // Stats summary
+  // Stats summary (counts anatomical structures, excluding visual junction fillets)
+  const countReal = (arr) => arr.reduce((acc, m) => acc + (m.userData?.isFillet ? 0 : 1), 0);
   const stats = {
-    arteries: subGroups.arteries.length,
-    pulmonary: subGroups.pulmonary.length,
-    veins: subGroups.veins.length,
-    portal: subGroups.portal.length,
-    cns: subGroups.cns.length,
-    pns: subGroups.pns.length,
-    autonomic: subGroups.autonomic.length,
+    arteries: countReal(subGroups.arteries),
+    pulmonary: countReal(subGroups.pulmonary),
+    veins: countReal(subGroups.veins),
+    portal: countReal(subGroups.portal),
+    cns: countReal(subGroups.cns),
+    pns: countReal(subGroups.pns),
+    autonomic: countReal(subGroups.autonomic),
     total: 0
   };
   stats.total =

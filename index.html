@@ -2077,18 +2077,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=2.9';
-import { CrossSectionEngine } from './cross_section_engine.js?v=2.9';
-import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=2.9';
-import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=2.9';
-import { buildNeurovascularSystem, NEUROVASCULAR_SUBLAYERS } from './neurovascular_system.js?v=2.9';
+import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=3.0';
+import { CrossSectionEngine } from './cross_section_engine.js?v=3.0';
+import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=3.0';
+import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=3.0';
+import { buildNeurovascularSystem, NEUROVASCULAR_SUBLAYERS } from './neurovascular_system.js?v=3.0';
+import { 
+  computeWeldedSmoothNormals, 
+  taubinSmoothGeometry, 
+  buildOrganicTube 
+} from './geometry_smoother.js?v=3.0';
 import { 
   resolveMedicalStructure, 
   BONE_ATLAS_DB, 
   VASCULAR_NEURAL_DB, 
   EXPANDED_MUSCLE_DB, 
   CARTILAGE_TENDON_DB 
-} from './comprehensive_medical_atlas_db.js?v=2.9';
+} from './comprehensive_medical_atlas_db.js?v=3.0';
 
 // Adaptive mobile & touch detection for optimal VRAM, FPS, and UX
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -2788,65 +2793,65 @@ function createBrainTexture() {
   const { c, ctx } = makeTexCanvas();
   const grad = ctx.createRadialGradient(512, 512, 100, 512, 512, 512);
   grad.addColorStop(0, '#ebc8c2');
-  grad.addColorStop(0.7, '#dfb4ad');
-  grad.addColorStop(1, '#c99a92');
+  grad.addColorStop(0.7, '#dfb6ae');
+  grad.addColorStop(1, '#cea099');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 1024);
 
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Deep primary sulcal crevices
-  ctx.strokeStyle = '#5a1914';
-  ctx.lineWidth = 18;
-  for (let i = 0; i < 64; i++) {
+  // Soft cortical sulcal valleys (warm rosy-plum shading, never dark sharpie lines!)
+  ctx.strokeStyle = 'rgba(138, 66, 62, 0.24)';
+  ctx.lineWidth = 26;
+  for (let i = 0; i < 42; i++) {
     ctx.beginPath();
-    let x = (i % 8) * 135 + (Math.sin(i * 1.7) * 30);
-    let y = Math.floor(i / 8) * 135 + 40;
+    let x = (i % 7) * 150 + (Math.sin(i * 1.9) * 32);
+    let y = Math.floor(i / 7) * 165 + 40;
     ctx.moveTo(x, y);
-    for (let step = 0; step < 6; step++) {
-      x += (Math.sin(i * 3 + step * 1.5) * 60);
-      y += 35 + Math.cos(i + step) * 20;
-      ctx.quadraticCurveTo(x + 25, y - 10, x, y);
+    for (let step = 0; step < 5; step++) {
+      x += Math.sin(i * 2.7 + step * 1.4) * 58;
+      y += 38 + Math.cos(i * 1.3 + step) * 22;
+      ctx.quadraticCurveTo(x + 20, y - 10, x, y);
     }
     ctx.stroke();
   }
 
-  // Secondary sulcal crevices
-  ctx.strokeStyle = '#3d0c09';
-  ctx.lineWidth = 9;
-  for (let i = 0; i < 64; i++) {
+  // Secondary gentle sulcal creases
+  ctx.strokeStyle = 'rgba(116, 48, 48, 0.28)';
+  ctx.lineWidth = 10;
+  for (let i = 0; i < 42; i++) {
     ctx.beginPath();
-    let x = (i % 8) * 135 + (Math.sin(i * 1.7) * 30);
-    let y = Math.floor(i / 8) * 135 + 40;
+    let x = (i % 7) * 150 + (Math.sin(i * 1.9) * 32);
+    let y = Math.floor(i / 7) * 165 + 40;
     ctx.moveTo(x, y);
-    for (let step = 0; step < 6; step++) {
-      x += (Math.sin(i * 3 + step * 1.5) * 60);
-      y += 35 + Math.cos(i + step) * 20;
-      ctx.quadraticCurveTo(x + 25, y - 10, x, y);
+    for (let step = 0; step < 5; step++) {
+      x += Math.sin(i * 2.7 + step * 1.4) * 58;
+      y += 38 + Math.cos(i * 1.3 + step) * 22;
+      ctx.quadraticCurveTo(x + 20, y - 10, x, y);
     }
     ctx.stroke();
   }
 
-  // Gyral crest highlights
-  ctx.fillStyle = 'rgba(255, 235, 230, 0.38)';
-  for (let i = 0; i < 450; i++) {
+  // Soft fleshy gyral crest highlights
+  ctx.fillStyle = 'rgba(255, 232, 224, 0.22)';
+  for (let i = 0; i < 320; i++) {
     const gx = Math.random() * 1024, gy = Math.random() * 1024;
     ctx.beginPath();
-    ctx.ellipse(gx, gy, 24 + Math.random() * 30, 12 + Math.random() * 16, Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.ellipse(gx, gy, 24 + Math.random() * 34, 12 + Math.random() * 18, Math.random() * Math.PI, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Pial micro-vessels (Circle of Willis branches)
-  ctx.strokeStyle = 'rgba(185, 22, 22, 0.48)';
-  ctx.lineWidth = 2.2;
-  for (let v = 0; v < 55; v++) {
+  // Delicate pial micro-vessels
+  ctx.strokeStyle = 'rgba(168, 34, 34, 0.30)';
+  ctx.lineWidth = 1.4;
+  for (let v = 0; v < 48; v++) {
     let vx = Math.random() * 1024, vy = Math.random() * 1024;
     ctx.beginPath();
     ctx.moveTo(vx, vy);
     for (let s = 0; s < 5; s++) {
-      vx += (Math.random() - 0.48) * 65;
-      vy += (Math.random() - 0.48) * 65;
+      vx += (Math.random() - 0.48) * 60;
+      vy += (Math.random() - 0.48) * 60;
       ctx.lineTo(vx, vy);
     }
     ctx.stroke();
@@ -2854,7 +2859,7 @@ function createBrainTexture() {
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return sharpenTexture(tex, 2, 2);
+  return sharpenTexture(tex, 1, 1);
 }
 
 function createBrainNormalMap() {
@@ -2862,18 +2867,19 @@ function createBrainNormalMap() {
   ctx.fillStyle = 'rgb(128, 128, 255)';
   ctx.fillRect(0, 0, 1024, 1024);
 
-  for (let i = 0; i < 64; i++) {
-    let x = (i % 8) * 135 + (Math.sin(i * 1.7) * 30);
-    let y = Math.floor(i / 8) * 135 + 40;
-    for (let step = 0; step < 6; step++) {
-      const nx = x + (Math.sin(i * 3 + step * 1.5) * 60);
-      const ny = y + 35 + Math.cos(i + step) * 20;
+  // Subtle organic cortical normal variation (complements real 3D sculpted gyri!)
+  for (let i = 0; i < 36; i++) {
+    let x = (i % 6) * 175 + (Math.sin(i * 1.7) * 32);
+    let y = Math.floor(i / 6) * 175 + 40;
+    for (let step = 0; step < 5; step++) {
+      const nx = x + (Math.sin(i * 2.9 + step * 1.5) * 55);
+      const ny = y + 36 + Math.cos(i + step) * 20;
       const grad = ctx.createLinearGradient(x - 20, y, x + 20, y);
-      grad.addColorStop(0, 'rgb(80, 128, 240)');
-      grad.addColorStop(0.5, 'rgb(128, 80, 220)');
-      grad.addColorStop(1, 'rgb(180, 128, 240)');
+      grad.addColorStop(0, 'rgb(108, 128, 248)');
+      grad.addColorStop(0.5, 'rgb(128, 108, 242)');
+      grad.addColorStop(1, 'rgb(148, 128, 248)');
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 20;
+      ctx.lineWidth = 22;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(nx, ny);
@@ -2882,60 +2888,76 @@ function createBrainNormalMap() {
     }
   }
   const tex = new THREE.CanvasTexture(c);
-  return sharpenTexture(tex, 2, 2);
+  return sharpenTexture(tex, 1, 1);
 }
 
-// 7. Large Intestine Colonic Haustra Texture
+// 7. Large Intestine Colonic Serosa Texture (aligned with 3D haustra & 3 taeniae along uv.x)
 function createColonTexture() {
   const { c, ctx } = makeTexCanvas();
-  ctx.fillStyle = '#9e4d3b';
-  ctx.fillRect(0, 0, 1024, 1024);
+  const S = c.width;
+  ctx.fillStyle = '#a85746';
+  ctx.fillRect(0, 0, S, S);
 
-  // Colonic haustral grooves
-  ctx.fillStyle = 'rgba(60, 15, 10, 0.45)';
-  for (let y = 0; y < 1024; y += 48) {
-    ctx.fillRect(0, y, 1024, 14);
+  // Subtle organic mottling
+  for (let i = 0; i < 240; i++) {
+    const mx = Math.random() * S, my = Math.random() * S;
+    const mr = (18 + Math.random() * 44) * (S / 1024);
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(186, 108, 92, 0.14)' : 'rgba(122, 52, 42, 0.14)';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
   }
-  // Longitudinal Taenia Coli ivory ribbon
-  ctx.fillStyle = 'rgba(245, 235, 220, 0.58)';
-  ctx.fillRect(470, 0, 85, 1024);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
-  ctx.fillRect(495, 0, 35, 1024);
 
-  // Subserosal capillary networks
-  ctx.strokeStyle = 'rgba(165, 25, 20, 0.42)';
-  ctx.lineWidth = 1.6;
-  for (let i = 0; i < 40; i++) {
-    let vx = Math.random() * 1024, vy = Math.random() * 1024;
+  // Three soft pale-ivory longitudinal Taeniae Coli ribbons along uv.x (matched to 3D theta grooves)
+  for (const frac of [0.0, 0.333, 0.667]) {
+    const ty = frac * S;
+    const grad = ctx.createLinearGradient(0, ty - S * 0.032, 0, ty + S * 0.032);
+    grad.addColorStop(0, 'rgba(242, 222, 212, 0)');
+    grad.addColorStop(0.5, 'rgba(242, 222, 212, 0.34)');
+    grad.addColorStop(1, 'rgba(242, 222, 212, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, ty - S * 0.032, S, S * 0.064);
+  }
+
+  // Delicate branching subserosal capillaries
+  ctx.strokeStyle = 'rgba(140, 26, 22, 0.28)';
+  ctx.lineWidth = Math.max(0.9, 1.3 * (S / 1024));
+  for (let i = 0; i < 48; i++) {
+    let vx = Math.random() * S, vy = Math.random() * S;
     ctx.beginPath();
     ctx.moveTo(vx, vy);
-    for (let s = 0; s < 5; s++) {
-      vx += (Math.random() - 0.5) * 55;
-      vy += (Math.random() - 0.2) * 45;
+    for (let s = 0; s < 6; s++) {
+      vx += (Math.random() - 0.5) * 48 * (S / 1024);
+      vy += (Math.random() - 0.5) * 42 * (S / 1024);
       ctx.lineTo(vx, vy);
     }
     ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return sharpenTexture(tex, 1, 4);
+  return sharpenTexture(tex, 1, 1);
 }
 
 function createColonNormalMap() {
   const { c, ctx } = makeTexCanvas();
+  const S = c.width;
   ctx.fillStyle = 'rgb(128, 128, 255)';
-  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.fillRect(0, 0, S, S);
 
-  for (let y = 0; y < 1024; y += 48) {
-    const grad = ctx.createLinearGradient(0, y, 0, y + 48);
-    grad.addColorStop(0, 'rgb(128, 70, 240)');
-    grad.addColorStop(0.5, 'rgb(128, 128, 255)');
-    grad.addColorStop(1, 'rgb(128, 190, 240)');
+  // Soft organic serosal dimpling (no harsh barcode stripes)
+  for (let i = 0; i < 280; i++) {
+    const x = Math.random() * S, y = Math.random() * S;
+    const r = (10 + Math.random() * 24) * (S / 1024);
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, Math.random() > 0.5 ? 'rgba(140, 134, 255, 0.22)' : 'rgba(116, 122, 248, 0.22)');
+    grad.addColorStop(1, 'rgba(128, 128, 255, 0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, y, 1024, 48);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
   }
   const tex = new THREE.CanvasTexture(c);
-  return sharpenTexture(tex, 1, 4);
+  return sharpenTexture(tex, 1, 1);
 }
 
 // 8. Pancreatic Glandular Cobblestone Lobules Texture
@@ -3176,12 +3198,12 @@ const mats = {
     normalMap: normMuscle,
     normalScale: new THREE.Vector2(0.18, 0.18),
     color: 0xffffff,
-    roughness: 0.46,
+    roughness: 0.42,
     metalness: 0.0,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.32,
-    sheen: 0.45,
-    sheenColor: 0xd94444,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.28,
+    sheen: 0.52,
+    sheenColor: 0xe04f4f,
     side: THREE.DoubleSide
   }),
   // 2. Deep Postural / Type I Slow-Twitch Muscles (Deep Oxblood / Mahogany Burgundy)
@@ -3190,12 +3212,12 @@ const mats = {
     normalMap: normMuscle,
     normalScale: new THREE.Vector2(0.20, 0.20),
     color: 0xffffff,
-    roughness: 0.42,
+    roughness: 0.38,
     metalness: 0.0,
-    clearcoat: 0.30,
-    clearcoatRoughness: 0.30,
-    sheen: 0.40,
-    sheenColor: 0x991b1b,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.26,
+    sheen: 0.46,
+    sheenColor: 0xa82424,
     side: THREE.DoubleSide
   }),
   // 3. Fascial / Mimetic & Flat Sheet Muscles (Warm Rose-Crimson / Salmon-Red)
@@ -3204,12 +3226,12 @@ const mats = {
     normalMap: normMuscle,
     normalScale: new THREE.Vector2(0.16, 0.16),
     color: 0xffffff,
-    roughness: 0.48,
+    roughness: 0.44,
     metalness: 0.0,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.35,
-    sheen: 0.42,
-    sheenColor: 0xe05555,
+    clearcoat: 0.30,
+    clearcoatRoughness: 0.30,
+    sheen: 0.48,
+    sheenColor: 0xe56060,
     side: THREE.DoubleSide
   }),
   // 4. Tendons, Aponeuroses, Tendon Sheaths & Bursae (Pearly Glistening Pinkish-Ivory Collagen)
@@ -3325,18 +3347,40 @@ function loadBodyModel() {
     });
 
     console.log(`Unpacked ${rawMeshes.length} meshes from body.glb.`);
+    const smoothedBodyGeos = new Set();
+    const taubinIters = isMobileDevice ? 1 : 2;
+    const tSmooth0 = performance.now();
 
     rawMeshes.forEach(child => {
-      if (!child.geometry.attributes.normal) child.geometry.computeVertexNormals();
-      child.castShadow = true;
-      child.receiveShadow = true;
-
       const extras = child.userData || {};
       const nodeName = child.name || '';
       const fullName = (extras.name || nodeName).trim();
       
       // Strict Bone Classification
       const isBone = (extras.type === 'bone');
+
+      // Repair split-vertex flat/faceted triangle soup & smooth organic silhouettes
+      if (child.geometry && !smoothedBodyGeos.has(child.geometry.uuid)) {
+        smoothedBodyGeos.add(child.geometry.uuid);
+        const vCount = child.geometry.attributes?.position?.count || 0;
+        if (isBone) {
+          // Preserve crisp osteological crests/articular borders while rounding diaphyses
+          computeWeldedSmoothNormals(child.geometry, { precision: 1e4, creaseDeg: 72 });
+        } else if (vCount > 0 && vCount <= 18000) {
+          // Volume-preserving Taubin fairing + welded smooth normals (eliminates origami facets!)
+          taubinSmoothGeometry(child.geometry, {
+            iterations: taubinIters,
+            lambda: 0.42,
+            mu: -0.45,
+            precision: 1e4,
+            creaseDeg: 180
+          });
+        } else {
+          computeWeldedSmoothNormals(child.geometry, { precision: 1e4, creaseDeg: 180 });
+        }
+      }
+      child.castShadow = true;
+      child.receiveShadow = true;
 
       // Layer Stratification for Floating Dissection:
       // Layer 3 = Superficial (floats farthest out into the air)
@@ -3409,7 +3453,7 @@ function loadBodyModel() {
       }
     });
 
-    console.log(`Loaded complete anatomy: ${allBoneMeshes.length} bones, ${allMuscleMeshes.length} muscles.`);
+    console.log(`Loaded complete anatomy: ${allBoneMeshes.length} bones, ${allMuscleMeshes.length} muscles (smooth pass: ${Math.round(performance.now() - tSmooth0)}ms).`);
     loadBar.style.width = '100%';
     
     // Instantly reveal the full 3D interactive human body!
@@ -3508,9 +3552,17 @@ function loadOrganModels() {
       wrapper.position.copy(cfg.targetPos);
 
       // Upgrade organ materials to photorealistic Physical Shaders PRESERVING ALL 2K/4K EMBEDDED TEXTURES & NORMAL MAPS!
+      const smoothedOrganGeos = new Set();
       rawModel.traverse(child => {
         if (child.isMesh) {
-          child.geometry.computeVertexNormals();
+          if (child.geometry && !smoothedOrganGeos.has(child.geometry.uuid)) {
+            smoothedOrganGeos.add(child.geometry.uuid);
+            const vCount = child.geometry.attributes?.position?.count || 0;
+            // Preserve smooth baked normals & weld UV seams (avoid destructive blind computeVertexNormals!)
+            if (!child.geometry.attributes.normal || (!isMobileDevice && vCount <= 90000)) {
+              computeWeldedSmoothNormals(child.geometry, { precision: 1e4, creaseDeg: 180 });
+            }
+          }
           child.castShadow = true;
           child.receiveShadow = true;
 
@@ -3635,94 +3687,170 @@ function loadOrganModels() {
 /* ──────────────────────────────────────────────────────────────
    8. SCULPT COMPLETE VISCERAL ORGANS WITH HIGH-DEFINITION DETAIL
    ────────────────────────────────────────────────────────────── */
+function smoothstepRange(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 function buildSculptedVisceralOrgans() {
-  // 1. BRAIN & CEREBELLUM (inside neurocranium, Y = 1.55 to 1.72)
+  // 1. BRAIN, CEREBELLUM & CONTINUOUS LOFTED BRAINSTEM (inside neurocranium, Y = 1.54 to 1.72)
   const brainGrp = new THREE.Group();
   const brainMat = new THREE.MeshPhysicalMaterial({
     map: texBrain,
     normalMap: normBrain,
-    normalScale: new THREE.Vector2(0.95, 0.95),
+    normalScale: new THREE.Vector2(0.85, 0.85),
     color: 0xffffff,
-    roughness: 0.35,
-    clearcoat: 0.85,           // Moist pia-arachnoid membrane sheen
+    roughness: 0.34,
+    clearcoat: 0.82,           // Moist pia-arachnoid membrane sheen
     clearcoatRoughness: 0.16,
-    sheen: 0.35,
+    sheen: 0.40,
     sheenColor: 0xffb5b5
   });
 
-  // Sculpt Left and Right Cerebral Hemispheres with genuine 3D gyral convolutions & lobes
+  // Sculpt Left and Right Cerebral Hemispheres with smooth organic domain-warped gyri/sulci
+  const brainSegW = isMobileDevice ? 52 : 72;
+  const brainSegH = isMobileDevice ? 40 : 56;
   [-1, 1].forEach(side => {
-    const hemiGeo = new THREE.SphereGeometry(0.046, 64, 48);
-    hemiGeo.scale(0.74, 0.96, 1.34);
-    
-    // Displace vertices to sculpt 3D cerebral gyri, sulci, and lobes
+    const hemiGeo = new THREE.SphereGeometry(0.045, brainSegW, brainSegH);
+    hemiGeo.scale(0.76, 0.94, 1.32);
+
     const p = hemiGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i);
       let y = p.getY(i);
       let z = p.getZ(i);
+      const sx = side * x;
 
-      // Deep medial longitudinal fissure flattening
-      if (side * x < 0.005) {
-        x = side * Math.max(0.003, side * x * 0.4);
+      // Tightly approximate falx cerebri medial fissure (soft rounded curve, NO giant flat gap!)
+      const fissureMask = 1.0 - smoothstepRange(-0.022, -0.002, sx);
+      if (fissureMask > 0) {
+        const targetSx = -0.0170 + Math.max(0, sx + 0.0170) * 0.45;
+        x = side * (sx * (1 - fissureMask) + targetSx * fissureMask);
       }
 
-      // Temporal lobe anterior-inferior projection
-      if (y < 0 && z > -0.015 && side * x > 0.015) {
-        y -= 0.006 * (1.0 + Math.sin(z * 40));
-        z += 0.004;
-      }
+      // Smooth frontal tapering & gentle occipital rounding
+      const antMask = smoothstepRange(0.015, 0.062, z);
+      x *= (1.0 - 0.16 * antMask);
+      y *= (1.0 - 0.08 * antMask);
 
-      // Harmonic gyral fold waves
-      const gyri = 0.0024 * Math.sin(x * 65) * Math.cos(y * 55 + z * 35)
-                 + 0.0016 * Math.sin(z * 70) * Math.cos(x * 60);
-      
-      p.setXYZ(i, x + gyri * 0.6, y + gyri * 0.8, z + gyri * 0.7);
+      // Temporal lobe smooth anterior-inferior bulge (lateral & inferior)
+      const tempMask =
+        smoothstepRange(0.005, -0.025, y) *
+        smoothstepRange(-0.025, 0.018, z) *
+        smoothstepRange(0.048, 0.018, z) *
+        smoothstepRange(0.008, 0.028, sx);
+      y -= 0.0075 * tempMask;
+      x += side * 0.0038 * tempMask;
+
+      // Subtle Sylvian (lateral) fissure indentation
+      const sylvianDist = Math.abs((y + 0.004) - (z - 0.005) * -0.28);
+      const sylvianMask =
+        (1.0 - smoothstepRange(0.002, 0.011, sylvianDist)) *
+        smoothstepRange(-0.010, 0.028, z) *
+        smoothstepRange(0.012, 0.032, sx);
+
+      // Domain-warped organic multi-octave cortical gyri (rounded ridges, pinched sulci)
+      const wx = x * 52 + 0.55 * Math.sin(z * 48 + y * 36);
+      const wy = y * 50 + 0.55 * Math.cos(x * 54 - z * 42);
+      const wz = z * 46 + 0.55 * Math.sin(y * 52 + x * 44);
+      const ridge1 = 1.0 - Math.abs(Math.sin(wx + 0.7 * Math.cos(wy)) * Math.cos(wz + 0.6 * Math.sin(wx)));
+      const ridge2 = 1.0 - Math.abs(Math.sin(wz * 1.45 - wy * 1.2) * Math.cos(wx * 1.35 + wz * 0.9));
+      const gyriDepth = (0.0024 * Math.pow(ridge1, 1.3) + 0.0011 * Math.pow(ridge2, 1.4)) * (1.0 - 0.65 * fissureMask);
+      const totalDisp = gyriDepth - 0.0038 * sylvianMask;
+
+      const rLen = Math.hypot(x, y, z) || 1;
+      p.setXYZ(i, x + (x / rLen) * totalDisp, y + (y / rLen) * totalDisp, z + (z / rLen) * totalDisp);
     }
-    hemiGeo.computeVertexNormals();
+    computeWeldedSmoothNormals(hemiGeo, { precision: 1e5, creaseDeg: 180 });
 
     const hemi = new THREE.Mesh(hemiGeo, brainMat);
-    hemi.position.set(side * 0.026, 1.635, -0.012);
+    hemi.position.set(side * 0.0185, 1.635, -0.012);
     hemi.castShadow = true;
     hemi.receiveShadow = true;
     brainGrp.add(hemi);
 
-    // Cerebellar hemisphere with horizontal folia grooves
-    const cerebGeo = new THREE.SphereGeometry(0.023, 48, 36);
-    cerebGeo.scale(0.92, 0.78, 0.88);
+    // Cerebellar hemisphere with smooth fine horizontal folia grooves
+    const cerebGeo = new THREE.SphereGeometry(0.0225, isMobileDevice ? 36 : 52, isMobileDevice ? 28 : 40);
+    cerebGeo.scale(0.94, 0.76, 0.88);
     const cp = cerebGeo.attributes.position;
     for (let i = 0; i < cp.count; i++) {
-      let cy = cp.getY(i);
-      let folia = 0.0012 * Math.sin(cy * 180);
-      cp.setY(i, cy + folia);
+      const cx = cp.getX(i), cy = cp.getY(i), cz = cp.getZ(i);
+      const rLen = Math.hypot(cx, cy, cz) || 1;
+      const folia = 0.00085 * Math.sin(cy * 260 + 0.35 * Math.cos(cx * 90));
+      const disp = folia * (0.4 + 0.6 * smoothstepRange(0.002, 0.016, Math.abs(cx)));
+      cp.setXYZ(i, cx + (cx / rLen) * disp, cy + (cy / rLen) * disp, cz + (cz / rLen) * disp);
     }
-    cerebGeo.computeVertexNormals();
+    computeWeldedSmoothNormals(cerebGeo, { precision: 1e5, creaseDeg: 180 });
     const cerebMat = new THREE.MeshPhysicalMaterial({
       color: 0xd9b3b8,
-      roughness: 0.38,
-      clearcoat: 0.75,
-      clearcoatRoughness: 0.18
+      roughness: 0.36,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.17,
+      sheen: 0.35,
+      sheenColor: 0xf4c7ce
     });
     const cereb = new THREE.Mesh(cerebGeo, cerebMat);
-    cereb.position.set(side * 0.021, 1.580, -0.048);
+    cereb.position.set(side * 0.0205, 1.580, -0.047);
     cereb.castShadow = true;
     brainGrp.add(cereb);
   });
 
-  // Sculpted Brainstem: Midbrain, Pons bulge, and Medulla Oblongata
-  const stemGrp = new THREE.Group();
-  const stemMat = new THREE.MeshPhysicalMaterial({ color: 0xe8c7c0, roughness: 0.32, clearcoat: 0.75, clearcoatRoughness: 0.16 });
-  const stemTubeGeo = new THREE.CylinderGeometry(0.009, 0.007, 0.048, 20);
-  const stemTube = new THREE.Mesh(stemTubeGeo, stemMat);
-  stemTube.position.set(0, 1.562, -0.026);
-  stemGrp.add(stemTube);
+  // Central Cerebellar Vermis blending both cerebellar hemispheres smoothly
+  const vermisMat = new THREE.MeshPhysicalMaterial({ color: 0xd4aab0, roughness: 0.37, clearcoat: 0.76, clearcoatRoughness: 0.18 });
+  const vermisGeo = buildOrganicTube(THREE, [
+    [0, 1.594, -0.042],
+    [0, 1.585, -0.056],
+    [0, 1.572, -0.053],
+    [0, 1.566, -0.040]
+  ], { rStart: 0.0065, rEnd: 0.006, radialSegs: 14, tubularSegs: 18, capStart: true, capEnd: true, modulateFn: (u) => 1 + 0.06 * Math.sin(u * Math.PI * 16), recomputeNormals: true });
+  brainGrp.add(new THREE.Mesh(vermisGeo, vermisMat));
 
-  const ponsGeo = new THREE.SphereGeometry(0.011, 20, 16);
-  ponsGeo.scale(1.2, 0.9, 0.85);
-  const pons = new THREE.Mesh(ponsGeo, stemMat);
-  pons.position.set(0, 1.572, -0.019);
-  stemGrp.add(pons);
-  brainGrp.add(stemGrp);
+  // Corpus Callosum smooth arch bridging seamlessly inside both hemispheres
+  const ccMat = new THREE.MeshPhysicalMaterial({ color: 0xefd8cf, roughness: 0.33, clearcoat: 0.72, clearcoatRoughness: 0.18 });
+  const ccGeo = buildOrganicTube(THREE, [
+    [0, 1.618, 0.016],
+    [0, 1.630, 0.004],
+    [0, 1.631, -0.014],
+    [0, 1.620, -0.029]
+  ], {
+    rStart: 0.0055, rEnd: 0.0062, radialSegs: 14, tubularSegs: 22,
+    radiusFn: (t) => 0.0062 - 0.0014 * Math.sin(t * Math.PI),
+    capStart: true, capEnd: true, recomputeNormals: true
+  });
+  const ccMesh = new THREE.Mesh(ccGeo, ccMat);
+  ccMesh.scale.set(3.2, 1.0, 1.0);
+  brainGrp.add(ccMesh);
+
+  // Continuous Organic Sculpted Brainstem: Midbrain -> bulging anterior Pons -> Medulla -> C1
+  const stemMat = new THREE.MeshPhysicalMaterial({ color: 0xe8c7c0, roughness: 0.31, clearcoat: 0.78, clearcoatRoughness: 0.15, sheen: 0.3, sheenColor: 0xffd5cc });
+  const stemGeo = buildOrganicTube(THREE, [
+    [0, 1.602, -0.015],
+    [0, 1.584, -0.019],
+    [0, 1.569, -0.023],
+    [0, 1.554, -0.025],
+    [0, 1.538, -0.025]
+  ], {
+    radialSegs: 20,
+    tubularSegs: 32,
+    capStart: true,
+    capEnd: true,
+    radiusFn: (t) => {
+      // Midbrain wider -> smooth anterior pontine bulge around t=0.35 -> tapered medulla
+      const base = 0.0096 * (1 - t) + 0.0062 * t;
+      const pons = 0.0048 * Math.exp(-Math.pow((t - 0.34) / 0.17, 2));
+      const medulla = 0.0016 * Math.exp(-Math.pow((t - 0.72) / 0.14, 2));
+      return base + pons + medulla;
+    },
+    modulateFn: (u, theta) => {
+      // Bulge pons gently anteriorly (+Z) so brainstem reads anatomically in profile
+      const ponsMask = Math.exp(-Math.pow((u - 0.34) / 0.17, 2));
+      return 1.0 + 0.18 * ponsMask * Math.max(0, Math.sin(theta));
+    },
+    recomputeNormals: true
+  });
+  const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+  stemMesh.castShadow = true;
+  brainGrp.add(stemMesh);
 
   brainGrp.traverse(c => {
     if (c.isMesh) {
@@ -3734,35 +3862,38 @@ function buildSculptedVisceralOrgans() {
   layers.organs.add(brainGrp);
   searchableItems.push({ name: 'Brain (Encephalon)', system: 'Central Nervous System', type: 'organ', mesh: brainGrp, atlasKey: 'brain' });
 
-  // 2. SPLEEN (Left hypochondrium with splenic notches, concave visceral hilum)
-  const spleenGeo = new THREE.SphereGeometry(0.032, 36, 28);
-  spleenGeo.scale(0.62, 1.28, 0.82);
+  // 2. SPLEEN (Smooth curved wedge with Gaussian concave hilum & soft anterior crenations)
+  const spleenGeo = new THREE.SphereGeometry(0.032, 44, 34);
+  spleenGeo.scale(0.62, 1.30, 0.84);
   const spos = spleenGeo.attributes.position;
   for (let i = 0; i < spos.count; i++) {
     let x = spos.getX(i);
     let y = spos.getY(i);
     let z = spos.getZ(i);
 
-    // Concave visceral surface on medial side
-    if (x < 0) {
-      x *= 0.65;
-      if (Math.abs(y) < 0.02) x -= 0.004; // Hilum groove
-    }
-    // Anterior crenated border notches
-    if (z > 0.01 && y > 0 && y < 0.025) {
-      z -= 0.0035 * Math.pow(Math.sin(y * 220), 2);
-    }
+    // Smooth concave visceral surface (zero hard step crease!)
+    const medMask = smoothstepRange(0.004, -0.016, x);
+    const hilumPocket = Math.exp(-Math.pow(y / 0.016, 2) - Math.pow(z / 0.012, 2));
+    x -= 0.0065 * medMask * (0.45 + 0.55 * hilumPocket);
+
+    // Gentle organic convexity on diaphragmatic surface & curved ends
+    z += 0.004 * Math.sin((y / 0.045) * Math.PI * 0.5);
+
+    // Soft rounded splenic notches along anterior-superior border
+    const notchMask = smoothstepRange(0.006, 0.022, z) * smoothstepRange(-0.008, 0.028, y);
+    z -= 0.0028 * notchMask * (0.5 + 0.5 * Math.sin(y * 190));
+
     spos.setXYZ(i, x, y, z);
   }
-  spleenGeo.computeVertexNormals();
+  computeWeldedSmoothNormals(spleenGeo, { precision: 1e5, creaseDeg: 180 });
 
   const spleenMat = new THREE.MeshPhysicalMaterial({
-    color: 0x4a1226,
-    roughness: 0.28,
+    color: 0x52142b,
+    roughness: 0.27,
     clearcoat: 0.92,           // Glossy splenic capsule
-    clearcoatRoughness: 0.12,
+    clearcoatRoughness: 0.11,
     sheen: 0.45,
-    sheenColor: 0x7c1d3c
+    sheenColor: 0x8d2447
   });
   const spleenMesh = new THREE.Mesh(spleenGeo, spleenMat);
   spleenMesh.position.set(0.072, 1.205, -0.025);
@@ -3774,71 +3905,84 @@ function buildSculptedVisceralOrgans() {
   allInteractiveMeshes.push(spleenMesh);
   searchableItems.push({ name: 'Spleen (Lien)', system: 'Lymphoid System', type: 'organ', mesh: spleenMesh, atlasKey: 'spleen' });
 
-  // 3. PANCREAS WITH DUODENAL C-LOOP
+  // 3. PANCREAS (CONTINUOUS ORGANIC LOFT) WITH CAPPED DUODENAL C-LOOP
   const pancGrp = new THREE.Group();
-  
-  // Duodenal C-Loop framing pancreatic head
+
+  // Duodenal C-Loop framing pancreatic head (smooth capped Bishop tube with circular plicae ripples)
   const duodPts = [
-    new THREE.Vector3(0.005, 1.165, 0.020),
-    new THREE.Vector3(-0.026, 1.155, 0.022),
-    new THREE.Vector3(-0.036, 1.120, 0.020),
+    new THREE.Vector3(0.006, 1.164, 0.020),
+    new THREE.Vector3(-0.025, 1.156, 0.022),
+    new THREE.Vector3(-0.036, 1.121, 0.020),
     new THREE.Vector3(-0.022, 1.095, 0.016),
     new THREE.Vector3(0.005, 1.100, 0.014),
-    new THREE.Vector3(0.016, 1.115, 0.012)
+    new THREE.Vector3(0.018, 1.114, 0.012)
   ];
-  const duodCurve = new THREE.CatmullRomCurve3(duodPts);
-  const duodGeo = new THREE.TubeGeometry(duodCurve, 40, 0.0085, 16, false);
+  const duodGeo = buildOrganicTube(THREE, duodPts, {
+    rStart: 0.0094,
+    rEnd: 0.0086,
+    tubularSegs: 48,
+    radialSegs: 20,
+    capStart: true,
+    capEnd: true,
+    capRings: 5,
+    modulateFn: (u) => 1.0 + 0.045 * Math.sin(u * Math.PI * 24),
+    recomputeNormals: true
+  });
   const duodMat = new THREE.MeshPhysicalMaterial({
     map: texSmallIntestine,
     color: 0xffffff,
-    roughness: 0.34,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.16
+    roughness: 0.32,
+    clearcoat: 0.86,
+    clearcoatRoughness: 0.15,
+    sheen: 0.30,
+    sheenColor: 0xffc0b0
   });
   const duodMesh = new THREE.Mesh(duodGeo, duodMat);
   duodMesh.castShadow = true;
   pancGrp.add(duodMesh);
 
-  // Pancreas: Head, Uncinate Process, Neck, Body, and Tail
+  // Pancreas: Single continuous lofted Head -> Neck -> Body -> Tail (smooth rounded ends + subtle lobulation!)
   const pancMat = new THREE.MeshPhysicalMaterial({
     map: texPancreas,
     normalMap: normPancreas,
-    normalScale: new THREE.Vector2(0.9, 0.9),
+    normalScale: new THREE.Vector2(0.85, 0.85),
     color: 0xffffff,
-    roughness: 0.36,
-    clearcoat: 0.82,
+    roughness: 0.35,
+    clearcoat: 0.80,
     clearcoatRoughness: 0.17,
-    sheen: 0.3,
+    sheen: 0.32,
     sheenColor: 0xffe0b2
   });
 
-  const headGeo = new THREE.SphereGeometry(0.016, 24, 20);
-  headGeo.scale(1.2, 1.1, 0.7);
-  const headMesh = new THREE.Mesh(headGeo, pancMat);
-  headMesh.position.set(-0.018, 1.125, 0.016);
-  headMesh.castShadow = true;
-  pancGrp.add(headMesh);
-
-  const bodyPts = [
-    new THREE.Vector3(-0.016, 1.130, 0.016),
-    new THREE.Vector3(0.006, 1.145, 0.012),
-    new THREE.Vector3(0.032, 1.162, -0.002),
-    new THREE.Vector3(0.058, 1.182, -0.018)
+  const pancPts = [
+    new THREE.Vector3(-0.020, 1.112, 0.017), // Inferior head / uncinate base
+    new THREE.Vector3(-0.018, 1.132, 0.016), // Pancreatic head
+    new THREE.Vector3(0.001, 1.142, 0.014),  // Neck
+    new THREE.Vector3(0.025, 1.157, 0.003),  // Body
+    new THREE.Vector3(0.048, 1.174, -0.011), // Distal body
+    new THREE.Vector3(0.062, 1.186, -0.020)  // Tail reaching splenic hilum
   ];
-  const bodyCurve = new THREE.CatmullRomCurve3(bodyPts);
-  const bodyGeo = new THREE.TubeGeometry(bodyCurve, 32, 0.0090, 16, false);
-  const pancBpos = bodyGeo.attributes.position;
-  for (let i = 0; i < pancBpos.count; i++) {
-    const u = Math.floor(i / 17) / 32;
-    const taper = 1.1 - u * 0.45;
-    pancBpos.setXYZ(i, pancBpos.getX(i) * taper + bodyCurve.getPointAt(Math.min(1, u)).x * (1 - taper),
-                   pancBpos.getY(i) * taper + bodyCurve.getPointAt(Math.min(1, u)).y * (1 - taper),
-                   pancBpos.getZ(i) * taper + bodyCurve.getPointAt(Math.min(1, u)).z * (1 - taper));
-  }
-  bodyGeo.computeVertexNormals();
-  const bodyMesh = new THREE.Mesh(bodyGeo, pancMat);
-  bodyMesh.castShadow = true;
-  pancGrp.add(bodyMesh);
+  const pancGeo = buildOrganicTube(THREE, pancPts, {
+    tubularSegs: 48,
+    radialSegs: 20,
+    capStart: true,
+    capEnd: true,
+    capRings: 5,
+    radiusFn: (t) => {
+      const head = 0.0098 * Math.exp(-Math.pow((t - 0.14) / 0.18, 2));
+      const base = 0.0096 * (1 - t) + 0.0042 * t;
+      const tailRound = t > 0.88 ? 1.0 - 0.25 * smoothstepRange(0.88, 1.0, t) : 1.0;
+      return (base + head) * tailRound;
+    },
+    modulateFn: (u, theta) => {
+      const lobule = 0.055 * Math.sin(u * Math.PI * 20 + Math.cos(theta * 3)) * Math.cos(theta * 2 + u * 18);
+      return 1.0 + lobule;
+    },
+    recomputeNormals: true
+  });
+  const pancMesh = new THREE.Mesh(pancGeo, pancMat);
+  pancMesh.castShadow = true;
+  pancGrp.add(pancMesh);
 
   pancGrp.traverse(c => {
     if (c.isMesh) {
@@ -3850,53 +3994,107 @@ function buildSculptedVisceralOrgans() {
   layers.organs.add(pancGrp);
   searchableItems.push({ name: 'Pancreas', system: 'Digestive System', type: 'organ', mesh: pancGrp, atlasKey: 'pancreas' });
 
-  // 4. THYROID GLAND WITH TRACHEAL CARTILAGE RINGS
+  // 4. THYROID GLAND (SCULPTED TEARDROP LOBES & CURVED ISTHMUS) WITH CAPPED TRACHEAL RINGS
   const thyrGrp = new THREE.Group();
-  const trachMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.30, clearcoat: 0.70 });
-  const fibroMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.45 });
+  const trachMat = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, roughness: 0.28, clearcoat: 0.72, clearcoatRoughness: 0.18 });
+  const fibroMat = new THREE.MeshPhysicalMaterial({ color: 0xd9c7c4, roughness: 0.42, clearcoat: 0.38 });
+
+  // Smooth C-shaped hyaline tracheal cartilage rings with rounded hemispherical tips (zero flat sawed ends!)
   for (let r = 0; r < 6; r++) {
-    const ringGeo = new THREE.TorusGeometry(0.0095, 0.0022, 12, 24, Math.PI * 1.5);
-    ringGeo.rotateX(Math.PI / 2);
-    ringGeo.rotateZ(Math.PI * 0.25);
-    const ringMesh = new THREE.Mesh(ringGeo, trachMat);
-    ringMesh.position.set(0, 1.440 + r * 0.006, 0.018);
-    thyrGrp.add(ringMesh);
+    const ry = 1.436 + r * 0.0062;
+    const ringPts = [];
+    for (let k = 0; k <= 8; k++) {
+      const ang = -Math.PI * 0.68 + (k / 8) * Math.PI * 1.36; // Open posteriorly (+Z is front)
+      ringPts.push([Math.sin(ang) * 0.0094, ry, 0.018 + Math.cos(ang) * 0.0094]);
+    }
+    const ringGeo = buildOrganicTube(THREE, ringPts, {
+      rStart: 0.0020, rEnd: 0.0020, tubularSegs: 20, radialSegs: 12,
+      capStart: true, capEnd: true, capRings: 3, recomputeNormals: true
+    });
+    thyrGrp.add(new THREE.Mesh(ringGeo, trachMat));
   }
-  const tubeGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.045, 18);
-  const tubeMesh = new THREE.Mesh(tubeGeo, fibroMat);
-  tubeMesh.position.set(0, 1.455, 0.018);
-  thyrGrp.add(tubeMesh);
+
+  // Fibromuscular posterior tracheal core (recessed cleanly inside cartilage rings)
+  const trachCoreGeo = buildOrganicTube(THREE, [
+    [0, 1.434, 0.018],
+    [0, 1.454, 0.018],
+    [0, 1.473, 0.018]
+  ], { rStart: 0.0085, rEnd: 0.0089, tubularSegs: 16, radialSegs: 20, capStart: true, capEnd: true, capRings: 2 });
+  thyrGrp.add(new THREE.Mesh(trachCoreGeo, fibroMat));
+
+  // Subtle cricoid cartilage ring just above tracheal rings
+  const cricoidPts = [];
+  for (let k = 0; k <= 12; k++) {
+    const ang = (k / 12) * Math.PI * 2;
+    cricoidPts.push([Math.sin(ang) * 0.0099, 1.474, 0.018 + Math.cos(ang) * 0.0099]);
+  }
+  const cricoidGeo = buildOrganicTube(THREE, cricoidPts, {
+    rStart: 0.0025, rEnd: 0.0025, closed: true, tubularSegs: 28, radialSegs: 12,
+    capStart: false, capEnd: false, recomputeNormals: true
+  });
+  thyrGrp.add(new THREE.Mesh(cricoidGeo, trachMat));
 
   const thyrMat = new THREE.MeshPhysicalMaterial({
-    color: 0xb45309,
-    roughness: 0.32,
+    color: 0xa63f2c,
+    roughness: 0.30,
     clearcoat: 0.85,
     clearcoatRoughness: 0.14,
-    sheen: 0.35,
-    sheenColor: 0xf59e0b
+    sheen: 0.42,
+    sheenColor: 0xf59e7a
   });
 
+  // Sculpted organic teardrop/almond Thyroid Lobes via LatheGeometry (replaces sharp ConeGeometry!)
+  const lobeProfile = [
+    new THREE.Vector2(0.0002, -0.016),
+    new THREE.Vector2(0.0052, -0.0138),
+    new THREE.Vector2(0.0088, -0.0092),
+    new THREE.Vector2(0.0098, -0.0030),
+    new THREE.Vector2(0.0086,  0.0040),
+    new THREE.Vector2(0.0058,  0.0110),
+    new THREE.Vector2(0.0026,  0.0155),
+    new THREE.Vector2(0.0002,  0.0172)
+  ];
+  const lobeGeoBase = new THREE.LatheGeometry(lobeProfile, 28);
+  lobeGeoBase.scale(0.88, 1.0, 0.72);
+  computeWeldedSmoothNormals(lobeGeoBase, { precision: 1e5, creaseDeg: 180 });
+
   [-1, 1].forEach(side => {
-    const lobeGeo = new THREE.ConeGeometry(0.011, 0.028, 20);
-    lobeGeo.rotateX(Math.PI);
-    lobeGeo.scale(0.85, 1.0, 0.70);
-    const lobe = new THREE.Mesh(lobeGeo, thyrMat);
-    lobe.position.set(side * 0.014, 1.458, 0.024);
-    lobe.rotation.set(0.15, side * 0.2, side * -0.12);
+    const lobe = new THREE.Mesh(lobeGeoBase, thyrMat);
+    lobe.position.set(side * 0.0128, 1.456, 0.0235);
+    lobe.rotation.set(0.14, side * -0.45, side * -0.14);
     lobe.castShadow = true;
     thyrGrp.add(lobe);
   });
 
-  const isthGeo = new THREE.CylinderGeometry(0.0042, 0.0042, 0.016, 16);
-  isthGeo.rotateZ(Math.PI / 2);
+  // Smooth curved anterior isthmus wrapping around tracheal rings (centered before scaling!)
+  const isthGeo = buildOrganicTube(THREE, [
+    [-0.0125, 0.0008, -0.0038],
+    [-0.0055, 0.0000,  0.0006],
+    [ 0.0000, -0.0005, 0.0014],
+    [ 0.0055, 0.0000,  0.0006],
+    [ 0.0125, 0.0008, -0.0038]
+  ], {
+    radialSegs: 16, tubularSegs: 24, capStart: true, capEnd: true,
+    radiusFn: (t) => 0.0056 - 0.0009 * Math.sin(t * Math.PI),
+    recomputeNormals: true
+  });
+  isthGeo.scale(1.0, 1.32, 0.72);
+  computeWeldedSmoothNormals(isthGeo, { precision: 1e5, creaseDeg: 180 });
   const isth = new THREE.Mesh(isthGeo, thyrMat);
-  isth.position.set(0, 1.450, 0.027);
+  isth.position.set(0, 1.450, 0.0282);
   isth.castShadow = true;
   thyrGrp.add(isth);
 
-  const pyrGeo = new THREE.ConeGeometry(0.0035, 0.016, 12);
+  // Smooth organic rounded pyramidal lobe (replaces sharp ConeGeometry!)
+  const pyrGeo = buildOrganicTube(THREE, [
+    [-0.0028, 1.453, 0.0285],
+    [-0.0025, 1.462, 0.0282],
+    [-0.0018, 1.471, 0.0270]
+  ], {
+    rStart: 0.0034, rEnd: 0.0014, radialSegs: 12, tubularSegs: 14,
+    capStart: true, capEnd: true, recomputeNormals: true
+  });
   const pyr = new THREE.Mesh(pyrGeo, thyrMat);
-  pyr.position.set(-0.003, 1.464, 0.027);
   pyr.castShadow = true;
   thyrGrp.add(pyr);
 
@@ -3910,26 +4108,32 @@ function buildSculptedVisceralOrgans() {
   layers.organs.add(thyrGrp);
   searchableItems.push({ name: 'Thyroid Gland', system: 'Endocrine System', type: 'organ', mesh: thyrGrp, atlasKey: 'thyroid' });
 
-  // 5. URINARY BLADDER & BILATERAL URETERS
+  // 5. URINARY BLADDER (SMOOTH PYRIFORM DOME) & CAPPED BILATERAL URETERS
   const bladGrp = new THREE.Group();
-  const bladGeo = new THREE.SphereGeometry(0.028, 32, 24);
-  bladGeo.scale(1.15, 0.88, 1.05);
+  const bladGeo = new THREE.SphereGeometry(0.028, 40, 32);
+  bladGeo.scale(1.12, 0.88, 1.04);
   const bladBpos = bladGeo.attributes.position;
   for (let i = 0; i < bladBpos.count; i++) {
+    let x = bladBpos.getX(i);
     let y = bladBpos.getY(i);
     let z = bladBpos.getZ(i);
-    if (y > 0 && z > 0) {
-      bladBpos.setZ(i, z + 0.005 * (y / 0.025));
-    }
+    // Smooth anterior apex tilt & gentle inferior trigone taper (no hard if-crease!)
+    const topMask = smoothstepRange(-0.005, 0.024, y);
+    const antMask = smoothstepRange(-0.01, 0.025, z);
+    z += 0.0055 * topMask * antMask;
+    const baseTaper = 1.0 - 0.18 * smoothstepRange(0.0, -0.025, y);
+    x *= baseTaper;
+    z *= baseTaper;
+    bladBpos.setXYZ(i, x, y, z);
   }
-  bladGeo.computeVertexNormals();
+  computeWeldedSmoothNormals(bladGeo, { precision: 1e5, creaseDeg: 180 });
 
   const bladMat = new THREE.MeshPhysicalMaterial({
     color: 0xc2410c,
-    roughness: 0.30,
+    roughness: 0.29,
     clearcoat: 0.90,           // Glossy transitional urothelial fluid sheen
     clearcoatRoughness: 0.12,
-    sheen: 0.4,
+    sheen: 0.42,
     sheenColor: 0xfb923c
   });
   const bladMesh = new THREE.Mesh(bladGeo, bladMat);
@@ -3944,7 +4148,13 @@ function buildSculptedVisceralOrgans() {
       new THREE.Vector3(side * 0.032, 0.965, -0.008),
       new THREE.Vector3(side * 0.016, 0.922, 0.024)
     ];
-    const ureterMesh = buildTube(ureterPts, 0.0024, bladMat);
+    const ureterGeo = buildOrganicTube(THREE, ureterPts, {
+      tubularSegs: 36, radialSegs: 12, capStart: true, capEnd: true,
+      radiusFn: (t) => 0.0024 + 0.0014 * Math.exp(-Math.pow(t / 0.16, 2)) + 0.0008 * Math.exp(-Math.pow((t - 1) / 0.12, 2)),
+      recomputeNormals: true
+    });
+    const ureterMesh = new THREE.Mesh(ureterGeo, bladMat);
+    ureterMesh.castShadow = true;
     bladGrp.add(ureterMesh);
   });
 
@@ -3958,7 +4168,7 @@ function buildSculptedVisceralOrgans() {
   layers.organs.add(bladGrp);
   searchableItems.push({ name: 'Urinary Bladder & Ureters', system: 'Urinary System', type: 'organ', mesh: bladGrp, atlasKey: 'bladder' });
 
-  // 6. LARGE INTESTINE & COLON WITH HAUSTRATIONS & VERMIFORM APPENDIX
+  // 6. LARGE INTESTINE & COLON (SMOOTH HAUSTRATIONS, WELDED SEAMS, CLOSED CECUM & TAPERED APPENDIX)
   const colonPts = [
     new THREE.Vector3(-0.065, 0.985, 0.022), // Cecum
     new THREE.Vector3(-0.068, 1.070, 0.016), // Ascending colon
@@ -3972,59 +4182,46 @@ function buildSculptedVisceralOrgans() {
     new THREE.Vector3(0.022, 0.935, 0.000),  // Sigmoid colon loop
     new THREE.Vector3(0.000, 0.915, -0.018)  // Rectosigmoid junction
   ];
-  const colonCurve = new THREE.CatmullRomCurve3(colonPts);
-  const colonGeo = new THREE.TubeGeometry(colonCurve, 140, 0.0140, 24, false);
-
-  // Modulate TubeGeometry to sculpt genuine 3D Haustral pouches & Taeniae Coli indents!
-  const cpos = colonGeo.attributes.position;
-  const tubularSegs = 140;
-  const radialSegs = 24;
-
-  for (let j = 0; j <= tubularSegs; j++) {
-    const u = j / tubularSegs;
-    const haustraWave = Math.sin(u * Math.PI * 32);
-    const pouchScale = 1.0 + Math.pow(Math.max(0, haustraWave), 0.65) * 0.42 - Math.pow(Math.max(0, -haustraWave), 0.65) * 0.16;
-    const centerPt = colonCurve.getPointAt(u);
-
-    for (let i = 0; i <= radialSegs; i++) {
-      const idx = j * (radialSegs + 1) + i;
-      const vx = cpos.getX(idx);
-      const vy = cpos.getY(idx);
-      const vz = cpos.getZ(idx);
-
-      const dx = vx - centerPt.x;
-      const dy = vy - centerPt.y;
-      const dz = vz - centerPt.z;
-      const origR = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (origR > 0.0001) {
-        const theta = (i / radialSegs) * Math.PI * 2;
-        const taeniaIndent = 1.0 - 0.22 * Math.pow(Math.cos(1.5 * theta), 2);
-        const finalR = origR * pouchScale * taeniaIndent;
-        const factor = finalR / origR;
-
-        cpos.setXYZ(idx, centerPt.x + dx * factor, centerPt.y + dy * factor, centerPt.z + dz * factor);
-      }
-    }
-  }
-  colonGeo.computeVertexNormals();
+  const colonGeo = buildOrganicTube(THREE, colonPts, {
+    tubularSegs: isMobileDevice ? 120 : 168,
+    radialSegs: isMobileDevice ? 18 : 24,
+    capStart: true,
+    capEnd: true,
+    capRings: 5,
+    radiusFn: (u) => {
+      // Naturally broader cecum/ascending colon -> gentler narrowing toward sigmoid
+      return 0.0162 * (1 - 0.24 * u);
+    },
+    modulateFn: (u, theta) => {
+      const haustraWave = Math.sin(u * Math.PI * 30);
+      const pouch = 1.0 + Math.pow(Math.max(0, haustraWave), 0.72) * 0.28 - Math.pow(Math.max(0, -haustraWave), 0.8) * 0.14;
+      const taenia = 1.0 - 0.16 * Math.pow(Math.cos(1.5 * theta), 2);
+      // Blend out haustra smoothly at rounded closed ends
+      const endFade = Math.sin(Math.min(1, Math.max(0, u)) * Math.PI);
+      const eff = 1.0 + (pouch * taenia - 1.0) * smoothstepRange(0, 0.08, endFade);
+      return eff;
+    },
+    recomputeNormals: true
+  });
 
   const colonMat = new THREE.MeshPhysicalMaterial({
     map: texColon,
     normalMap: normColon,
-    normalScale: new THREE.Vector2(0.8, 0.8),
+    normalScale: new THREE.Vector2(0.32, 0.32),
     color: 0xffffff,
-    roughness: 0.32,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.15,
-    sheen: 0.3,
-    sheenColor: 0xffbbbb
+    roughness: 0.36,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.22,
+    sheen: 0.36,
+    sheenColor: 0xffc8c0
   });
   const colonMesh = new THREE.Mesh(colonGeo, colonMat);
   colonMesh.castShadow = true;
   colonMesh.receiveShadow = true;
 
-  const cecumGeo = new THREE.SphereGeometry(0.019, 24, 20);
-  cecumGeo.scale(1.15, 1.25, 1.1);
+  const cecumGeo = new THREE.SphereGeometry(0.0195, 28, 22);
+  cecumGeo.scale(1.12, 1.22, 1.08);
+  computeWeldedSmoothNormals(cecumGeo, { precision: 1e5, creaseDeg: 180 });
   const cecumMesh = new THREE.Mesh(cecumGeo, colonMat);
   cecumMesh.position.set(-0.065, 0.985, 0.022);
   cecumMesh.castShadow = true;
@@ -4035,9 +4232,11 @@ function buildSculptedVisceralOrgans() {
     new THREE.Vector3(-0.054, 0.942, 0.022),
     new THREE.Vector3(-0.052, 0.934, 0.016)
   ];
-  const appCurve = new THREE.CatmullRomCurve3(appPts);
-  const appGeo = new THREE.TubeGeometry(appCurve, 20, 0.0035, 12, false);
-  const appMat = new THREE.MeshPhysicalMaterial({ color: 0x9e3c2c, roughness: 0.35, clearcoat: 0.80 });
+  const appGeo = buildOrganicTube(THREE, appPts, {
+    rStart: 0.0040, rEnd: 0.0020, tubularSegs: 22, radialSegs: 12,
+    capStart: true, capEnd: true, capRings: 4, recomputeNormals: true
+  });
+  const appMat = new THREE.MeshPhysicalMaterial({ color: 0x9e3c2c, roughness: 0.34, clearcoat: 0.82 });
   const appMesh = new THREE.Mesh(appGeo, appMat);
   appMesh.castShadow = true;
 
@@ -4056,35 +4255,44 @@ function buildSculptedVisceralOrgans() {
   layers.organs.add(fullColonGrp);
   searchableItems.push({ name: 'Large Intestine & Colon', system: 'Digestive System', type: 'organ', mesh: fullColonGrp, atlasKey: 'colon' });
 
-  // 7. SMALL INTESTINE (JEJUNOILEAL LOOPS)
+  // 7. SMALL INTESTINE (SMOOTH DRAPED JEJUNOILEAL LOOPS WITH PERISTALTIC UNDULATION & CAPS)
   const siPts = [
     new THREE.Vector3(-0.018, 1.115, 0.015),
     new THREE.Vector3(-0.038, 1.100, 0.024),
-    new THREE.Vector3(-0.042, 1.065, 0.028),
-    new THREE.Vector3(-0.020, 1.075, 0.032),
-    new THREE.Vector3(0.012, 1.085, 0.028),
-    new THREE.Vector3(0.035, 1.060, 0.022),
-    new THREE.Vector3(0.038, 1.025, 0.025),
-    new THREE.Vector3(0.015, 1.035, 0.034),
-    new THREE.Vector3(-0.015, 1.040, 0.032),
-    new THREE.Vector3(-0.035, 1.015, 0.028),
-    new THREE.Vector3(-0.032, 0.985, 0.026),
-    new THREE.Vector3(-0.005, 0.995, 0.032),
-    new THREE.Vector3(0.025, 0.980, 0.028),
-    new THREE.Vector3(0.028, 0.950, 0.022),
-    new THREE.Vector3(0.005, 0.960, 0.028),
-    new THREE.Vector3(-0.022, 0.965, 0.026),
-    new THREE.Vector3(-0.052, 0.980, 0.024)
+    new THREE.Vector3(-0.042, 1.072, 0.028),
+    new THREE.Vector3(-0.020, 1.080, 0.034),
+    new THREE.Vector3(0.012, 1.088, 0.030),
+    new THREE.Vector3(0.036, 1.066, 0.023),
+    new THREE.Vector3(0.040, 1.036, 0.026),
+    new THREE.Vector3(0.016, 1.044, 0.035),
+    new THREE.Vector3(-0.016, 1.048, 0.034),
+    new THREE.Vector3(-0.037, 1.022, 0.029),
+    new THREE.Vector3(-0.034, 0.994, 0.027),
+    new THREE.Vector3(-0.005, 1.004, 0.034),
+    new THREE.Vector3(0.027, 0.988, 0.029),
+    new THREE.Vector3(0.030, 0.960, 0.024),
+    new THREE.Vector3(0.005, 0.968, 0.031),
+    new THREE.Vector3(-0.024, 0.972, 0.028),
+    new THREE.Vector3(-0.052, 0.982, 0.024)
   ];
-  const siCurve = new THREE.CatmullRomCurve3(siPts);
-  const siGeo = new THREE.TubeGeometry(siCurve, 180, 0.0078, 16, false);
+  const siGeo = buildOrganicTube(THREE, siPts, {
+    rStart: 0.0086,
+    rEnd: 0.0074,
+    tubularSegs: isMobileDevice ? 160 : 220,
+    radialSegs: isMobileDevice ? 14 : 18,
+    capStart: true,
+    capEnd: true,
+    capRings: 4,
+    modulateFn: (u) => 1.0 + 0.065 * Math.sin(u * Math.PI * 38),
+    recomputeNormals: true
+  });
   const siMat = new THREE.MeshPhysicalMaterial({
     map: texSmallIntestine,
     color: 0xffffff,
-    roughness: 0.32,
+    roughness: 0.31,
     clearcoat: 0.88,
-    clearcoatRoughness: 0.16,
-    sheen: 0.35,
+    clearcoatRoughness: 0.15,
+    sheen: 0.36,
     sheenColor: 0xffaaaa
   });
   const siMesh = new THREE.Mesh(siGeo, siMat);
