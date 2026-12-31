@@ -1,0 +1,291 @@
+arteries	Ascending Aorta
+arteries	Aortic Arch
+arteries	Descending Thoracic Aorta
+arteries	Abdominal Aorta
+arteries	Right Coronary Artery (RCA)
+arteries	Left Main Coronary Artery (LCA)
+arteries	Left Anterior Descending Artery (LAD)
+arteries	Left Circumflex Artery (LCx)
+arteries	Brachiocephalic Trunk
+arteries	Right Subclavian Artery
+arteries	Right Internal Thoracic Artery
+arteries	Right Common Carotid Artery
+arteries	Right Internal Carotid Artery
+arteries	Right External Carotid Artery
+arteries	Right Facial Artery
+arteries	Right Superficial Temporal Artery
+arteries	Right Vertebral Artery
+arteries	Right Axillary & Brachial Artery
+arteries	Right Radial Artery
+arteries	Right Ulnar Artery
+arteries	Right Superficial Palmar Arch
+arteries	Left Subclavian Artery
+arteries	Left Internal Thoracic Artery
+arteries	Left Common Carotid Artery
+arteries	Left Internal Carotid Artery
+arteries	Left External Carotid Artery
+arteries	Left Facial Artery
+arteries	Left Superficial Temporal Artery
+arteries	Left Vertebral Artery
+arteries	Left Axillary & Brachial Artery
+arteries	Left Radial Artery
+arteries	Left Ulnar Artery
+arteries	Left Superficial Palmar Arch
+arteries	Basilar Artery
+arteries	Anterior Communicating Artery (ACom)
+arteries	Right Posterior Cerebral Artery (PCA)
+arteries	Right Posterior Communicating Artery (PCom)
+arteries	Right Middle Cerebral Artery (MCA)
+arteries	Right Anterior Cerebral Artery (ACA)
+arteries	Left Posterior Cerebral Artery (PCA)
+arteries	Left Posterior Communicating Artery (PCom)
+arteries	Left Middle Cerebral Artery (MCA)
+arteries	Left Anterior Cerebral Artery (ACA)
+arteries	Celiac Trunk
+arteries	Splenic Artery
+arteries	Common Hepatic Artery
+arteries	Left Gastric Artery
+arteries	Superior Mesenteric Artery (SMA)
+arteries	Inferior Mesenteric Artery (IMA)
+arteries	Right Renal Artery
+arteries	Right Gonadal Artery
+arteries	Right Common Iliac Artery
+arteries	Right Internal Iliac Artery
+arteries	Right External Iliac Artery
+arteries	Right Femoral Artery
+arteries	Right Profunda Femoris Artery
+arteries	Right Popliteal Artery
+arteries	Right Anterior Tibial & Dorsalis Pedis Artery
+arteries	Right Posterior Tibial Artery
+arteries	Right Fibular (Peroneal) Artery
+arteries	Right Plantar Arch
+arteries	Left Renal Artery
+arteries	Left Gonadal Artery
+arteries	Left Common Iliac Artery
+arteries	Left Internal Iliac Artery
+arteries	Left External Iliac Artery
+arteries	Left Femoral Artery
+arteries	Left Profunda Femoris Artery
+arteries	Left Popliteal Artery
+arteries	Left Anterior Tibial & Dorsalis Pedis Artery
+arteries	Left Posterior Tibial Artery
+arteries	Left Fibular (Peroneal) Artery
+arteries	Left Plantar Arch
+pulmonary	Pulmonary Trunk
+pulmonary	Right Pulmonary Artery
+pulmonary	Left Pulmonary Artery
+pulmonary	Right Superior Pulmonary Vein
+pulmonary	Right Inferior Pulmonary Vein
+pulmonary	Left Superior Pulmonary Vein
+pulmonary	Left Inferior Pulmonary Vein
+veins	Superior Vena Cava (SVC)
+veins	Inferior Vena Cava (IVC)
+veins	Right Brachiocephalic Vein
+veins	Left Brachiocephalic Vein
+veins	Azygos Vein
+veins	Hemiazygos Vein
+veins	Superior Sagittal Sinus
+veins	Right Transverse & Sigmoid Sinus
+veins	Right Internal Jugular Vein
+veins	Right External Jugular Vein
+veins	Right Subclavian Vein
+veins	Right Hepatic Vein
+veins	Right Renal Vein
+veins	Right Common Iliac Vein
+veins	Right External Iliac Vein
+veins	Right Internal Iliac Vein
+veins	Right Axillary & Brachial Vein
+veins	Right Cephalic Vein
+veins	Right Basilic Vein
+veins	Right Median Cubital Vein
+veins	Right Popliteal Vein
+veins	Right Femoral Vein
+veins	Right Great Saphenous Vein
+veins	Right Small Saphenous Vein
+veins	Left Transverse & Sigmoid Sinus
+veins	Left Internal Jugular Vein
+veins	Left External Jugular Vein
+veins	Left Subclavian Vein
+veins	Left Hepatic Vein
+veins	Left Renal Vein
+veins	Left Common Iliac Vein
+veins	Left External Iliac Vein
+veins	Left Internal Iliac Vein
+veins	Left Axillary & Brachial Vein
+veins	Left Cephalic Vein
+veins	Left Basilic Vein
+veins	Left Median Cubital Vein
+veins	Left Popliteal Vein
+veins	Left Femoral Vein
+veins	Left Great Saphenous Vein
+veins	Left Small Saphenous Vein
+portal	Hepatic Portal Vein
+portal	Superior Mesenteric Vein (SMV)
+portal	Splenic Vein
+portal	Inferior Mesenteric Vein (IMV)
+portal	Left Gastric Vein
+cns	Spinal Cord (Medulla Spinalis)
+cns	Brainstem (Midbrain, Pons & Medulla)
+cns	Right Cauda Equina Root (L2-L3)
+cns	Left Cauda Equina Root (L2-L3)
+cns	Right Cauda Equina Root (L4-L5)
+cns	Left Cauda Equina Root (L4-L5)
+cns	Right Cauda Equina Root (S1-S5)
+cns	Left Cauda Equina Root (S1-S5)
+cns	Right C3 Spinal Nerve Root
+cns	Right C4 Spinal Nerve Root
+cns	Right C5 Spinal Nerve Root
+cns	Right C6 Spinal Nerve Root
+cns	Right C7 Spinal Nerve Root
+cns	Right C8 Spinal Nerve Root
+cns	Right T2 Spinal Nerve Root
+cns	Right T4 Spinal Nerve Root
+cns	Right T6 Spinal Nerve Root
+cns	Right T8 Spinal Nerve Root
+cns	Right T10 Spinal Nerve Root
+cns	Right T12 Spinal Nerve Root
+cns	Right L1 Spinal Nerve Root
+cns	Right L2 Spinal Nerve Root
+cns	Right L3 Spinal Nerve Root
+cns	Right L4 Spinal Nerve Root
+cns	Right L5 Spinal Nerve Root
+cns	Right S1 Spinal Nerve Root
+cns	Right S2 Spinal Nerve Root
+cns	Right S3 Spinal Nerve Root
+cns	Left C3 Spinal Nerve Root
+cns	Left C4 Spinal Nerve Root
+cns	Left C5 Spinal Nerve Root
+cns	Left C6 Spinal Nerve Root
+cns	Left C7 Spinal Nerve Root
+cns	Left C8 Spinal Nerve Root
+cns	Left T2 Spinal Nerve Root
+cns	Left T4 Spinal Nerve Root
+cns	Left T6 Spinal Nerve Root
+cns	Left T8 Spinal Nerve Root
+cns	Left T10 Spinal Nerve Root
+cns	Left T12 Spinal Nerve Root
+cns	Left L1 Spinal Nerve Root
+cns	Left L2 Spinal Nerve Root
+cns	Left L3 Spinal Nerve Root
+cns	Left L4 Spinal Nerve Root
+cns	Left L5 Spinal Nerve Root
+cns	Left S1 Spinal Nerve Root
+cns	Left S2 Spinal Nerve Root
+cns	Left S3 Spinal Nerve Root
+cns	Optic Chiasm & Optic Nerves (CN II)
+cns	Right Olfactory Tract (CN I)
+cns	Right Optic Tract (CN II)
+cns	Right Oculomotor Nerve (CN III)
+cns	Right Trochlear Nerve (CN IV)
+cns	Right Trigeminal Nerve (CN V)
+cns	Right Abducens Nerve (CN VI)
+cns	Right Facial Nerve (CN VII)
+cns	Right Vestibulocochlear Nerve (CN VIII)
+cns	Right Glossopharyngeal Nerve (CN IX)
+cns	Right Accessory Nerve (CN XI)
+cns	Right Hypoglossal Nerve (CN XII)
+cns	Right Mandibular Division (CN V3)
+cns	Right Vagus Nerve (CN X)
+cns	Left Olfactory Tract (CN I)
+cns	Left Optic Tract (CN II)
+cns	Left Oculomotor Nerve (CN III)
+cns	Left Trochlear Nerve (CN IV)
+cns	Left Trigeminal Nerve (CN V)
+cns	Left Abducens Nerve (CN VI)
+cns	Left Facial Nerve (CN VII)
+cns	Left Vestibulocochlear Nerve (CN VIII)
+cns	Left Glossopharyngeal Nerve (CN IX)
+cns	Left Accessory Nerve (CN XI)
+cns	Left Hypoglossal Nerve (CN XII)
+cns	Left Mandibular Division (CN V3)
+cns	Left Vagus Nerve (CN X)
+pns	Right Cervical Plexus (C1-C4)
+pns	Right Phrenic Nerve (C3-C5)
+pns	Right Brachial Plexus (Upper Trunk C5-C6)
+pns	Right Brachial Plexus (Middle/Lower Trunk C7-T1)
+pns	Right Axillary Nerve
+pns	Right Musculocutaneous Nerve
+pns	Right Median Nerve
+pns	Right Ulnar Nerve
+pns	Right Radial Nerve
+pns	Right T3 Intercostal Nerve
+pns	Right T5 Intercostal Nerve
+pns	Right T7 Intercostal Nerve
+pns	Right T9 Intercostal Nerve
+pns	Right T11 Intercostal Nerve
+pns	Right Lumbar Plexus (L1-L4)
+pns	Right Sacral Plexus (L4-S3)
+pns	Right Femoral Nerve
+pns	Right Obturator Nerve
+pns	Right Sciatic Nerve
+pns	Right Tibial Nerve
+pns	Right Common Fibular (Peroneal) Nerve
+pns	Right Deep Fibular Nerve
+pns	Right Superficial Fibular Nerve
+pns	Right Sural Nerve
+pns	Left Cervical Plexus (C1-C4)
+pns	Left Phrenic Nerve (C3-C5)
+pns	Left Brachial Plexus (Upper Trunk C5-C6)
+pns	Left Brachial Plexus (Middle/Lower Trunk C7-T1)
+pns	Left Axillary Nerve
+pns	Left Musculocutaneous Nerve
+pns	Left Median Nerve
+pns	Left Ulnar Nerve
+pns	Left Radial Nerve
+pns	Left T3 Intercostal Nerve
+pns	Left T5 Intercostal Nerve
+pns	Left T7 Intercostal Nerve
+pns	Left T9 Intercostal Nerve
+pns	Left T11 Intercostal Nerve
+pns	Left Lumbar Plexus (L1-L4)
+pns	Left Sacral Plexus (L4-S3)
+pns	Left Femoral Nerve
+pns	Left Obturator Nerve
+pns	Left Sciatic Nerve
+pns	Left Tibial Nerve
+pns	Left Common Fibular (Peroneal) Nerve
+pns	Left Deep Fibular Nerve
+pns	Left Superficial Fibular Nerve
+pns	Left Sural Nerve
+autonomic	Right Sympathetic Chain (Trunk)
+autonomic	Right Superior Cervical Sympathetic Ganglion
+autonomic	Right Middle Cervical Sympathetic Ganglion
+autonomic	Right Stellate (C7-T1) Sympathetic Ganglion
+autonomic	Right T2 Sympathetic Ganglion
+autonomic	Right T3 Sympathetic Ganglion
+autonomic	Right T4 Sympathetic Ganglion
+autonomic	Right T5 Sympathetic Ganglion
+autonomic	Right T6 Sympathetic Ganglion
+autonomic	Right T7 Sympathetic Ganglion
+autonomic	Right T8 Sympathetic Ganglion
+autonomic	Right T9 Sympathetic Ganglion
+autonomic	Right T10 Sympathetic Ganglion
+autonomic	Right T11 Sympathetic Ganglion
+autonomic	Right T12 Sympathetic Ganglion
+autonomic	Right L1 Sympathetic Ganglion
+autonomic	Right L2 Sympathetic Ganglion
+autonomic	Right L3 Sympathetic Ganglion
+autonomic	Right L4 Sympathetic Ganglion
+autonomic	Right L5 Sympathetic Ganglion
+autonomic	Right Greater Splanchnic Nerve (T5-T9)
+autonomic	Left Sympathetic Chain (Trunk)
+autonomic	Left Superior Cervical Sympathetic Ganglion
+autonomic	Left Middle Cervical Sympathetic Ganglion
+autonomic	Left Stellate (C7-T1) Sympathetic Ganglion
+autonomic	Left T2 Sympathetic Ganglion
+autonomic	Left T3 Sympathetic Ganglion
+autonomic	Left T4 Sympathetic Ganglion
+autonomic	Left T5 Sympathetic Ganglion
+autonomic	Left T6 Sympathetic Ganglion
+autonomic	Left T7 Sympathetic Ganglion
+autonomic	Left T8 Sympathetic Ganglion
+autonomic	Left T9 Sympathetic Ganglion
+autonomic	Left T10 Sympathetic Ganglion
+autonomic	Left T11 Sympathetic Ganglion
+autonomic	Left T12 Sympathetic Ganglion
+autonomic	Left L1 Sympathetic Ganglion
+autonomic	Left L2 Sympathetic Ganglion
+autonomic	Left L3 Sympathetic Ganglion
+autonomic	Left L4 Sympathetic Ganglion
+autonomic	Left L5 Sympathetic Ganglion
+autonomic	Left Greater Splanchnic Nerve (T5-T9)

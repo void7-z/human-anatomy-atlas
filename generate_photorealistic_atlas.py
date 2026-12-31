@@ -1,11 +1,11 @@
-import os
+from pathlib import Path
 
-html_code = '''<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#080a0f" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#101821" />
 <meta name="color-scheme" content="dark" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -15,1960 +15,158 @@ html_code = '''<!DOCTYPE html>
 <meta http-equiv="Expires" content="0" />
 <title>Anatomy Atlas — Interactive 3D Human Dissection Studio</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-
-<style>
-/* ══════════════════════════════════════════════════════════════
-   DESIGN SYSTEM — CLINICAL OBSIDIAN STUDIO
-   Restrained monochrome surfaces, hairline borders, single accent,
-   crisp SVG iconography, high-contrast medical typography.
-   ══════════════════════════════════════════════════════════════ */
-:root {
-  color-scheme: dark;
-
-  /* Surfaces */
-  --bg-canvas: #080a0f;
-  --surface-1: rgba(13, 16, 23, 0.78);
-  --surface-2: rgba(19, 24, 34, 0.86);
-  --surface-3: rgba(255, 255, 255, 0.06);
-  --surface-hover: rgba(255, 255, 255, 0.09);
-  --surface-active: rgba(255, 255, 255, 0.13);
-
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.075);
-  --border-default: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.2);
-
-  /* Typography */
-  --text-primary: #f1f5f9;
-  --text-secondary: #9aa6b8;
-  --text-tertiary: #6e7b8f;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-serif: 'Newsreader', Georgia, "Times New Roman", serif;
-
-  /* Restrained Surgical Accents */
-  --accent: #38bdf8;
-  --accent-dim: rgba(56, 189, 248, 0.14);
-  --accent-border: rgba(56, 189, 248, 0.36);
-  --accent-ink: #04131c;
-
-  /* Semantic Indicators (used sparingly as small dots or callout rules) */
-  --sem-bone: #e7dfc8;
-  --sem-muscle: #e05252;
-  --sem-organ: #d98254;
-  --sem-vessel: #38bdf8;
-  --sem-nerve: #d9b84e;
-  --sem-live: #10b981;
-  --sem-danger: #f43f5e;
-  --sem-amber: #f59e0b;
-
-  /* Consistent Geometry & Depth */
-  --radius-xl: 18px;
-  --radius-lg: 14px;
-  --radius-md: 10px;
-  --radius-sm: 7px;
-  --radius-full: 999px;
-
-  --shadow-float:
-    0 18px 42px rgba(0, 0, 0, 0.55),
-    0 2px 8px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-popover:
-    0 24px 60px rgba(0, 0, 0, 0.68),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
-  --blur: blur(22px) saturate(160%);
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-std: cubic-bezier(0.2, 0, 0, 1);
-
-  /* Layout metrics */
-  --edge: 16px;
-  --target-size: 32px;
-}
-
-@media (pointer: coarse) {
-  :root {
-    --target-size: 40px;
-  }
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  overflow-x: clip;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.4;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Subtle darkroom vignette behind the 3D WebGL scene */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  background: radial-gradient(ellipse 75% 80% at 50% 50%, transparent 45%, rgba(4, 6, 10, 0.52) 100%);
-}
-
-input, textarea {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-button, .sys-tab, .angle-btn, .search-item, .brand-badge {
-  font-family: inherit;
-  touch-action: manipulation;
-}
-
-button:focus-visible,
-.sys-tab:focus-visible,
-.angle-btn:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Clean custom scrollbar inside panels */
-.scroll-y {
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
-}
-.scroll-y::-webkit-scrollbar { width: 5px; }
-.scroll-y::-webkit-scrollbar-track { background: transparent; }
-.scroll-y::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-}
-.scroll-y::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
-
-.svg-icon {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  display: block;
-}
-.svg-icon-sm {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  display: block;
-}
-
-/* ── WebGL Viewport ── */
-#canvas-container {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  touch-action: none;
-}
-#canvas-container canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-/* ── Shared Floating Surface ── */
-.hud-pill {
-  pointer-events: auto;
-  background: var(--surface-1);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-float);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   1. TOP NAVIGATION BAR (Compact single-row header)
-   ══════════════════════════════════════════════════════════════ */
-#top-bar {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  left: max(var(--edge), env(safe-area-inset-left));
-  right: max(var(--edge), env(safe-area-inset-right));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  z-index: 30;
-  pointer-events: none;
-}
-
-/* Brand Mark */
-.brand-badge {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px 6px 7px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: border-color 0.2s var(--ease-std), background 0.2s var(--ease-std);
-}
-.brand-badge:hover {
-  border-color: var(--border-default);
-  background: var(--surface-2);
-}
-.brand-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.06));
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-}
-.brand-text-col {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-.brand-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-.brand-tag {
-  font-size: 9px;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-subtle);
-  padding: 1px 5px;
-  border-radius: 4px;
-  letter-spacing: 0.04em;
-}
-.brand-subtitle {
-  font-size: 10.5px;
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
-
-/* Segmented System Switcher */
-#system-tabs {
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border-radius: var(--radius-full);
-}
-.sys-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border-radius: var(--radius-full);
-  border: 1px solid transparent;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.16s var(--ease-std), background 0.16s var(--ease-std), border-color 0.16s var(--ease-std);
-}
-.sys-tab:hover {
-  color: var(--text-primary);
-  background: var(--surface-3);
-}
-.sys-tab.active {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  font-weight: 600;
-}
-.sys-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  opacity: 0.65;
-  transition: opacity 0.16s var(--ease-std), transform 0.16s var(--ease-std);
-}
-.sys-tab.active .sys-dot {
-  opacity: 1;
-  transform: scale(1.15);
-}
-
-/* Right Header Group: Search + Minimal Utility Icons */
-#top-right {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
-}
-
-#search-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-#search-icon {
-  position: absolute;
-  left: 11px;
-  color: var(--text-tertiary);
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#search-input {
-  width: 196px;
-  height: 36px;
-  background: var(--surface-1);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  padding: 0 42px 0 34px;
-  font-size: 12.5px;
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  outline: none;
-  box-shadow: var(--shadow-float);
-  transition: width 0.25s var(--ease-out), border-color 0.2s var(--ease-std), background 0.2s var(--ease-std);
-}
-#search-input::placeholder {
-  color: var(--text-tertiary);
-}
-#search-input:focus {
-  width: 264px;
-  border-color: var(--accent-border);
-  background: var(--surface-2);
-}
-.search-kbd {
-  position: absolute;
-  right: 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-tertiary);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
-  padding: 1px 5px;
-  border-radius: 5px;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-#search-input:focus + .search-kbd,
-#search-input:not(:placeholder-shown) + .search-kbd {
-  opacity: 0;
-}
-
-#search-results {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 320px;
-  max-height: 380px;
-  overflow-y: auto;
-  background: rgba(13, 16, 23, 0.96);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-popover);
-  display: none;
-  flex-direction: column;
-  padding: 4px;
-  z-index: 80;
-}
-#search-results.visible { display: flex; }
-.search-item {
-  padding: 9px 12px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  transition: background 0.12s ease;
-}
-.search-item:hover {
-  background: var(--surface-hover);
-}
-.search-item-title {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-.search-item-sub {
-  font-size: 10.5px;
-  color: var(--text-tertiary);
-  margin-top: 1px;
-}
-
-.utility-cluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-full);
-}
-.icon-util-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-full);
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-.icon-util-btn:hover {
-  color: var(--text-primary);
-  background: var(--surface-hover);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   2. LEFT SURGICAL TOOL RAIL (Minimal floating dock)
-   ══════════════════════════════════════════════════════════════ */
-#top-tools {
-  position: fixed;
-  left: max(var(--edge), env(safe-area-inset-left));
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 3px;
-  padding: 6px;
-  border-radius: var(--radius-lg);
-  z-index: 25;
-  pointer-events: auto;
-}
-
-.tool-btn {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.16s var(--ease-std), background 0.16s var(--ease-std), border-color 0.16s var(--ease-std);
-}
-.tool-btn:hover {
-  color: var(--text-primary);
-  background: var(--surface-hover);
-}
-.tool-btn.active {
-  color: var(--accent);
-  background: var(--accent-dim);
-  border-color: var(--accent-border);
-}
-#scalpel-btn.active {
-  color: #fb7185;
-  background: rgba(244, 63, 94, 0.15);
-  border-color: rgba(244, 63, 94, 0.38);
-}
-#pulse-btn.active {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.35);
-}
-.tool-label {
-  display: none;
-  font-size: 11.5px;
-  font-weight: 500;
-}
-.tool-live-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sem-live);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-#pulse-btn.active .tool-live-dot {
-  opacity: 1;
-  animation: pulseDot 1.6s ease-in-out infinite;
-}
-@keyframes pulseDot {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.35); opacity: 1; }
-}
-
-/* Tool hover label tooltip on desktop rail */
-@media (hover: hover) and (min-width: 769px) {
-  .tool-btn::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    left: calc(100% + 10px);
-    top: 50%;
-    transform: translateY(-50%) translateX(-4px);
-    background: rgba(13, 16, 23, 0.96);
-    border: 1px solid var(--border-default);
-    color: var(--text-primary);
-    font-size: 11.5px;
-    font-weight: 500;
-    padding: 5px 10px;
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    box-shadow: var(--shadow-popover);
-    transition: opacity 0.14s ease, transform 0.14s ease;
-  }
-  .tool-btn:hover::after {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0);
-  }
-}
-
-.rail-divider {
-  height: 1px;
-  margin: 3px 6px;
-  background: var(--border-subtle);
-}
-
-#unhide-all-btn {
-  display: none;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.32);
-}
-#unhide-all-btn:hover {
-  background: rgba(245, 158, 11, 0.22);
-}
-.unhide-count {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--sem-amber);
-  color: #1c1100;
-  font-size: 9px;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   3. BOTTOM STUDIO CONSOLE (Views + Sliders + Layer Dots)
-   ══════════════════════════════════════════════════════════════ */
-#bottom-dock {
-  position: fixed;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  z-index: 25;
-  pointer-events: none;
-  max-width: calc(100vw - 32px);
-}
-
-.angle-row-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-}
-
-#angle-dock {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  pointer-events: auto;
-  background: rgba(13, 16, 23, 0.72);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-}
-.angle-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-tertiary);
-  padding: 5px 11px;
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-.angle-btn:hover {
-  color: var(--text-primary);
-  background: var(--surface-3);
-}
-.angle-btn.active {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.1);
-  font-weight: 600;
-}
-
-.dock-card {
-  pointer-events: auto;
-  background: var(--surface-1);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-float);
-  padding: 9px 16px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.dock-divider {
-  width: 1px;
-  height: 22px;
-  background: var(--border-subtle);
-  flex-shrink: 0;
-}
-
-/* Precision Hairline Sliders */
-.slider-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.slider-label {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.hud-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 118px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  outline: none;
-  cursor: pointer;
-}
-.hud-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #f8fafc;
-  border: 2px solid #0f172a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
-}
-.hud-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
-  background: var(--accent);
-}
-.hud-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #f8fafc;
-  border: 2px solid #0f172a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-  cursor: pointer;
-}
-.hud-badge {
-  font-size: 10.5px;
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-subtle);
-  padding: 2px 7px;
-  border-radius: 6px;
-  min-width: 98px;
-  text-align: center;
-  white-space: nowrap;
-}
-.hud-badge.explode {
-  color: #fbbf24;
-  min-width: 92px;
-}
-
-/* Monochrome Layer Toggles with Restrained 6px Semantic Dots */
-.system-toggles {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.sys-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-tertiary);
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-.sys-toggle-btn:hover {
-  color: var(--text-secondary);
-  background: var(--surface-3);
-}
-.sys-toggle-btn.active {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.075);
-  border-color: var(--border-subtle);
-}
-.layer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  opacity: 0.4;
-  flex-shrink: 0;
-  transition: opacity 0.14s ease, background 0.14s ease;
-}
-.sys-toggle-btn.active .layer-dot { opacity: 1; }
-.sys-toggle-btn.active.bone-tog .layer-dot { background: var(--sem-bone); }
-.sys-toggle-btn.active.muscle-tog .layer-dot { background: var(--sem-muscle); }
-.sys-toggle-btn.active.organ-tog .layer-dot { background: var(--sem-organ); }
-.sys-toggle-btn.active.vessel-tog .layer-dot { background: var(--sem-vessel); }
-.sys-toggle-btn.active.nerve-tog .layer-dot { background: var(--sem-nerve); }
-
-/* Mobile controls toggle (hidden on desktop) */
-#mobile-dock-toggle {
-  display: none;
-  pointer-events: auto;
-  background: var(--surface-2);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border-default);
-  color: var(--text-primary);
-  border-radius: var(--radius-full);
-  padding: 0 14px;
-  height: 36px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: var(--shadow-float);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   4. CONTEXTUAL SELECTION BAR
-   ══════════════════════════════════════════════════════════════ */
-#selection-hud {
-  position: fixed;
-  bottom: 122px;
-  left: 50%;
-  transform: translateX(-50%) translateY(12px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  background: rgba(14, 18, 26, 0.92);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-popover);
-  padding: 7px 10px 7px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  z-index: 40;
-  max-width: calc(100vw - 32px);
-  transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s ease;
-}
-#selection-hud.visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-  pointer-events: auto;
-}
-.sel-title-group {
-  display: flex;
-  flex-direction: column;
-  padding-right: 12px;
-  border-right: 1px solid var(--border-subtle);
-  max-width: 220px;
-  min-width: 0;
-}
-.sel-name {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sel-meta {
-  font-size: 10px;
-  font-family: var(--font-mono);
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sel-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.sel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: var(--surface-3);
-  color: var(--text-primary);
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-.sel-btn:hover {
-  background: var(--surface-active);
-  border-color: var(--border-default);
-}
-.sel-btn.accent {
-  background: var(--accent-dim);
-  border-color: var(--accent-border);
-  color: #7dd3fc;
-}
-.sel-btn.accent:hover {
-  background: rgba(56, 189, 248, 0.24);
-}
-.sel-btn.active {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: var(--accent-ink) !important;
-  font-weight: 600;
-}
-.sel-btn.oi-btn.active {
-  background: rgba(56, 189, 248, 0.25) !important;
-  border-color: var(--accent) !important;
-  color: #e0f2fe !important;
-}
-.sel-btn.float-btn {
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.28);
-}
-.sel-btn.float-btn:hover {
-  background: rgba(245, 158, 11, 0.22);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   5. EDITORIAL MEDICAL INSPECTOR (Right Drawer / Mobile Sheet)
-   ══════════════════════════════════════════════════════════════ */
-#medical-inspector {
-  position: fixed;
-  top: 68px;
-  right: max(var(--edge), env(safe-area-inset-right));
-  width: 368px;
-  max-height: calc(100dvh - 208px);
-  background: rgba(12, 15, 22, 0.90);
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-popover);
-  display: flex;
-  flex-direction: column;
-  z-index: 35;
-  transform: translateX(400px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.3s var(--ease-out), opacity 0.22s ease, visibility 0.3s ease;
-  overflow: hidden;
-}
-#medical-inspector.visible {
-  transform: translateX(0);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.insp-drag-handle {
-  display: none;
-  width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  margin: 8px auto 2px;
-  flex-shrink: 0;
-}
-
-.insp-header {
-  padding: 18px 18px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-.insp-title-box {
-  flex: 1;
-  min-width: 0;
-}
-.insp-latin {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 13.5px;
-  color: var(--accent);
-  margin-bottom: 3px;
-}
-.insp-name {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.insp-badge-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-}
-.insp-badge {
-  font-size: 10px;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 5px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
-}
-.insp-badge.system {
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.28);
-  background: rgba(56, 189, 248, 0.1);
-}
-.insp-close {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-full);
-  border: 1px solid transparent;
-  background: var(--surface-3);
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.14s ease, color 0.14s ease;
-}
-.insp-close:hover {
-  background: var(--surface-active);
-  color: var(--text-primary);
-}
-
-.insp-body {
-  padding: 16px 18px 20px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: #cbd5e1;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
-}
-.insp-body::-webkit-scrollbar { width: 5px; }
-.insp-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
-
-.insp-section-title {
-  font-size: 10px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
-  margin-bottom: 7px;
-}
-
-.oiia-grid {
-  display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 8px 12px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 12px;
-}
-.oiia-k {
-  font-size: 10.5px;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding-top: 1px;
-}
-.oiia-v {
-  color: var(--text-primary);
-  font-size: 12.5px;
-  line-height: 1.48;
-}
-
-.clinical-card {
-  background: rgba(244, 63, 94, 0.06);
-  border: 1px solid rgba(244, 63, 94, 0.18);
-  border-left: 3px solid var(--sem-danger);
-  border-radius: 4px var(--radius-md) var(--radius-md) 4px;
-  padding: 11px 13px;
-}
-.clinical-card-title {
-  font-size: 10px;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #fda4af;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-.clinical-card p {
-  font-size: 12.5px;
-  color: #e2e8f0;
-  line-height: 1.55;
-}
-
-.insp-wiki-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-3);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.insp-wiki-link:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-default);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   6. TOOLTIP, CLEAN MODE, LOADER & RECOVERY
-   ══════════════════════════════════════════════════════════════ */
-#hover-tooltip {
-  position: fixed;
-  pointer-events: none;
-  background: rgba(12, 15, 22, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-primary);
-  z-index: 60;
-  box-shadow: var(--shadow-popover);
-  transform: translate(12px, -110%);
-  opacity: 0;
-  transition: opacity 0.12s ease;
-  white-space: nowrap;
-}
-#hover-tooltip.visible { opacity: 1; }
-#hover-tooltip .sys-sub {
-  font-size: 9.5px;
-  font-family: var(--font-mono);
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-top: 1px;
-}
-
-#loader-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--bg-canvas);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 120;
-  transition: opacity 0.55s var(--ease-out);
-}
-#loader-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-.loader-emblem {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(14, 165, 233, 0.04));
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  margin-bottom: 20px;
-  animation: gentlePulse 2s ease-in-out infinite;
-}
-@keyframes gentlePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.18); }
-  50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
-}
-.loader-title {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-.loader-subtitle {
-  font-size: 12.5px;
-  color: var(--text-tertiary);
-  margin-top: 4px;
-  margin-bottom: 22px;
-}
-.loader-progress-track {
-  width: 220px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.loader-progress-bar {
-  width: 0%;
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.25s var(--ease-out);
-}
-.loader-status-text {
-  font-size: 10.5px;
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  margin-top: 12px;
-  letter-spacing: 0.02em;
-}
-
-body.clean-mode #top-bar,
-body.clean-mode #top-tools,
-body.clean-mode #bottom-dock,
-body.clean-mode #selection-hud,
-body.clean-mode #medical-inspector {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-#exit-clean-btn {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  right: max(var(--edge), env(safe-area-inset-right));
-  z-index: 90;
-  display: none;
-  pointer-events: auto;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-full);
-  background: var(--surface-2);
-  border: 1px solid var(--border-default);
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  align-items: center;
-  gap: 6px;
-  box-shadow: var(--shadow-float);
-}
-body.clean-mode #exit-clean-btn { display: inline-flex; }
-
-#webgl-lost-banner {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 10, 15, 0.96);
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  z-index: 200;
-  padding: 24px;
-  text-align: center;
-}
-#webgl-lost-banner.visible { display: flex; }
-.restore-btn {
-  margin-top: 8px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-dim);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* ── Neurovascular Atlas Studio Panel ── */
-#nv-hud-panel {
-  position: fixed;
-  top: 68px;
-  left: 72px;
-  width: 292px;
-  max-height: calc(100dvh - 196px);
-  background: rgba(12, 15, 22, 0.90);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  box-shadow: var(--shadow-popover);
-  color: var(--text-primary);
-  z-index: 48;
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-}
-#nv-hud-panel.visible { display: flex; }
-.nv-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.nv-title-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.nv-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--accent-dim);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.nv-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; }
-.nv-sub { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
-.nv-body {
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.14) transparent;
-}
-.nv-sec-label {
-  font-size: 9.5px;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--text-tertiary);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.nv-chip-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.nv-sub-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 7px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255,255,255,0.03);
-  color: var(--text-tertiary);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-.nv-sub-btn:hover { color: var(--text-secondary); background: var(--surface-3); }
-.nv-sub-btn.active {
-  color: var(--text-primary);
-  background: rgba(255,255,255,0.08);
-  border-color: var(--border-default);
-}
-.nv-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  opacity: 0.35;
-}
-.nv-sub-btn.active .nv-dot { opacity: 1; }
-.nv-control-card {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 9px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.nv-bpm-readout {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: #34d399;
-}
-.nv-bpm-presets {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-.nv-mini-btn {
-  height: 26px;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255,255,255,0.03);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-.nv-mini-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
-.nv-mini-btn.active {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(16, 185, 129, 0.42);
-  color: #6ee7b7;
-}
-.nv-seg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  padding: 3px;
-  background: rgba(0,0,0,0.28);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-}
-.nv-seg-btn {
-  height: 27px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-.nv-seg-btn.active {
-  background: var(--accent-dim);
-  color: #7dd3fc;
-  box-shadow: inset 0 0 0 1px var(--accent-border);
-}
-.nv-preset-btn {
-  height: 27px;
-  padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255,255,255,0.035);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-.nv-preset-btn:hover {
-  background: var(--accent-dim);
-  border-color: var(--accent-border);
-  color: #e0f2fe;
-}
-#nv-panel-btn.active {
-  color: var(--accent);
-  background: var(--accent-dim);
-  border-color: var(--accent-border);
-}
-@media (max-width: 768px) {
-  /* Keep NV panel comfortably scrollable on phones */
-  #nv-hud-panel {
-    top: auto;
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
-    width: auto;
-    max-height: 58dvh;
-    z-index: 65;
-  }
-  .nv-sub-btn, .nv-preset-btn { height: 34px; font-size: 11.5px; }
-  .nv-mini-btn, .nv-seg-btn { height: 34px; }
-  .nv-body { -webkit-overflow-scrolling: touch; }
-}
-
-@media (hover: none) {
-  #hover-tooltip { display: none !important; }
-}
-
-/* ══════════════════════════════════════════════════════════════
-   7. RESPONSIVE BREAKPOINTS (Tablet & Mobile Studio)
-   ══════════════════════════════════════════════════════════════ */
-@media (max-width: 1180px) {
-  #top-bar {
-    grid-template-columns: auto 1fr;
-    gap: 8px;
-  }
-  #system-tabs {
-    grid-column: 1 / -1;
-    order: 3;
-    justify-self: center;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  #system-tabs::-webkit-scrollbar { display: none; }
-  .brand-subtitle { display: none; }
-  .dock-card {
-    padding: 8px 12px;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .dock-divider { display: none; }
-}
-
-@media (max-width: 768px) {
-  #top-bar {
-    top: max(8px, env(safe-area-inset-top));
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .brand-badge {
-    padding: 4px 10px 4px 5px;
-    gap: 7px;
-  }
-  .brand-icon { width: 24px; height: 24px; }
-  .brand-title { font-size: 12px; }
-  .brand-tag, .brand-subtitle { display: none; }
-
-  #top-right {
-    flex: 1;
-    justify-content: flex-end;
-    min-width: 0;
-    gap: 6px;
-  }
-  #search-container {
-    flex: 1;
-    max-width: 210px;
-    min-width: 120px;
-  }
-  #search-input {
-    width: 100%;
-    height: 36px;
-    font-size: 16px; /* prevents iOS auto-zoom */
-    padding: 0 12px 0 32px;
-  }
-  #search-input:focus {
-    width: 100%;
-  }
-  .search-kbd { display: none; }
-  #search-results {
-    position: fixed;
-    top: calc(max(8px, env(safe-area-inset-top)) + 48px);
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    width: auto;
-    max-height: 48dvh;
-  }
-  .search-item {
-    min-height: 44px;
-    padding: 10px 12px;
-  }
-  .utility-cluster {
-    padding: 2px;
-  }
-  .icon-util-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  #system-tabs {
-    width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 3px;
-    border-radius: var(--radius-md);
-  }
-  .sys-tab {
-    flex-shrink: 0;
-    height: 32px;
-    padding: 0 11px;
-    font-size: 11.5px;
-    border-radius: 7px;
-  }
-
-  /* Left tool rail becomes a compact top horizontal chip bar on mobile */
-  #top-tools {
-    position: fixed;
-    top: calc(max(8px, env(safe-area-inset-top)) + 88px);
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    transform: none;
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 4px;
-    border-radius: var(--radius-md);
-    gap: 4px;
-  }
-  #top-tools::-webkit-scrollbar { display: none; }
-  #system-tabs, #top-tools, #angle-dock {
-    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-  }
-  @media (max-width: 480px) {
-    .brand-text-col { display: none; }
-    .brand-badge { padding: 4px; }
-    #search-container { max-width: none; }
-  }
-  .tool-btn {
-    width: auto;
-    height: 34px;
-    padding: 0 10px;
-    gap: 6px;
-    flex-shrink: 0;
-    border-radius: 7px;
-  }
-  .tool-label { display: inline; }
-  .tool-live-dot {
-    position: static;
-    width: 5px;
-    height: 5px;
-    order: -1;
-    display: none;
-  }
-  #pulse-btn.active .tool-live-dot { display: inline-block; }
-  .rail-divider {
-    width: 1px;
-    height: 18px;
-    margin: 0 2px;
-    flex-shrink: 0;
-  }
-  .unhide-count {
-    position: static;
-    margin-left: 2px;
-  }
-
-  /* Bottom console collapses cleanly on mobile */
-  #bottom-dock {
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
-    transform: none;
-    max-width: none;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .angle-row-wrap {
-    width: 100%;
-    gap: 6px;
-  }
-  #angle-dock {
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  #angle-dock::-webkit-scrollbar { display: none; }
-  .angle-btn {
-    flex-shrink: 0;
-    padding: 6px 10px;
-    font-size: 11px;
-    min-height: 30px;
-  }
-  #mobile-dock-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
-  }
-  .dock-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 12px 14px;
-    width: 100%;
-  }
-  #bottom-dock.mobile-collapsed .dock-card {
-    display: none;
-  }
-  .slider-box {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px 10px;
-    align-items: center;
-  }
-  .hud-slider {
-    width: 100%;
-    height: 6px;
-    grid-column: 1 / -1;
-    order: 3;
-  }
-  .hud-slider::-webkit-slider-thumb { width: 22px; height: 22px; }
-  .hud-slider::-moz-range-thumb { width: 22px; height: 22px; }
-  .hud-badge { justify-self: end; }
-  .system-toggles {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .system-toggles::-webkit-scrollbar { display: none; }
-  .sys-toggle-btn {
-    flex-shrink: 0;
-    height: 36px;
-    padding: 0 11px;
-  }
-
-  /* Contextual Selection Bar */
-  #selection-hud {
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 48px);
-    transform: translateY(14px);
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding: 10px 12px;
-    max-width: none;
-  }
-  #selection-hud.visible { transform: translateY(0); }
-  .sel-title-group {
-    border-right: none;
-    border-bottom: 1px solid var(--border-subtle);
-    padding-right: 0;
-    padding-bottom: 6px;
-    max-width: none;
-  }
-  .sel-actions {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .sel-actions::-webkit-scrollbar { display: none; }
-  .sel-btn {
-    flex-shrink: 0;
-    height: 36px;
-    padding: 0 12px;
-  }
-
-  /* Mobile Inspector Bottom Sheet */
-  #medical-inspector {
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    max-height: 58dvh;
-    border-radius: 20px 20px 0 0;
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    padding-bottom: env(safe-area-inset-bottom);
-    transform: translateY(105%);
-    z-index: 70;
-  }
-  #medical-inspector.visible { transform: translateY(0); }
-  .insp-drag-handle { display: block; }
-  .insp-header { padding: 8px 16px 12px; }
-  .insp-name { font-size: 17px; }
-  .insp-close { width: 36px; height: 36px; }
-  .insp-body {
-    padding: 12px 16px 20px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .oiia-grid {
-    grid-template-columns: 74px 1fr;
-  }
-}
-</style>
-
-<script async src="https://ga.jspm.io/npm:es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+<link rel="icon" href="./assets/atlas.svg" />
+<link rel="preload" href="./assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./atlas.css" />
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"./assets/three.module.min.js"}}
 </script>
 </head>
 
 <body>
-<div id="canvas-container"></div>
-
-<!-- Initial Loading Splash -->
-<div id="loader-overlay">
-  <div class="loader-emblem" aria-hidden="true">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2L4 20h3.5l1.6-4h5.8l1.6 4H20L12 2z"/>
-      <path d="M10.1 13l1.9-5 1.9 5"/>
-    </svg>
-  </div>
-  <div class="loader-title">Anatomy Atlas</div>
-  <div class="loader-subtitle">Preparing 3D dissection studio</div>
-  <div class="loader-progress-track">
-    <div class="loader-progress-bar" id="load-bar"></div>
-  </div>
-  <div class="loader-status-text" id="load-msg">Initializing shaders...</div>
+<div id="canvas-container" aria-label="Interactive 3D anatomy">
+  <div id="landmarks"><svg aria-hidden="true"></svg></div>
+  <div id="empty-view" hidden>No layers visible<button id="restore-view">Show full body</button></div>
 </div>
-
-<!-- TOP NAVIGATION BAR -->
+<div id="loader-overlay" role="status">
+  <img src="./assets/atlas.svg" width="36" height="36" alt="">
+  <strong>Anatomy Atlas</strong>
+  <div class="loader-progress-track"><div id="load-bar"></div></div>
+  <div id="load-msg">Preparing the 3D viewer…</div>
+  <button id="reload-btn" hidden>Retry</button>
+</div>
+<script>
+  function loadingError(message) {
+    document.getElementById('load-msg').textContent = message;
+    document.getElementById('reload-btn').hidden = false;
+  }
+  document.getElementById('reload-btn').onclick = () => location.reload();
+  window.addEventListener('error', () => loadingError('Could not start the viewer. Check WebGL support and retry.'));
+  setTimeout(() => {
+    if (!document.getElementById('loader-overlay').classList.contains('hidden') && document.getElementById('reload-btn').hidden)
+      loadingError('Loading is taking longer than usual. Keep waiting or retry.');
+  }, 25000);
+</script>
 <header id="top-bar">
-  <div class="hud-pill brand-badge" id="brand-btn" role="button" tabindex="0" title="Reset camera & selection">
-    <div class="brand-icon" aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3l7 18-3.4-1.6L12 10l-3.6 9.4L5 21l7-18z"/>
-      </svg>
-    </div>
-    <div class="brand-text-col">
-      <div class="brand-title">Anatomy Atlas <span class="brand-tag">PRO</span></div>
-      <div class="brand-subtitle">3D Dissection Studio</div>
-    </div>
+  <button id="brand-btn" title="Return to anterior view" aria-label="Anatomy Atlas, return to anterior view"><img src="./assets/atlas.svg" width="36" height="36" alt=""><span>Anatomy Atlas</span></button>
+  <div id="search-container">
+    <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#search"/></svg>
+    <input id="search-input" placeholder="Search anatomy…" autocomplete="off" aria-label="Search anatomical structures" role="combobox" aria-controls="search-results" aria-autocomplete="list" aria-expanded="false">
+    <kbd>⌘ K</kbd>
+    <div id="search-results" role="listbox" aria-label="Matching structures" class="panel"></div>
   </div>
-
-  <nav class="hud-pill" id="system-tabs" aria-label="Anatomical systems">
-    <button type="button" class="sys-tab active" data-system="composite" title="All Anatomical Systems">All</button>
-    <button type="button" class="sys-tab" data-system="skeleton" title="Skeletal System"><span class="sys-dot" style="background:var(--sem-bone)"></span>Skeleton</button>
-    <button type="button" class="sys-tab" data-system="muscles" title="Muscular System"><span class="sys-dot" style="background:var(--sem-muscle)"></span>Muscles</button>
-    <button type="button" class="sys-tab" data-system="visceral" title="Visceral Organs"><span class="sys-dot" style="background:var(--sem-organ)"></span>Organs</button>
-    <button type="button" class="sys-tab" data-system="vascular" title="Cardiovascular System"><span class="sys-dot" style="background:var(--sem-vessel)"></span>Vascular</button>
-    <button type="button" class="sys-tab" data-system="nervous" title="Nervous System"><span class="sys-dot" style="background:var(--sem-nerve)"></span>Nervous</button>
-  </nav>
-
   <div id="top-right">
-    <div id="search-container">
-      <span id="search-icon" aria-hidden="true">
-        <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-        </svg>
-      </span>
-      <input type="text" id="search-input" placeholder="Search anatomy..." autocomplete="off" aria-label="Search anatomical structures" />
-      <span class="search-kbd" aria-hidden="true">⌘K</span>
-      <div id="search-results" role="listbox"></div>
-    </div>
-
-    <div class="hud-pill utility-cluster">
-      <button type="button" class="icon-util-btn" id="clean-view-btn" title="Focus Mode (Hide UI)" aria-label="Hide interface for unobstructed view">
-        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
-        </svg>
-      </button>
-      <button type="button" class="icon-util-btn" id="reload-btn" title="Reload Atlas" aria-label="Reload atlas">
-        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-        </svg>
-      </button>
-    </div>
+    <button id="saved-btn" title="Saved structures" aria-label="Saved structures" aria-controls="saved" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#bookmark"/></svg><span>Saved</span></button>
+    <div class="divider"></div>
+    <button id="clean-view-btn" title="Focus mode" aria-label="Focus mode" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#maximize"/></svg></button>
+    <button id="help-btn" title="Viewer guide" aria-label="Viewer guide" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#circle-help"/></svg></button>
   </div>
 </header>
-
-<!-- LEFT SURGICAL TOOL RAIL -->
-<aside class="hud-pill" id="top-tools" aria-label="Dissection tools">
-  <button type="button" class="tool-btn active" id="pulse-btn" data-tooltip="Arterial Pulse (75 BPM)" aria-label="Toggle Arterial Blood Flow Pulse">
-    <span class="tool-live-dot" aria-hidden="true"></span>
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-    </svg>
-    <span class="tool-label">Pulse</span>
-  </button>
-
-  <button type="button" class="tool-btn" id="scalpel-btn" data-tooltip="Surgical Scalpel" aria-label="Toggle Surgical Scalpel Dissection">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m14.5 6.5 3 3"/><path d="M4 20l4.5-1 10-10a2.12 2.12 0 1 0-3-3l-10 10L4 20z"/>
-    </svg>
-    <span class="tool-label">Scalpel</span>
-  </button>
-
-  <button type="button" class="tool-btn" id="nv-panel-btn" data-tooltip="Neurovascular Map" aria-label="Toggle Neurovascular Atlas Controls">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/>
-      <path d="M12 7.2V12m0 0L7 17.2m5-5.2 5 5.2"/>
-    </svg>
-    <span class="tool-label">Map</span>
-  </button>
-
-  <button type="button" class="tool-btn" id="mpr-btn" data-tooltip="CT / MRI Slices" aria-label="Toggle CT/MRI Multi-Planar Slices">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
-    </svg>
-    <span class="tool-label">Slices</span>
-  </button>
-
-  <div class="rail-divider" aria-hidden="true"></div>
-
-  <button type="button" class="tool-btn" id="ghost-toggle-btn" data-tooltip="Ghost Mode" aria-label="Toggle Ghost Mode">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" stroke-dasharray="2 2"/>
-    </svg>
-    <span class="tool-label">Ghost</span>
-  </button>
-
-  <button type="button" class="tool-btn" id="autorotate-btn" data-tooltip="Auto-Orbit" aria-label="Toggle 360 degree auto rotation">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
-    </svg>
-    <span class="tool-label">Orbit</span>
-  </button>
-
-  <button type="button" class="tool-btn unhide-btn" id="unhide-all-btn" data-tooltip="Restore Hidden" aria-label="Restore all hidden anatomical structures">
-    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-    </svg>
-    <span class="tool-label">Restore</span>
-    <span class="unhide-count" id="hidden-count-badge">0</span>
-  </button>
+<aside id="sidebar" aria-label="Model controls">
+  <section class="panel">
+    <h2><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#layers"/></svg>Body systems<button id="collapse" title="Collapse controls" aria-label="Collapse controls" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#panel-left-close"/></svg></button></h2>
+    <nav id="system-tabs" aria-label="Body systems">
+      <div class="system">
+        <button class="sys-tab active" data-system="composite"><span class="thumb"></span>Full body</button>
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#check"/></svg>
+      </div>
+      <div class="system">
+        <button class="sys-tab" data-system="skeleton"><span class="thumb"></span>Skeletal</button>
+        <button id="bones-eye" title="Toggle bones" aria-label="Toggle bones" class="sys-toggle-btn" data-layer="bones"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye-off"/></svg></button>
+      </div>
+      <div class="system">
+        <button class="sys-tab" data-system="muscles"><span class="thumb"></span>Muscular</button>
+        <button id="muscles-eye" title="Toggle muscles" aria-label="Toggle muscles" class="sys-toggle-btn" data-layer="muscles"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye-off"/></svg></button>
+      </div>
+      <div class="system">
+        <button class="sys-tab" data-system="visceral"><span class="thumb"></span>Organs</button>
+        <button id="organs-eye" title="Toggle organs" aria-label="Toggle organs" class="sys-toggle-btn" data-layer="organs"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye-off"/></svg></button>
+      </div>
+      <div class="system">
+        <button class="sys-tab" data-system="vascular"><span class="thumb"></span>Vascular</button>
+        <button id="vessels-eye" title="Toggle vessels" aria-label="Toggle vessels" class="sys-toggle-btn" data-layer="vessels"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye-off"/></svg></button>
+      </div>
+      <div class="system">
+        <button class="sys-tab" data-system="nervous"><span class="thumb"></span>Nervous</button>
+        <button id="nerves-eye" title="Toggle nerves" aria-label="Toggle nerves" class="sys-toggle-btn" data-layer="nerves"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye-off"/></svg></button>
+      </div>
+    </nav>
+  </section>
+  <section id="dissection" class="panel">
+    <h2><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#sliders-horizontal"/></svg>Dissection<button id="reset-layers" title="Reset dissection and hidden structures" aria-label="Reset dissection and hidden structures" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#rotate-ccw"/></svg></button></h2>
+    <label for="dissect-slider">Depth <output id="dissect-badge">Full muscle</output></label>
+    <input type="range" id="dissect-slider" min="0" max="3" step="1" value="3">
+    <label for="explode-slider">Explode <output id="explode-badge">0 cm</output></label>
+    <input type="range" id="explode-slider" min="0" max="100" value="0">
+    <hr>
+    <button id="labels-btn" role="switch" aria-checked="true"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#tags"/></svg>Show labels<span></span></button>
+  </section>
 </aside>
-
-<button type="button" id="exit-clean-btn" aria-label="Exit focus mode">
-  <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 6 6 18M6 6l12 12"/>
-  </svg>
-  Exit Focus Mode
+<button id="expand" title="Open model controls" aria-label="Open model controls" class="panel"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#panel-left-open"/></svg><span>Systems</span></button>
+<aside id="top-tools" class="panel" aria-label="Studio tools">
+    <button id="pulse-btn" title="Toggle arterial pulse" aria-label="Toggle arterial pulse" class="tool-btn active"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#activity"/></svg>Pulse</button>
+    <button id="scalpel-btn" title="Toggle surgical scalpel" aria-label="Toggle surgical scalpel" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#pen-line"/></svg>Scalpel</button>
+    <button id="nv-panel-btn" title="Neurovascular map" aria-label="Neurovascular map" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#network"/></svg>Map</button>
+    <button id="mpr-btn" title="CT / MRI slices" aria-label="CT / MRI slices" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#layers-2"/></svg>Slices</button>
+    <hr>
+    <button id="ghost-toggle-btn" title="Fade surrounding structures" aria-label="Fade surrounding structures" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#ghost"/></svg>Ghost</button>
+    <button id="autorotate-btn" title="Auto-rotate model" aria-label="Auto-rotate model" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#orbit"/></svg>Orbit</button>
+    <button id="unhide-all-btn" title="Restore hidden structures" aria-label="Restore hidden structures" class="tool-btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#eye"/></svg>Restore<span id="hidden-count-badge">0</span></button>
+</aside>
+<div id="zoom" class="panel" role="group" aria-label="Zoom">
+  <button id="zoom-in" title="Zoom in" aria-label="Zoom in" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus"/></svg></button>
+  <button id="zoom-out" title="Zoom out" aria-label="Zoom out" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#minus"/></svg></button>
+  <hr>
+  <button id="fit" title="Fit full body" aria-label="Fit full body" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#scan"/></svg></button>
+</div>
+<button id="orientation" title="Reset camera to anterior view" aria-label="Reset camera to anterior view">
+  <span id="cube"><span>Front</span><span>Back</span><span>Left</span><span>Right</span><span>Top</span><span>Base</span></span>
 </button>
-
-<!-- BOTTOM STUDIO CONSOLE -->
-<div id="bottom-dock" class="mobile-collapsed">
-  <div class="angle-row-wrap">
-    <div id="angle-dock" role="group" aria-label="Camera views">
-      <button type="button" class="angle-btn active" data-cam="anterior">Anterior</button>
-      <button type="button" class="angle-btn" data-cam="posterior">Posterior</button>
-      <button type="button" class="angle-btn" data-cam="left">Left</button>
-      <button type="button" class="angle-btn" data-cam="right">Right</button>
-      <button type="button" class="angle-btn" data-cam="thorax">Thorax</button>
-      <button type="button" class="angle-btn" data-cam="abdomen">Abdomen</button>
-      <button type="button" class="angle-btn" data-cam="pelvis">Pelvis</button>
-      <button type="button" class="angle-btn" data-cam="head">Head</button>
-    </div>
-    <button type="button" id="mobile-dock-toggle" aria-expanded="false">Controls ▲</button>
-  </div>
-
-  <div class="dock-card">
-    <div class="slider-box">
-      <label class="slider-label" for="dissect-slider">Dissect</label>
-      <input type="range" id="dissect-slider" class="hud-slider" min="0" max="3" step="1" value="3" />
-      <div class="hud-badge" id="dissect-badge">Full Musculature</div>
-    </div>
-
-    <div class="dock-divider" aria-hidden="true"></div>
-
-    <div class="slider-box">
-      <label class="slider-label" for="explode-slider">Explode</label>
-      <input type="range" id="explode-slider" class="hud-slider" min="0" max="100" step="1" value="0" />
-      <div class="hud-badge explode" id="explode-badge">Resting (0cm)</div>
-    </div>
-
-    <div class="dock-divider" aria-hidden="true"></div>
-
-    <div class="system-toggles" role="group" aria-label="Layer visibility toggles">
-      <button type="button" class="sys-toggle-btn active bone-tog" data-layer="bones"><span class="layer-dot"></span>Bone</button>
-      <button type="button" class="sys-toggle-btn active muscle-tog" data-layer="muscles"><span class="layer-dot"></span>Muscle</button>
-      <button type="button" class="sys-toggle-btn active organ-tog" data-layer="organs"><span class="layer-dot"></span>Organs</button>
-      <button type="button" class="sys-toggle-btn active vessel-tog" data-layer="vessels"><span class="layer-dot"></span>Vessels</button>
-      <button type="button" class="sys-toggle-btn active nerve-tog" data-layer="nerves"><span class="layer-dot"></span>Nerves</button>
-    </div>
+<div id="angle-dock" class="panel" role="group" aria-label="Camera views">
+  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#box"/></svg>
+  <button class="angle-btn active" data-cam="anterior">Anterior</button>
+  <button class="angle-btn" data-cam="posterior">Posterior</button>
+  <button class="angle-btn" data-cam="left">Left</button>
+  <button class="angle-btn" data-cam="right">Right</button>
+  <div class="divider"></div>
+  <button id="regions-btn" aria-expanded="false" aria-controls="regions">Regions <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chevron-up"/></svg></button>
+  <div id="regions" class="panel" hidden>
+    <button class="angle-btn" data-cam="head">Head</button>
+    <button class="angle-btn" data-cam="thorax">Thorax</button>
+    <button class="angle-btn" data-cam="abdomen">Abdomen</button>
+    <button class="angle-btn" data-cam="pelvis">Pelvis</button>
   </div>
 </div>
+<div id="hints"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#mouse"/></svg> Drag to rotate <i></i> Scroll to zoom</div>
+<aside id="saved" class="panel" aria-label="Saved structures" hidden>
+  <h2><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#bookmark"/></svg>Saved structures<button id="close-saved" title="Close saved structures" aria-label="Close saved structures" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#x"/></svg></button></h2>
+  <div id="saved-list"></div>
+</aside>
+<dialog id="guide" class="panel" aria-label="Viewer guide">
+  <h2><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#circle-help"/></svg>Viewer guide<button id="close-guide" title="Close viewer guide" aria-label="Close viewer guide" ><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#x"/></svg></button></h2>
+  <dl>
+    <dt>Rotate</dt><dd>Drag the model</dd>
+    <dt>Pan</dt><dd>Right-drag or drag with two fingers</dd>
+    <dt>Zoom</dt><dd>Scroll, pinch or use + and −</dd>
+    <dt>Inspect</dt><dd>Select a label or structure. Double-click to zoom in.</dd>
+    <dt>Layers</dt><dd>Choose a system preset or use its eye to toggle one layer.</dd>
+    <dt>Search</dt><dd>Press /, then use ↑ ↓ and Enter</dd>
+    <dt>Dismiss</dt><dd>Press Escape to close a panel or exit focus mode</dd>
+  </dl>
+  <button id="reload-view"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#refresh-cw"/></svg>Reload atlas</button>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<button id="exit-clean-btn" title="Exit focus mode" aria-label="Exit focus mode" class="panel"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#minimize"/></svg>Exit focus mode</button>
 
 <!-- CONTEXTUAL SELECTION BAR -->
 <div id="selection-hud" role="region" aria-label="Selected structure actions">
   <div class="sel-title-group">
+    <button id="clear-selection" aria-label="Clear selection" title="Clear selection"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#x"/></svg></button>
     <div class="sel-name" id="hud-sel-name">Structure</div>
     <div class="sel-meta" id="hud-sel-meta">Anatomical System</div>
   </div>
   <div class="sel-actions">
+    <button id="save-selection" title="Save structure" aria-label="Save structure" class="sel-btn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#bookmark"/></svg><span>Save</span></button>
     <button type="button" class="sel-btn float-btn" id="action-float-single" title="Float this muscle outward">Float Out</button>
     <button type="button" class="sel-btn accent" id="action-isolate" title="Isolate this structure">Isolate</button>
     <button type="button" class="sel-btn oi-btn" id="action-isolate-oi" style="display:none;" title="Isolate muscle with its Origin &amp; Insertion bones">O&amp;I Bones</button>
@@ -1980,7 +178,7 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
   </div>
 </div>
 
-<!-- RIGHT EDITORIAL MEDICAL INSPECTOR -->
+<!-- MEDICAL INSPECTOR -->
 <aside id="medical-inspector" aria-label="Medical inspector">
   <div class="insp-drag-handle" aria-hidden="true"></div>
   <div class="insp-header">
@@ -2019,7 +217,7 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
       </span>
       <div>
         <div class="nv-title">Neurovascular Map</div>
-        <div class="nv-sub" id="nv-stats-label">291 vessels &amp; nerves</div>
+        <div class="nv-sub" id="nv-stats-label">Preparing pathways…</div>
       </div>
     </div>
     <button type="button" class="insp-close" id="nv-btn-close" aria-label="Close neurovascular panel">
@@ -2028,6 +226,8 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
   </div>
 
   <div class="nv-body">
+    <p class="nv-note">Select a structure to explore its connections. Routes and impulse animations are schematic.</p>
+    <label class="nv-context"><input type="checkbox" id="nv-context" checked> Show organ outlines on full maps</label>
     <div>
       <div class="nv-sec-label"><span>Vascular Sub-Layers</span></div>
       <div class="nv-chip-grid" id="nv-vascular-chips"></div>
@@ -2053,11 +253,11 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
     </div>
 
     <div class="nv-control-card">
-      <div class="nv-sec-label" style="margin-bottom:0;"><span>Neural Impulse Flow</span></div>
+      <div class="nv-sec-label" style="margin-bottom:0;"><span>Impulse animation</span></div>
       <div class="nv-seg" role="group" aria-label="Neural action potential mode">
         <button type="button" class="nv-seg-btn" data-impulse="off">Off</button>
-        <button type="button" class="nv-seg-btn active" data-impulse="motor">Motor →</button>
-        <button type="button" class="nv-seg-btn" data-impulse="sensory">← Sensory</button>
+        <button type="button" class="nv-seg-btn active" data-impulse="motor">Forward →</button>
+        <button type="button" class="nv-seg-btn" data-impulse="sensory">← Reverse</button>
       </div>
     </div>
 
@@ -2075,20 +275,19 @@ body.clean-mode #exit-clean-btn { display: inline-flex; }
 
 <!-- THREE.JS 3D ATLAS IMPLEMENTATION -->
 <script type="module">
+import { setupStudio, notify, showPathway } from './atlas-ui.js?v=4';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls, GLTFLoader, DRACOLoader } from './assets/three-addons.min.js';
 import { getMuscleOI, getMusclesByBone } from './muscle_oi_module.js?v=3.0';
 import { CrossSectionEngine } from './cross_section_engine.js?v=3.0';
-import { ArterialPulseEngine } from './arterial_pulse_engine.js?v=3.0';
-import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js?v=3.0';
-import { buildNeurovascularSystem, NEUROVASCULAR_SUBLAYERS } from './neurovascular_system.js?v=3.0';
+import { ArterialPulseEngine } from './arterial_pulse_engine.js';
+import { SurgicalScalpelEngine } from './surgical_scalpel_engine.js';
+import { buildNeurovascularSystem, NEUROVASCULAR_SUBLAYERS } from './neurovascular_system.js?v=4';
 import { 
   computeWeldedSmoothNormals, 
   taubinSmoothGeometry, 
   buildOrganicTube 
-} from './geometry_smoother.js?v=3.0';
+} from './geometry_smoother.js?v=4';
 import { 
   resolveMedicalStructure, 
   BONE_ATLAS_DB, 
@@ -2277,7 +476,7 @@ const ATLAS_DB = {
    ────────────────────────────────────────────────────────────── */
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0d14);
+scene.background = null;
 
 // Dynamic 3D Origin & Insertion Visual Attachment Markers
 const markerGrp = new THREE.Group();
@@ -2381,17 +580,15 @@ function hideOiVisuals() {
   oiLine.visible = false;
 }
 
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
-const initialAspect = window.innerWidth / Math.max(window.innerHeight, 1);
-const initialDistScale = initialAspect < 0.8 ? Math.min(1.6, 0.85 / initialAspect) : 1.0;
-camera.position.set(0, initialAspect < 0.8 ? 1.12 : 1.04, (initialAspect < 0.8 ? 2.85 : 3.22) * initialDistScale);
+const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.005, 50);
+camera.position.set(0, 0.99, 2.88);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: !isMobileDevice,
-  alpha: false,
+  alpha: true,
   powerPreference: isMobileDevice ? 'default' : 'high-performance'
 });
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
 renderer.shadowMap.enabled = !isMobileDevice;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2412,8 +609,8 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = isMobileDevice ? 0.08 : 0.06;
-controls.target.set(0, initialAspect < 0.8 ? 0.95 : 0.86, 0);
-controls.minDistance = 0.35;
+controls.target.set(0, 0.86, 0);
+controls.minDistance = 0.085;
 controls.maxDistance = 6.0;
 controls.maxPolarAngle = Math.PI * 0.95;
 controls.touches = {
@@ -2430,6 +627,19 @@ function cancelCameraTween() {
   }
 }
 controls.addEventListener('start', cancelCameraTween);
+controls.addEventListener('start', () => {
+  const start = controls.getAzimuthalAngle();
+  function detectOrbit() {
+    if (Math.abs(controls.getAzimuthalAngle() - start) > .02)
+      document.querySelector('.angle-btn.active')?.classList.remove('active');
+  }
+  function done() {
+    controls.removeEventListener('change', detectOrbit);
+    controls.removeEventListener('end', done);
+  }
+  controls.addEventListener('change', detectOrbit);
+  controls.addEventListener('end', done);
+});
 
 // Enable WebGL clipping planes for 3D CT/MRI Multi-Planar Reconstruction
 renderer.localClippingEnabled = true;
@@ -2438,33 +648,13 @@ const crossSectionEngine = new CrossSectionEngine({ scene, renderer, camera });
 const mprHud = crossSectionEngine.createUIElements(document.body);
 if (mprHud) mprHud.style.display = 'none';
 
-const bottomDockEl = document.getElementById('bottom-dock');
-const mobileDockToggle = document.getElementById('mobile-dock-toggle');
 function collapseMobileDock() {
-  if (bottomDockEl && isMobileViewport()) {
-    bottomDockEl.classList.add('mobile-collapsed');
-    if (mobileDockToggle) {
-      mobileDockToggle.textContent = 'Controls ▲';
-      mobileDockToggle.setAttribute('aria-expanded', 'false');
-    }
-  }
-}
-if (mobileDockToggle && bottomDockEl) {
-  mobileDockToggle.addEventListener('click', () => {
-    const collapsed = bottomDockEl.classList.toggle('mobile-collapsed');
-    mobileDockToggle.textContent = collapsed ? 'Controls ▲' : 'Controls ▼';
-    mobileDockToggle.setAttribute('aria-expanded', String(!collapsed));
-    if (!collapsed && isMobileViewport()) {
-      const insp = document.getElementById('medical-inspector');
-      if (insp) insp.classList.remove('visible');
-    }
-  });
+  if (isMobileViewport()) studio.collapse(true);
 }
 
-// Helper to keep mobile overlays mutually exclusive so they don't overlap
-function closeCompetingMobilePanels(keep) {
-  if (!isMobileViewport()) return;
-  if (keep !== 'dock') collapseMobileDock();
+// Tool panels share a single space with the inspector.
+function closeCompetingPanels(keep) {
+  collapseMobileDock();
   if (keep !== 'inspector') {
     const insp = document.getElementById('medical-inspector');
     if (insp) insp.classList.remove('visible');
@@ -2496,7 +686,7 @@ if (mprBtn) {
       mprBtn.classList.remove('active');
       if (mprHud) mprHud.style.display = 'none';
     } else {
-      closeCompetingMobilePanels('mpr');
+      closeCompetingPanels('mpr');
       crossSectionEngine.enable('axial', 0.65);
       mprBtn.classList.add('active');
       if (mprHud) mprHud.style.display = 'block';
@@ -2529,7 +719,7 @@ if (scalpelBtn) {
   scalpelBtn.addEventListener('click', () => {
     if (!surgicalScalpelEngine) return;
     if (!surgicalScalpelEngine.active) {
-      closeCompetingMobilePanels('scalpel');
+      closeCompetingPanels('scalpel');
       const np = document.getElementById('nv-hud-panel'); if (np) np.classList.remove('visible');
       const nb = document.getElementById('nv-panel-btn'); if (nb) nb.classList.remove('active');
     }
@@ -3315,7 +1505,7 @@ const deepMuscleRegex = /multifi|rotator|interspin|intertrans|spinalis|longissim
 const sheetMuscleRegex = /oblique|transverse abdom|pyramidal|frontalis|occipitalis|orbicularis|zygomatic|buccinat|risorius|depressor|levator labii|mentalis|nasalis|procerus|platysma|sternohyoid|sternothyr|omohyoid|thyrohyoid|lumbrical|interossei|thenar|hypothenar|pronator quadr|serratus|pectoralis minor/i;
 
 function loadBodyModel() {
-  loadMsg.textContent = 'Mounting 826 Photorealistic Anatomical Structures...';
+  loadMsg.textContent = 'Preparing anatomical structures…';
   loadBar.style.width = '35%';
 
   // Mount sculpted visceral organs (Brain, Colon, Small Intestine, Pancreas, Spleen, Thyroid, Bladder)
@@ -3338,7 +1528,7 @@ function loadBodyModel() {
 
   gltfLoader.load(`./models/body.glb?v=2.2`, gltf => {
     loadBar.style.width = '70%';
-    loadMsg.textContent = 'Calibrating Multi-Layer Muscle Physics...';
+    loadMsg.textContent = 'Preparing muscle layers…';
 
     const rootScene = gltf.scene;
     scene.add(rootScene);
@@ -3471,8 +1661,7 @@ function loadBodyModel() {
     }
   }, err => {
     console.error('Error loading body.glb:', err);
-    loadMsg.textContent = 'Loading Organs Fallback...';
-    loadOrganModels();
+    loadingError('The body model could not be loaded. Check your connection and retry.');
   });
 }
 
@@ -3526,8 +1715,11 @@ const organConfigs = [
 let beatingHeartGroup = null;
 
 function loadOrganModels() {
-  loadMsg.textContent = 'Rendering High-Definition Visceral Organs...';
-  let loadedCount = 0;
+  function refreshOrgans() {
+    studio.landmarks.reload();
+    studio.search.refresh();
+    applyVisibility();
+  }
 
   organConfigs.forEach(cfg => {
     gltfLoader.load(`./models/${cfg.file}?v=2.2`, gltf => {
@@ -3675,13 +1867,10 @@ function loadOrganModels() {
         searchableItems.push({ name: 'Left Kidney (Ren Sinister)', system: 'Visceral Organs', type: 'organ', mesh: leftKidneyWrap, atlasKey: 'kidney' });
       }
 
-      loadedCount++;
+      refreshOrgans();
     }, undefined, err => {
       console.warn(`Could not load ${cfg.file}:`, err);
-      loadedCount++;
-      if (loadedCount >= organConfigs.length) {
-        finishSceneLoading();
-      }
+      notify(`Could not load ${cfg.id}. Reload the atlas to retry.`);
     });
   });
 }
@@ -4329,16 +2518,15 @@ function ensureNeurovascularSystem() {
   });
   const statsLabel = document.getElementById('nv-stats-label');
   if (statsLabel && neurovascularSystem?.stats) {
-    const totalCount = neurovascularSystem.stats.total ?? neurovascularSystem.stats.totalMeshes ?? 0;
-    statsLabel.textContent = `${totalCount} vessels & nerves`;
+    const {stats} = neurovascularSystem;
+    const vascular = stats.arteries + stats.veins + stats.pulmonary + stats.portal;
+    statsLabel.textContent = `${vascular} vascular · ${stats.total - vascular} neural structures`;
   }
-  // Add friendly "Circle of Willis" search alias if not already indexed
-  if (!searchableItems.some(i => i.name.toLowerCase().includes('circle of willis'))) {
-    const willisMesh = allInteractiveMeshes.find(m => /anterior communicating|cerebral artery|basilar/i.test(m.userData?.name || ''));
-    if (willisMesh) {
-      searchableItems.push({ name: 'Circle of Willis (Cerebral Arterial Circle)', system: 'Cardiovascular System', type: 'vessel', mesh: willisMesh });
-    }
-  }
+  // A ring of vessels is a regional view, not a single artery.
+  searchableItems.push({
+    name: 'Circle of Willis (Cerebral Arterial Circle)', system: 'Vascular map',
+    type: 'preset', atlasKey: 'circle_of_willis'
+  });
   initNeurovascularPanelUI();
   return neurovascularSystem;
 }
@@ -4357,7 +2545,7 @@ function initNeurovascularPanelUI() {
     toggleBtn.addEventListener('click', () => {
       const opening = !panel.classList.contains('visible');
       if (opening) {
-        closeCompetingMobilePanels('nv');
+        closeCompetingPanels('nv');
         // On desktop avoid overlapping scalpel panel
         if (surgicalScalpelEngine && surgicalScalpelEngine.active) {
           surgicalScalpelEngine.disable();
@@ -4374,6 +2562,8 @@ function initNeurovascularPanelUI() {
     });
   }
 
+  document.getElementById('nv-context').addEventListener('change', applyVisibility);
+
   // Build sub-layer toggle chips
   const renderSubChips = () => {
     if (vascWrap) vascWrap.innerHTML = '';
@@ -4383,18 +2573,22 @@ function initNeurovascularPanelUI() {
       btn.type = 'button';
       btn.className = 'nv-sub-btn' + (nvSubLayerState[sl.id] ? ' active' : '');
       btn.dataset.sublayer = sl.id;
+      btn.setAttribute('aria-pressed', nvSubLayerState[sl.id]);
       btn.innerHTML = `<span class="nv-dot" style="background:${sl.color}"></span>${escapeHtml(sl.label)}`;
+      btn.title = neurovascularSystem.stats[sl.id] + ' structures';
       btn.addEventListener('click', () => {
-        nvSubLayerState[sl.id] = !nvSubLayerState[sl.id];
-        btn.classList.toggle('active', nvSubLayerState[sl.id]);
-        // Auto-enable parent layer when toggling a sublayer on
-        if (nvSubLayerState[sl.id]) {
-          if (sl.group === 'vascular') layerVisibilityState.vessels = true;
-          if (sl.group === 'nervous') layerVisibilityState.nerves = true;
-          document.querySelectorAll('.sys-toggle-btn').forEach(b => {
-            b.classList.toggle('active', !!layerVisibilityState[b.dataset.layer]);
-          });
+        const layer = sl.group === 'vascular' ? 'vessels' : 'nerves';
+        // In an inactive system, the first click should show the chosen
+        // sublayer, not turn off an already invisible set of structures.
+        if (!layerVisibilityState[layer]) {
+          layerVisibilityState[layer] = true;
+          for (const other of NEUROVASCULAR_SUBLAYERS) {
+            if (other.group === sl.group) nvSubLayerState[other.id] = other.id === sl.id;
+          }
+        } else {
+          nvSubLayerState[sl.id] = !nvSubLayerState[sl.id];
         }
+        document.querySelector(`[data-layer="${layer}"]`).classList.add('active');
         applyVisibility();
       });
       if (sl.group === 'vascular' && vascWrap) vascWrap.appendChild(btn);
@@ -4403,7 +2597,11 @@ function initNeurovascularPanelUI() {
   };
   window._syncNvSubChips = () => {
     document.querySelectorAll('.nv-sub-btn').forEach(b => {
-      b.classList.toggle('active', !!nvSubLayerState[b.dataset.sublayer]);
+      const id = b.dataset.sublayer;
+      const group = NEUROVASCULAR_SUBLAYERS.find(sl => sl.id === id).group;
+      const visible = layerVisibilityState[group === 'vascular' ? 'vessels' : 'nerves'] && nvSubLayerState[id];
+      b.classList.toggle('active', visible);
+      b.setAttribute('aria-pressed', visible);
     });
   };
   renderSubChips();
@@ -4453,7 +2651,9 @@ function initNeurovascularPanelUI() {
       chip.type = 'button';
       chip.className = 'nv-preset-btn';
       chip.textContent = preset.label;
+      chip.dataset.preset = key;
       chip.addEventListener('click', () => {
+        document.querySelector('.sys-tab.active')?.classList.remove('active');
         // Apply layer state (supports both array format ['vessels', 'skeleton'] and object format)
         if (Array.isArray(preset.enableLayers)) {
           const list = preset.enableLayers;
@@ -4560,7 +2760,26 @@ function updateHiddenIndicator() {
   }
 }
 
+const mapContext = new THREE.MeshStandardMaterial({
+  color: 0x99b7ce, transparent: true, opacity: .15, depthWrite: false
+});
+
 function applyVisibility() {
+  window._syncNvSubChips?.();
+  updateMuscleDisplacement();
+  studio.landmarks.invalidate();
+  studio.selected(selectedMesh);
+  updateHiddenIndicator();
+  document.getElementById('action-ghost').classList.toggle('active', isGhostMode);
+  for (const input of [dissectSlider, explodeSlider]) {
+    input.style.setProperty('--fill', (100 * input.value / input.max) + '%');
+  }
+  dissectBadge.textContent = dissectLevels[currentDissectLevel];
+  explodeBadge.textContent = Math.round(explodeAmount * 22) + ' cm';
+  dissectSlider.setAttribute('aria-valuetext', dissectBadge.textContent);
+  explodeSlider.setAttribute('aria-valuetext', explodeBadge.textContent);
+  document.getElementById('empty-view').hidden = true;
+
   // Case A: Isolate Muscle With Attachment Bones
   if (isolatedMuscleWithBones) {
     const { muscle, oi } = isolatedMuscleWithBones;
@@ -4644,19 +2863,9 @@ function applyVisibility() {
       return;
     }
 
-    if (currentDissectLevel === 0) {
-      mesh.visible = false; // Skeleton only
-    } else if (currentDissectLevel === 1) {
-      // Deep muscles only
-      mesh.visible = !mesh.userData.isSuperficialSheet;
-    } else {
-      // Full musculature (Level 2 & 3)
-      mesh.visible = true;
-    }
+    mesh.visible = mesh.userData.layer <= currentDissectLevel &&
+      (currentDissectLevel !== 1 || !mesh.userData.isSuperficialSheet);
   });
-
-  // Update physical positions based on floating slider
-  updateMuscleDisplacement();
 
   // 3. Organs
   layers.organs.visible = layerVisibilityState.organs;
@@ -4695,13 +2904,13 @@ function applyVisibility() {
         mesh.material = mats.ghost;
       }
     });
-  } else if ((isGhostMode || tracePathMode) && selectedMesh) {
-    const selSub = selectedMesh.userData?.subLayer;
+  } else if (isGhostMode || tracePathMode) {
+    const route = tracePathMode && selectedMesh ? neurovascularSystem.trace(selectedMesh.name) : null;
     allInteractiveMeshes.forEach(mesh => {
       if (mesh.visible) {
-        if (mesh === selectedMesh) {
+        if (mesh === selectedMesh || (selectedMesh?.isGroup && selectedMesh.getObjectById(mesh.id))) {
           mesh.material = mesh.userData.originalMaterial;
-        } else if (tracePathMode && selSub && mesh.userData?.subLayer === selSub && (mesh.userData?.type === 'vessel' || mesh.userData?.type === 'nerve')) {
+        } else if (route?.has(mesh.name)) {
           mesh.material = mesh.userData.originalMaterial;
         } else {
           mesh.material = mats.ghost;
@@ -4716,6 +2925,26 @@ function applyVisibility() {
     });
   }
 
+  document.getElementById('empty-view').hidden = allInteractiveMeshes.some(mesh => mesh.visible);
+
+  // Reuse the existing brain and cardiopulmonary meshes as translucent
+  // landmarks without obscuring selection or duplicating search records.
+  const fullMap = document.querySelector('.sys-tab.active')?.dataset.system;
+  if (!layerVisibilityState.organs && !selectedMesh && !tracePathMode &&
+      document.getElementById('nv-context').checked && ['vascular','nervous'].includes(fullMap)) {
+    const neural = fullMap === 'nervous';
+    const keys = neural ? ['brain'] : ['heart', 'lungs'];
+    const group = neural ? 'nerves' : 'vessels';
+    if (layerVisibilityState[group] && document.getElementById('empty-view').hidden) {
+      layers.organs.visible = true;
+      for (const mesh of allOrganMeshes) {
+        if (!keys.includes(mesh.userData.atlasKey) || hiddenMeshes.has(mesh)) continue;
+        mesh.visible = true;
+        mesh.material = mapContext;
+      }
+    }
+  }
+
   // Preserve persistent cyan selection glow on active structure without mutating shared materials
   if (currentlyHighlightedMesh) {
     applyHighlightMaterials(currentlyHighlightedMesh);
@@ -4726,15 +2955,13 @@ function applyVisibility() {
 const dissectSlider = document.getElementById('dissect-slider');
 const dissectBadge = document.getElementById('dissect-badge');
 const dissectLevels = [
-  'Skeleton Only',
-  'Deep Muscles + Organs',
-  'Intermediate Layers',
-  'Full Musculature'
+  'No muscle', 'Deep', 'Intermediate', 'Full muscle'
 ];
 
 dissectSlider.addEventListener('input', e => {
   currentDissectLevel = parseInt(e.target.value, 10);
-  dissectBadge.textContent = dissectLevels[currentDissectLevel];
+  layerVisibilityState.muscles = currentDissectLevel > 0;
+  document.querySelector('[data-layer="muscles"]').classList.toggle('active', layerVisibilityState.muscles);
   applyVisibility();
 });
 
@@ -4745,13 +2972,6 @@ const explodeBadge = document.getElementById('explode-badge');
 explodeSlider.addEventListener('input', e => {
   const val = parseInt(e.target.value, 10);
   explodeAmount = val / 100.0;
-  if (val === 0) {
-    explodeBadge.textContent = 'Resting (0cm)';
-  } else if (val < 50) {
-    explodeBadge.textContent = `Floating (+${Math.round(explodeAmount * 22)}cm)`;
-  } else {
-    explodeBadge.textContent = `Exploded (+${Math.round(explodeAmount * 22)}cm)`;
-  }
   applyVisibility();
 });
 
@@ -4760,7 +2980,17 @@ document.querySelectorAll('.sys-toggle-btn').forEach(btn => {
   const layer = btn.dataset.layer;
   btn.classList.toggle('active', !!layerVisibilityState[layer]);
   btn.addEventListener('click', () => {
+    if (selectedMesh) deselectStructure();
     layerVisibilityState[layer] = !layerVisibilityState[layer];
+    if (layer === 'muscles' && !layerVisibilityState.muscles) {
+      currentDissectLevel = 0;
+      dissectSlider.value = 0;
+    }
+    if (layer === 'muscles' && layerVisibilityState.muscles && !currentDissectLevel) {
+      currentDissectLevel = 3;
+      dissectSlider.value = 3;
+    }
+    document.querySelector('.sys-tab.active')?.classList.remove('active');
     btn.classList.toggle('active', layerVisibilityState[layer]);
     applyVisibility();
   });
@@ -4772,7 +3002,9 @@ document.querySelectorAll('.sys-tab').forEach(tab => {
     document.querySelectorAll('.sys-tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
 
+    deselectStructure();
     const sys = tab.dataset.system;
+    document.querySelectorAll('.angle-btn').forEach(b => b.classList.remove('active'));
     if (sys === 'skeleton') {
       layerVisibilityState.bones = true;
       layerVisibilityState.muscles = false;
@@ -4781,7 +3013,7 @@ document.querySelectorAll('.sys-tab').forEach(tab => {
       layerVisibilityState.nerves = false;
       dissectSlider.value = 0;
       currentDissectLevel = 0;
-      zoomCameraTo(new THREE.Vector3(0, 1.15, 2.7), new THREE.Vector3(0, 0.95, 0));
+      document.querySelector('[data-cam="anterior"]').click();
     } else if (sys === 'muscles') {
       layerVisibilityState.bones = true;
       layerVisibilityState.muscles = true;
@@ -4790,34 +3022,29 @@ document.querySelectorAll('.sys-tab').forEach(tab => {
       layerVisibilityState.nerves = false;
       dissectSlider.value = 3;
       currentDissectLevel = 3;
-      zoomCameraTo(new THREE.Vector3(0, 1.15, 2.7), new THREE.Vector3(0, 0.95, 0));
+      document.querySelector('[data-cam="anterior"]').click();
     } else if (sys === 'visceral') {
       layerVisibilityState.bones = true;
       layerVisibilityState.muscles = false;
       layerVisibilityState.organs = true;
       layerVisibilityState.vessels = false;
       layerVisibilityState.nerves = false;
-      dissectSlider.value = 1;
-      currentDissectLevel = 1;
-      zoomCameraTo(new THREE.Vector3(0.08, 1.25, 0.85), new THREE.Vector3(0.00, 1.22, 0.02));
-    } else if (sys === 'vascular') {
-      layerVisibilityState.bones = true;
-      layerVisibilityState.muscles = false;
-      layerVisibilityState.organs = true;
-      layerVisibilityState.vessels = true;
-      layerVisibilityState.nerves = false;
-      dissectSlider.value = 1;
-      currentDissectLevel = 1;
-      zoomCameraTo(new THREE.Vector3(0.12, 1.28, 0.85), new THREE.Vector3(0.015, 1.28, 0.02));
-    } else if (sys === 'nervous') {
-      layerVisibilityState.bones = true;
-      layerVisibilityState.muscles = false;
-      layerVisibilityState.organs = false;
-      layerVisibilityState.vessels = false;
-      layerVisibilityState.nerves = true;
       dissectSlider.value = 0;
       currentDissectLevel = 0;
-      zoomCameraTo(new THREE.Vector3(0, 1.45, 1.1), new THREE.Vector3(0, 1.40, -0.02));
+      zoomCameraTo(new THREE.Vector3(0.08, 1.25, 0.85), new THREE.Vector3(0.00, 1.22, 0.02));
+    } else if (sys === 'vascular' || sys === 'nervous') {
+      // Start with an unobstructed whole-body map, including distal branches.
+      Object.assign(layerVisibilityState, {
+        bones: false, muscles: false, organs: false,
+        vessels: sys === 'vascular', nerves: sys === 'nervous'
+      });
+      for (const layer of NEUROVASCULAR_SUBLAYERS) {
+        if (layer.group === sys) nvSubLayerState[layer.id] = true;
+      }
+      window._syncNvSubChips?.();
+      dissectSlider.value = 0;
+      currentDissectLevel = 0;
+      document.querySelector('[data-cam="anterior"]').click();
     } else {
       // Composite (All Systems)
       layerVisibilityState.bones = true;
@@ -4825,26 +3052,28 @@ document.querySelectorAll('.sys-tab').forEach(tab => {
       layerVisibilityState.organs = true;
       layerVisibilityState.vessels = true;
       layerVisibilityState.nerves = false;
+      for (const layer of NEUROVASCULAR_SUBLAYERS) nvSubLayerState[layer.id] = true;
       dissectSlider.value = 3;
       currentDissectLevel = 3;
-      zoomCameraTo(new THREE.Vector3(0, 1.15, 2.7), new THREE.Vector3(0, 0.95, 0));
+      document.querySelector('[data-cam="anterior"]').click();
     }
 
     document.querySelectorAll('.sys-toggle-btn').forEach(b => {
       b.classList.toggle('active', layerVisibilityState[b.dataset.layer]);
     });
-    // Clear trace mode when switching top system tabs
     tracePathMode = false;
+    isGhostMode = false;
+    document.getElementById('ghost-toggle-btn').classList.remove('active');
     const np = document.getElementById('nv-hud-panel');
     const nb = document.getElementById('nv-panel-btn');
     if ((sys === 'vascular' || sys === 'nervous') && !isMobileViewport()) {
+      closeCompetingPanels('nv');
       if (np) np.classList.add('visible');
       if (nb) nb.classList.add('active');
     } else if (sys !== 'vascular' && sys !== 'nervous') {
       if (np) np.classList.remove('visible');
       if (nb) nb.classList.remove('active');
     }
-    dissectBadge.textContent = dissectLevels[currentDissectLevel];
     applyVisibility();
   });
 });
@@ -4937,12 +3166,12 @@ window.addEventListener('pointermove', e => {
   }
 
   raycaster.setFromCamera(mouse, camera);
-  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
+  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible && m.material !== mapContext);
   const intersects = raycaster.intersectObjects(visibleMeshes, false);
 
   if (intersects.length > 0) {
     const mesh = intersects[0].object;
-    if (mesh !== hoveredMesh) {
+    if (mesh !== hoveredMesh || !hoverTooltip.classList.contains('visible')) {
       hoveredMesh = mesh;
       const data = mesh.userData || {};
       ttName.textContent = data.name || 'Anatomical Structure';
@@ -4996,13 +3225,13 @@ window.addEventListener('pointerup', e => {
   const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
   // Allow trackpad/finger tap jitter up to 16px on touch, 12px on mouse
   const tapThreshold = e.pointerType === 'touch' ? 16 : 12;
-  if (dist > tapThreshold) return;
+  if (dist > tapThreshold || e.button !== 0) return;
 
   // Sync raycast coordinates to the exact click/tap location
   getMouseNDC(e.clientX, e.clientY);
 
   raycaster.setFromCamera(mouse, camera);
-  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
+  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible && m.material !== mapContext);
   const intersects = raycaster.intersectObjects(visibleMeshes, false);
 
   if (intersects.length > 0) {
@@ -5019,7 +3248,7 @@ window.addEventListener('dblclick', e => {
   getMouseNDC(e.clientX, e.clientY);
 
   raycaster.setFromCamera(mouse, camera);
-  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible);
+  const visibleMeshes = allInteractiveMeshes.filter(m => m.visible && m.material !== mapContext);
   const intersects = raycaster.intersectObjects(visibleMeshes, false);
 
   if (intersects.length > 0) {
@@ -5030,6 +3259,7 @@ window.addEventListener('dblclick', e => {
 
 function selectStructure(mesh) {
   if (!mesh) return;
+  hoverTooltip.classList.remove('visible');
 
   // If passed object is a Group without its own atlasKey, resolve to its first child mesh with userData
   if (!mesh.userData?.atlasKey && !mesh.userData?.name) {
@@ -5044,6 +3274,9 @@ function selectStructure(mesh) {
     }
   }
 
+  if (isolatedMesh?.userData.atlasKey && isolatedMesh.userData.atlasKey === mesh.userData.atlasKey) {
+    mesh = isolatedMesh;
+  }
   selectedMesh = mesh;
   setSelectionHighlight(mesh);
   const data = mesh.userData || {};
@@ -5138,8 +3371,8 @@ function selectStructure(mesh) {
 
   selectionHud.classList.add('visible');
 
-  // On mobile, show compact selection HUD first and open inspector sheet on tap of "Info"
-  if (!isMobileViewport()) {
+  // Keep the inspector closed while cutting slices or using the compact selection bar.
+  if (!isMobileViewport() && !crossSectionEngine.enabled && !document.body.classList.contains('clean-mode')) {
     showMedicalInspector(data);
   } else {
     collapseMobileDock();
@@ -5148,6 +3381,11 @@ function selectStructure(mesh) {
 }
 
 function deselectStructure() {
+  if (selectedMesh && tracePathMode) {
+    tracePathMode = false;
+    isGhostMode = false;
+    document.getElementById('ghost-toggle-btn').classList.remove('active');
+  }
   clearSelectionHighlight();
   selectedMesh = null;
   if (isolatedMesh) {
@@ -5171,15 +3409,15 @@ function deselectStructure() {
   if (isolateOiBtn) isolateOiBtn.style.display = 'none';
   selectionHud.classList.remove('visible');
   document.getElementById('medical-inspector').classList.remove('visible');
-    const nvp = document.getElementById('nv-hud-panel'); if (nvp) nvp.classList.remove('visible');
-    const nvb = document.getElementById('nv-panel-btn'); if (nvb) nvb.classList.remove('active');
+  document.getElementById('nv-hud-panel').classList.remove('visible');
+  document.getElementById('nv-panel-btn').classList.remove('active');
   applyVisibility();
 }
 
 function hideStructure(targetMesh) {
   if (!targetMesh) return;
   // If organ model with atlasKey, hide all submeshes belonging to this organ!
-  if (targetMesh.userData && targetMesh.userData.atlasKey) {
+  if (targetMesh.userData.type === 'organ' && targetMesh.userData.atlasKey) {
     const key = targetMesh.userData.atlasKey;
     allOrganMeshes.forEach(m => {
       if (m.userData.atlasKey === key) {
@@ -5198,6 +3436,9 @@ function hideStructure(targetMesh) {
 function showAllStructures() {
   tracePathMode = false;
   isGhostMode = false;
+  document.getElementById('action-trace-path').classList.remove('active');
+  document.getElementById('action-trace-path').textContent = 'Trace Path';
+  document.getElementById('action-float-single').textContent = 'Float Out';
   const gb = document.getElementById('ghost-toggle-btn');
   if (gb) gb.classList.remove('active');
   Object.keys(nvSubLayerState).forEach(k => nvSubLayerState[k] = true);
@@ -5208,7 +3449,6 @@ function showAllStructures() {
   allMuscleMeshes.forEach(m => m.userData.isFloatingIndividually = false);
   explodeSlider.value = 0;
   explodeAmount = 0.0;
-  explodeBadge.textContent = 'Resting (0cm)';
 
   const isoBtn = document.getElementById('action-isolate');
   if (isoBtn) {
@@ -5262,28 +3502,45 @@ document.getElementById('action-isolate').addEventListener('click', () => {
 });
 
 // Hide Structure with Top Toolbar Unhide Counter
+document.getElementById('clear-selection').onclick = deselectStructure;
 document.getElementById('action-hide').addEventListener('click', () => {
   if (!selectedMesh) return;
   hideStructure(selectedMesh);
 });
 
-document.getElementById('action-ghost').addEventListener('click', () => {
-  isGhostMode = !isGhostMode;
-  document.getElementById('ghost-toggle-btn').classList.toggle('active', isGhostMode);
-  applyVisibility();
-});
+// Ghosting and tracing need surrounding anatomy, including after opening a saved item.
+function exitIsolation() {
+  if (isolatedMesh) document.getElementById('action-isolate').click();
+  if (isolatedMuscleWithBones) document.getElementById('action-isolate-oi').click();
+}
+
+document.getElementById('action-ghost').onclick = () => document.getElementById('ghost-toggle-btn').click();
 
 const traceActionBtn = document.getElementById('action-trace-path');
 if (traceActionBtn) {
   traceActionBtn.addEventListener('click', () => {
     if (!selectedMesh) return;
+    exitIsolation();
     tracePathMode = !tracePathMode;
     isGhostMode = tracePathMode;
     traceActionBtn.classList.toggle('active', tracePathMode);
     traceActionBtn.textContent = tracePathMode ? 'Exit Trace' : 'Trace Path';
     const ghostBtn = document.getElementById('ghost-toggle-btn');
     if (ghostBtn) ghostBtn.classList.toggle('active', isGhostMode);
-    if (tracePathMode) zoomToMesh(selectedMesh);
+    if (tracePathMode) {
+      const route = neurovascularSystem.trace(selectedMesh.name);
+      const bounds = new THREE.Box3();
+      for (const name of route) {
+        const {node} = neurovascularSystem.index.get(name);
+        nvSubLayerState[node.subLayer] = true;
+        for (const p of node.points) bounds.expandByPoint(new THREE.Vector3(...p));
+      }
+      window._syncNvSubChips?.();
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const distance = Math.max(.12, size.z + 1.85 * Math.max(size.y, size.x / camera.aspect));
+      zoomCameraTo(center.clone().add(new THREE.Vector3(0, 0, distance)), center);
+    }
     applyVisibility();
   });
 }
@@ -5300,7 +3557,12 @@ if (unhideAllBtn) {
 }
 
 document.getElementById('ghost-toggle-btn').addEventListener('click', () => {
+  exitIsolation();
   isGhostMode = !isGhostMode;
+  tracePathMode = false;
+  const trace = document.getElementById('action-trace-path');
+  trace.textContent = 'Trace Path';
+  trace.classList.remove('active');
   document.getElementById('ghost-toggle-btn').classList.toggle('active', isGhostMode);
   applyVisibility();
 });
@@ -5321,15 +3583,26 @@ document.getElementById('insp-close-btn').addEventListener('click', () => {
 
 document.getElementById('action-info').addEventListener('click', () => {
   if (selectedMesh) {
-    closeCompetingMobilePanels('inspector');
+    closeCompetingPanels('inspector');
     showMedicalInspector(selectedMesh.userData);
   }
 });
 
 function showMedicalInspector(data) {
+  closeCompetingPanels('inspector');
+  inspBody.scrollTop = 0;
   const atlasKey = data.atlasKey;
   const atlasEntry = ATLAS_DB[atlasKey];
   const resolved = resolveMedicalStructure(data);
+
+  const entry = data.subLayer && neurovascularSystem?.index.get(data.name);
+  if (entry) {
+    showPathway(entry, resolved, name => {
+      const item = searchableItems.find(candidate => candidate.name === name && candidate.subLayer);
+      if (item) revealItem(item);
+    });
+    return;
+  }
 
   if (atlasEntry) {
     inspLatin.textContent = atlasEntry.latin;
@@ -5401,7 +3674,7 @@ function showMedicalInspector(data) {
       ${data.description ? `
       <div>
         <div class="insp-section-title">Structural Overview</div>
-        <p>${data.description.replace(/\\n\\n/g, '<br><br>')}</p>
+        <p>${data.description.replace(/\n\n/g, '<br><br>')}</p>
       </div>` : ''}
 
       ${resolved.wiki || data.wikiLink ? `<a href="${resolved.wiki || data.wikiLink}" target="_blank" rel="noopener" class="insp-wiki-link">Open Terminologia Anatomica Reference →</a>` : ''}
@@ -5506,7 +3779,7 @@ function showMedicalInspector(data) {
     inspSysBadge.textContent = data.type === 'bone' ? 'Skeletal System' : (data.type === 'vessel' ? 'Cardiovascular System' : (data.type === 'nerve' ? 'Nervous System' : `Muscular (Layer ${data.layer || 1})`));
     inspRegBadge.textContent = 'Human Anatomy';
 
-    let descHtml = data.description ? `<p>${data.description.replace(/\\n\\n/g, '<br><br>')}</p>` : '<p>High-resolution anatomical mesh from Z-Anatomy atlas.</p>';
+    let descHtml = data.description ? `<p>${data.description.replace(/\n\n/g, '<br><br>')}</p>` : '<p>High-resolution anatomical mesh from Z-Anatomy atlas.</p>';
 
     inspBody.innerHTML = `
       <div>
@@ -5526,6 +3799,7 @@ function showMedicalInspector(data) {
 let isAutoRotating = false;
 document.getElementById('autorotate-btn').addEventListener('click', () => {
   isAutoRotating = !isAutoRotating;
+  if (isAutoRotating) document.querySelector('.angle-btn.active')?.classList.remove('active');
   controls.autoRotate = isAutoRotating;
   controls.autoRotateSpeed = 1.8;
   document.getElementById('autorotate-btn').classList.toggle('active', isAutoRotating);
@@ -5533,17 +3807,25 @@ document.getElementById('autorotate-btn').addEventListener('click', () => {
 
 function zoomCameraTo(targetPos, targetLookAt, duration = 1.0) {
   cancelCameraTween();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) duration = 0.001;
   const startPos = camera.position.clone();
   const startTarget = controls.target.clone();
   const startTime = performance.now();
+  const from = new THREE.Spherical().setFromVector3(startPos.sub(startTarget));
+  const to = new THREE.Spherical().setFromVector3(targetPos.clone().sub(targetLookAt));
+  const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
 
   function animateCam(now) {
     const elapsed = (now - startTime) / 1000;
-    const t = Math.min(elapsed / duration, 1.0);
+    const t = THREE.MathUtils.clamp(elapsed / duration, 0, 1);
     const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-    camera.position.lerpVectors(startPos, targetPos, ease);
     controls.target.lerpVectors(startTarget, targetLookAt, ease);
+    camera.position.setFromSphericalCoords(
+      THREE.MathUtils.lerp(from.radius, to.radius, ease),
+      THREE.MathUtils.lerp(from.phi, to.phi, ease),
+      from.theta + turn * ease
+    ).add(controls.target);
 
     if (t < 1.0) {
       activeCamTweenId = requestAnimationFrame(animateCam);
@@ -5562,16 +3844,16 @@ function zoomToMesh(mesh) {
   box.getSize(size);
   const maxDim = Math.max(size.x, size.y, size.z);
 
-  const dist = Math.max(maxDim * 2.2, 0.4);
+  const dist = Math.max(maxDim * 2.2, size.x * 2.0 / camera.aspect, 0.12);
   const targetCamPos = center.clone().add(new THREE.Vector3(0, maxDim * 0.2, dist));
   zoomCameraTo(targetCamPos, center);
 }
 
 const viewports = {
-  anterior: { pos: new THREE.Vector3(0, 1.04, 3.22), target: new THREE.Vector3(0, 0.86, 0) },
-  posterior: { pos: new THREE.Vector3(0, 1.04, -3.22), target: new THREE.Vector3(0, 0.86, 0) },
-  left: { pos: new THREE.Vector3(2.6, 1.15, 0), target: new THREE.Vector3(0, 0.95, 0) },
-  right: { pos: new THREE.Vector3(-2.6, 1.15, 0), target: new THREE.Vector3(0, 0.95, 0) },
+  anterior: { pos: new THREE.Vector3(0, 0.99, 2.88), target: new THREE.Vector3(0, 0.86, 0) },
+  posterior: { pos: new THREE.Vector3(0, 0.99, -2.88), target: new THREE.Vector3(0, 0.86, 0) },
+  left: { pos: new THREE.Vector3(2.88, 0.99, 0), target: new THREE.Vector3(0, 0.86, 0) },
+  right: { pos: new THREE.Vector3(-2.88, 0.99, 0), target: new THREE.Vector3(0, 0.86, 0) },
   thorax: { pos: new THREE.Vector3(0.1, 1.30, 0.85), target: new THREE.Vector3(0, 1.28, 0.02) },
   abdomen: { pos: new THREE.Vector3(0.1, 1.15, 0.85), target: new THREE.Vector3(0, 1.12, 0.02) },
   pelvis: { pos: new THREE.Vector3(0, 0.92, 0.95), target: new THREE.Vector3(0, 0.88, 0) },
@@ -5579,7 +3861,8 @@ const viewports = {
 };
 
 function getScaledViewportPos(vp) {
-  const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+  const aspect = container.clientWidth / Math.max(container.clientHeight, 1);
+  if (vp.pos.distanceTo(vp.target) > 2) return vp.pos;
   if (aspect >= 0.8) return vp.pos;
   const scale = Math.min(1.55, 0.85 / aspect);
   return vp.target.clone().add(vp.pos.clone().sub(vp.target).multiplyScalar(scale));
@@ -5589,13 +3872,14 @@ document.querySelectorAll('.angle-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.angle-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (isAutoRotating) document.getElementById('autorotate-btn').click();
     const vp = viewports[btn.dataset.cam];
     if (vp) zoomCameraTo(getScaledViewportPos(vp), vp.target);
   });
 });
 
 document.getElementById('brand-btn').addEventListener('click', () => {
-  zoomCameraTo(getScaledViewportPos(viewports.anterior), viewports.anterior.target);
+  document.querySelector('[data-cam="anterior"]').click();
   deselectStructure();
 });
 
@@ -5606,80 +3890,88 @@ document.getElementById('exit-clean-btn').addEventListener('click', () => {
   document.body.classList.remove('clean-mode');
 });
 
-document.getElementById('reload-btn').addEventListener('click', () => {
-  window.location.reload();
-});
-
-/* ──────────────────────────────────────────────────────────────
-   15. AUTOCOMPLETE SEARCH BAR
-   ────────────────────────────────────────────────────────────── */
-const searchInput = document.getElementById('search-input');
-const searchResults = document.getElementById('search-results');
-
-searchInput.addEventListener('input', e => {
-  const query = e.target.value.trim().toLowerCase();
-  if (!query) {
-    searchResults.classList.remove('visible');
+// Search and saved structures both reveal the selected layer before focusing.
+function revealItem(item) {
+  const {mesh, type, atlasKey} = item;
+  closeCompetingPanels('inspector');
+  if (type === 'preset') {
+    deselectStructure();
+    document.querySelector(`[data-preset="${atlasKey}"]`).click();
     return;
   }
+  tracePathMode = false;
+  isGhostMode = false;
+  document.getElementById('ghost-toggle-btn').classList.remove('active');
+  mesh.userData.type ||= type;
+  mesh.userData.name ||= item.name;
+  if (atlasKey) mesh.userData.atlasKey ||= atlasKey;
+  deselectStructure();
+  const layer = {bone:'bones', muscle:'muscles', organ:'organs', nerve:'nerves', vessel:'vessels'}[type];
+  if (layer && !layerVisibilityState[layer]) {
+    layerVisibilityState[layer] = true;
+    document.querySelector(`[data-layer="${layer}"]`).classList.add('active');
+    document.querySelector('.sys-tab.active')?.classList.remove('active');
+  }
+  if (type === 'muscle' && (!currentDissectLevel || !mesh.visible)) {
+    dissectSlider.value = 3;
+    dissectSlider.dispatchEvent(new Event('input'));
+  }
+  const sub = mesh.userData.subLayer;
+  if (sub) {
+    nvSubLayerState[sub] = true;
+    window._syncNvSubChips?.();
+  }
+  hiddenMeshes.delete(mesh);
+  if (atlasKey) allOrganMeshes.forEach(m => {
+    if (m.userData.atlasKey === atlasKey) hiddenMeshes.delete(m);
+  });
+  // Isolate search results so outer layers cannot conceal an internal structure.
+  isolatedMesh = mesh;
+  selectStructure(mesh);
+  zoomToMesh(mesh);
+  if (!inspector.classList.contains('visible')) showMedicalInspector(mesh.userData);
+}
 
-  const matches = searchableItems.filter(item => item.name.toLowerCase().includes(query)).slice(0, 15);
-
-  if (matches.length > 0) {
-    searchResults.innerHTML = matches.map((m, idx) => `
-      <div class="search-item" data-idx="${idx}">
-        <div>
-          <div class="search-item-title">${escapeHtml(m.name)}</div>
-          <div class="search-item-sub">${escapeHtml(m.system)}</div>
-        </div>
-        <span style="font-size: 11px; color: var(--accent-cyan);">→</span>
-      </div>
-    `).join('');
-    searchResults.classList.add('visible');
-
-    searchResults.querySelectorAll('.search-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const idx = parseInt(el.dataset.idx, 10);
-        const match = matches[idx];
-        if (match && match.mesh) {
-          if (match.atlasKey && !match.mesh.userData.atlasKey) {
-            match.mesh.userData.atlasKey = match.atlasKey;
-          }
-          if (match.name && !match.mesh.userData.name) {
-            match.mesh.userData.name = match.name;
-          }
-          if (match.type && !match.mesh.userData.type) {
-            match.mesh.userData.type = match.type;
-          }
-          selectStructure(match.mesh);
-          zoomToMesh(match.mesh);
-          searchResults.classList.remove('visible');
-          searchInput.value = '';
-          searchInput.blur();
-          // Also open medical inspector when explicitly chosen via search
-          closeCompetingMobilePanels('inspector');
-          showMedicalInspector(match.mesh.userData);
-        }
-      });
-    });
-  } else {
-    searchResults.innerHTML = '<div style="padding: 12px; font-size: 11px; color: var(--text-dim); text-align: center;">No anatomical match found</div>';
-    searchResults.classList.add('visible');
+const studio = setupStudio({
+  items: searchableItems, camera, controls, select: selectStructure, open: revealItem,
+  escape() {
+    if (inspector.classList.contains('visible')) inspector.classList.remove('visible');
+    else if (document.querySelector('#mpr-btn.active,#scalpel-btn.active,#nv-panel-btn.active')) closeCompetingPanels();
+    else deselectStructure();
   }
 });
 
-document.addEventListener('click', e => {
-  if (!document.getElementById('search-container').contains(e.target)) {
-    searchResults.classList.remove('visible');
-  }
-});
+document.getElementById('reset-layers').onclick = () => {
+  showAllStructures();
+  dissectSlider.value = 3;
+  dissectSlider.dispatchEvent(new Event('input'));
+};
+document.getElementById('restore-view').onclick = () => {
+  showAllStructures();
+  document.querySelector('[data-system="composite"]').click();
+};
+document.getElementById('orientation').onclick = () => document.querySelector('[data-cam="anterior"]').click();
+document.getElementById('fit').onclick = () => {
+  const pos = camera.position.clone().sub(controls.target);
+  const target = viewports.anterior.target;
+  zoomCameraTo(pos.setLength(getScaledViewportPos(viewports.anterior).distanceTo(target)).add(target), target, .45);
+};
+for (const [id, factor] of [['zoom-in', .78], ['zoom-out', 1/.78]]) {
+  document.getElementById(id).onclick = () => {
+    const target = controls.target.clone();
+    const offset = camera.position.clone().sub(target);
+    offset.setLength(THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance));
+    zoomCameraTo(offset.add(target), target, .22);
+  };
+}
 
 /* ──────────────────────────────────────────────────────────────
    16. FINAL INITIALIZATION & ANIMATION LOOP
    ────────────────────────────────────────────────────────────── */
 function finishSceneLoading() {
+  studio.landmarks.reload();
   loadBar.style.width = '100%';
-  loadMsg.textContent = 'Photorealistic Atlas Ready!';
+  loadMsg.textContent = 'Atlas ready';
   setTimeout(() => {
     loaderOverlay.classList.add('hidden');
     setTimeout(() => {
@@ -5730,46 +4022,33 @@ function finishSceneLoading() {
   }
 }
 
-// Safety watchdog to guarantee loader overlay dismissal under any condition
-setTimeout(() => {
-  if (loaderOverlay && !loaderOverlay.classList.contains('hidden')) {
-    console.warn('Watchdog: removing loader overlay');
-    loaderOverlay.classList.add('hidden');
-    loaderOverlay.style.display = 'none';
-  }
-}, 4000);
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+// Extend the frustum behind the controls while keeping the orbit target centered
+// in the usable area. Raycasting still uses the full canvas rectangle.
+function resizeViewer() {
+  const {left,top,width,height} = container.getBoundingClientRect();
+  const frameWidth = Math.max(width, height * 0.42);
+  camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(19)) * frameWidth / width));
+  camera.setViewOffset(width, height, -left, -top, innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
-});
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  studio.landmarks.invalidate();
+}
+new ResizeObserver(resizeViewer).observe(container);
+resizeViewer();
 
-// Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses search, Escape dismisses overlays
-window.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    searchInput.focus();
-    searchInput.select();
-  } else if (e.key === '/' && document.activeElement !== searchInput) {
-    e.preventDefault();
-    searchInput.focus();
-  } else if (e.key === 'Escape') {
-    searchResults.classList.remove('visible');
-    searchInput.blur();
-    document.getElementById('medical-inspector').classList.remove('visible');
-    if (document.body.classList.contains('clean-mode')) {
-      document.body.classList.remove('clean-mode');
-    }
-  }
-});
+function drawLandmarks() {
+  const {muscles, organs, vessels, nerves} = layerVisibilityState;
+  const set = muscles && currentDissectLevel ? (Math.abs(controls.getAzimuthalAngle()) < Math.PI/2 ? 'front' : 'back')
+    : nerves ? 'nerve' : vessels ? 'vessel' : organs ? 'organ' : 'bone';
+  studio.landmarks.draw(set, !selectedMesh && !crossSectionEngine.enabled && !surgicalScalpelEngine?.active);
+}
 
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getDelta();
+  const dt = Math.min(elapsed, 0.05);
   const t = clock.elapsedTime;
 
   controls.update();
@@ -5779,7 +4058,7 @@ function animate() {
   }
 
   if (arterialPulseEngine && typeof arterialPulseEngine.update === 'function') {
-    arterialPulseEngine.update(dt);
+    arterialPulseEngine.update(elapsed);
   }
 
   if (neurovascularSystem?.neuralImpulse && typeof neurovascularSystem.neuralImpulse.update === 'function') {
@@ -5818,6 +4097,7 @@ function animate() {
   }
 
   renderer.render(scene, camera);
+  drawLandmarks();
 }
 
 loadBodyModel();
@@ -5827,7 +4107,7 @@ animate();
 </html>
 '''
 
-with open('/Users/maou007/human anatomy /index.html', 'w', encoding='utf-8') as f:
-    f.write(html_code)
-
-print('Successfully generated index.html (size:', len(html_code), 'bytes)')
+if __name__ == '__main__':
+    output = Path(__file__).with_name('index.html')
+    output.write_text(html_code, encoding='utf-8')
+    print(f'Generated {output.name} ({output.stat().st_size} bytes)')

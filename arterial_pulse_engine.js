@@ -229,9 +229,16 @@ export class ArterialPulseEngine {
   update(deltaTime = 0.016) {
     if (!this.running) return;
 
-    // Clamp deltaTime so tab switches or frame hiccups don't spike the cardiac cycle
-    const dt = Math.min(Math.max(Number(deltaTime) || 0.016, 0.0), 0.1);
+    // Preserve elapsed time on slow frames while bounding catch-up after a
+    // suspended tab. Small steps keep heartbeat and phase events in order.
+    const elapsed = Math.min(Math.max(Number(deltaTime) || 0, 0), 1);
+    const steps = Math.ceil(elapsed / 0.05);
+    for (let i = 0; i < steps && this.running; i++) {
+      this._advanceCycle(elapsed / steps);
+    }
+  }
 
+  _advanceCycle(dt) {
     // Cardiac period in seconds (e.g. 60 / 75 = 0.8s)
     const period = 60.0 / Math.max(20.0, this.bpm);
 

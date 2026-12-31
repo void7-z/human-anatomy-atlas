@@ -369,6 +369,7 @@ export function buildOrganicTube(THREE, points, opts = {}) {
     rStart = 0.005,
     rEnd = rStart,
     tubularSegs = null,
+    pinKnots = false,
     radialSegs = 12,
     radiusFn = null,
     modulateFn = null,
@@ -386,7 +387,19 @@ export function buildOrganicTube(THREE, points, opts = {}) {
   const arcLen = Math.max(curve.getLength(), 1e-5);
 
   // Adaptive segment density based on arc length if caller didn't specify
-  const tSegs = tubularSegs ?? Math.max(14, Math.min(64, Math.round(arcLen * 180 + vecs.length * 4)));
+  const requested = tubularSegs ?? Math.max(14, Math.min(64, Math.round(arcLen * 180 + vecs.length * 4)));
+  // Every pathway branch must meet an actual ring. Subdivide each span
+  // proportionally to its length, retaining arc-based taper and animation UVs.
+  const samples = [0];
+  if (pinKnots && !closed) {
+    for (let i=1; i<vecs.length; i++) {
+      const length = vecs[i].distanceTo(vecs[i-1]);
+      const count = Math.max(1, Math.round(requested * length / arcLen));
+      for (let k=1; k<=count; k++) samples.push((i-1+k/count)/(vecs.length-1));
+    }
+  }
+  const pinned = samples.length > 1;
+  const tSegs = pinned ? samples.length-1 : requested;
   const rSegs = Math.max(8, radialSegs);
 
   // Sample tangents and build twist-free Bishop (parallel-transport) frames
@@ -396,10 +409,15 @@ export function buildOrganicTube(THREE, points, opts = {}) {
   const centers = new Array(tSegs + 1);
   const radii = new Float32Array(tSegs + 1);
 
+  const fractions = [0];
   for (let i = 0; i <= tSegs; i++) {
     const t = i / tSegs;
-    centers[i] = curve.getPointAt(t);
-    tangents[i] = curve.getTangentAt(t).normalize();
+    centers[i] = pinned ? curve.getPoint(samples[i]) : curve.getPointAt(t);
+    tangents[i] = (pinned ? curve.getTangent(samples[i]) : curve.getTangentAt(t)).normalize();
+    if (i) fractions[i] = fractions[i-1] + centers[i].distanceTo(centers[i-1]);
+  }
+  for (let i = 0; i <= tSegs; i++) {
+    const t = pinned ? fractions[i]/fractions[tSegs] : i/tSegs;
     radii[i] = Math.max(0.00015, radiusFn ? radiusFn(t) : rStart + (rEnd - rStart) * t);
   }
 
@@ -460,7 +478,7 @@ export function buildOrganicTube(THREE, points, opts = {}) {
       B: binormals[i],
       T: tangents[i],
       r: radii[i],
-      u: i / tSegs,
+      u: pinned ? fractions[i]/fractions[tSegs] : i/tSegs,
       capSign: 0,
       capCos: 1,
       isBody: true
